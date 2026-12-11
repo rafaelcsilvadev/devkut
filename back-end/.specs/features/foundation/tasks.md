@@ -149,10 +149,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests assert body shape `{"error":{"code","message"}}` for every Kind and that a plain `errors.New` becomes 500 without leaking its text
-- [ ] `DecodeJSON` rejects malformed JSON and trailing garbage
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests assert body shape `{"error":{"code","message"}}` for every Kind and that a plain `errors.New` becomes 500 without leaking its text
+- [x] `DecodeJSON` rejects malformed JSON and trailing garbage
+- [x] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
