@@ -303,11 +303,11 @@ T8 → T9
 
 **Done when**:
 
-- [ ] `docker compose config -q` passes
-- [ ] `docker compose up -d` brings both containers to running and the API container logs a listening line (checked with `docker compose logs api`)
-- [ ] `docker compose down -v` leaves nothing running
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] `docker compose config -q` passes
+- [x] `docker compose up -d` brings both containers to running and the API container logs a listening line (checked with `docker compose logs api`)
+- [x] `docker compose down -v` leaves nothing running
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
