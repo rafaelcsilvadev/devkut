@@ -66,7 +66,7 @@ CREATE UNIQUE INDEX users_username_lower_key ON users (lower(username));
 
 | Scenario | Handling | Client sees |
 | -------- | -------- | ----------- |
-| Missing/invalid field | `Validation` | 422 `validation_failed` |
+| Missing/invalid field | `Validation(msg)` | 422 `validation_failed` |
 | Duplicate email or username | `Conflict` | 409 `already_exists` |
 | Unknown email or wrong password | same error, same body | 401 `invalid_credentials` |
 | Missing/bad/expired token, unknown user | middleware | 401 `unauthorized` |

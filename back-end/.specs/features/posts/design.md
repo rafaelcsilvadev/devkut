@@ -21,7 +21,7 @@ graph TD
 
 ### PostService (`src/service/post.go`)
 
-- `Create(ctx, authorID, text) (model.PostView, error)`: trim, count `utf8.RuneCountInString`, 1..280 else `Validation` (`POST-01`, `POST-02`).
+- `Create(ctx, authorID, text) (model.PostView, error)`: trim, count `utf8.RuneCountInString`, 1..280 else `Validation(msg)` (`POST-01`, `POST-02`).
 - `Feed(ctx, viewerID, cursor string) (model.FeedPage, error)`: decodes the cursor (malformed -> `ErrInvalidCursor`), asks the repository for `limit=20+1` rows, trims to 20 and builds `next_cursor` from the last returned post, or nil when there is no extra row (`POST-03..07`).
 
 ### Cursor (`src/service/cursor.go`)
@@ -82,7 +82,7 @@ type FeedPage struct { Posts []PostView; NextCursor *string }
 
 | Scenario | Handling | Client sees |
 | -------- | -------- | ----------- |
-| text missing/empty/>280 | `Validation` | 422 `validation_failed` |
+| text missing/empty/>280 | `Validation(msg)` | 422 `validation_failed` |
 | bad cursor | `BadRequest` code `invalid_cursor` | 400 `invalid_cursor` |
 | Invalid JSON | `DecodeJSON` | 400 `bad_request` |
 

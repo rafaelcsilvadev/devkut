@@ -71,8 +71,8 @@ repo root: docker-compose.yml (postgres + back-end)
 - **Location**: `src/apperr/apperr.go`
 - **Interfaces**:
   - `type Error struct { Kind Kind; Code string; Message string }` implementing `error`
-  - Kinds: `Validation`, `Conflict`, `Unauthorized`, `NotFound`, `BadRequest`, `Internal`
-  - `New(kind, code, message string) *Error`; sentinels used by services: `ErrAlreadyExists`, `ErrValidation(msg)`, `ErrInvalidCredentials`, `ErrUnauthorized`, `ErrPostNotFound`, `ErrInvalidCursor`, `ErrBadRequest`
+  - Kinds: `KindValidation`, `KindConflict`, `KindUnauthorized`, `KindNotFound`, `KindBadRequest`, `KindInternal` (prefixed so `Validation` stays free for the constructor)
+  - `New(kind, code, message string) *Error`; sentinels used by services: `ErrAlreadyExists`, `Validation(msg)` (constructor, code `validation_failed`), `ErrInvalidCredentials`, `ErrUnauthorized`, `ErrPostNotFound`, `ErrInvalidCursor`, `ErrBadRequest`
 - **Dependencies**: none
 
 ### httpx
@@ -82,7 +82,7 @@ repo root: docker-compose.yml (postgres + back-end)
 - **Interfaces**:
   - `WriteJSON(w, status, v)`; `DecodeJSON(r, &v) error` (invalid JSON -> `ErrBadRequest`)
   - `WriteError(w, err)` maps Kind -> 400/401/404/409/422/500; unknown errors become 500 `internal_error` with a generic message (details only in logs)
-  - Kind mapping: `Validation`->422, `Conflict`->409, `Unauthorized`->401, `NotFound`->404, `BadRequest`->400
+  - Kind mapping: `KindValidation`->422, `KindConflict`->409, `KindUnauthorized`->401, `KindNotFound`->404, `KindBadRequest`->400
 
 ### config
 
@@ -110,7 +110,7 @@ Schema lives in feature designs (`users` in `auth`, `posts` and `likes` in `post
 | Error scenario | Handling | Client sees |
 | -------------- | -------- | ----------- |
 | Invalid JSON body | `DecodeJSON` -> `ErrBadRequest` | 400 `bad_request` |
-| Rule violation | Service returns `Validation` | 422 `validation_failed` |
+| Rule violation | Service returns `Validation(msg)` | 422 `validation_failed` |
 | Unexpected DB/other error | Logged with detail, mapped to `Internal` | 500 `internal_error`, generic text |
 | Panic in handler | Not handled in MVP (see Risks) | connection reset |
 
