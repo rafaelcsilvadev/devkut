@@ -200,10 +200,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Test against the real container: valid URL returns a working pool; unreachable URL returns an error containing the cause
-- [ ] Verify `pgx/v5` and `testcontainers-go` API names against module source before writing code, do not rely on memory
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Test against the real container: valid URL returns a working pool; unreachable URL returns an error containing the cause
+- [x] Verify `pgx/v5` and `testcontainers-go` API names against module source before writing code, do not rely on memory
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
