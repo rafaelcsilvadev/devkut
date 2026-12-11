@@ -226,10 +226,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Test with `fstest.MapFS` and a throwaway migration against the real container: applies once, second call is a no-op, a broken SQL file returns an error
-- [ ] Verify golang-migrate `iofs` and pgx5 driver import paths against module source
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Test with `fstest.MapFS` and a throwaway migration against the real container: applies once, second call is a no-op, a broken SQL file returns an error
+- [x] Verify golang-migrate `iofs` and pgx5 driver import paths against module source
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: full
