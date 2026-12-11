@@ -97,7 +97,7 @@ T8 → T9
 ### T1: Create posts and likes migration
 
 **What**: `0002_posts_likes.up.sql` / `.down.sql` as in the design (feed index, likes primary key and FKs).
-**Where**: `back-end/migrations/0002_posts_likes.up.sql`
+**Where**: `back-end/src/migrations/0002_posts_likes.up.sql`
 **Depends on**: None
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, LIKE-06
@@ -122,7 +122,7 @@ T8 → T9
 ### T2: Create post models
 
 **What**: `model.PostView`, `Author`, `FeedCursor`, `FeedPage` with JSON tags matching the spec fields (`like_count`, `liked_by_me`, `created_at`, `next_cursor`).
-**Where**: `back-end/internal/model/post.go`
+**Where**: `back-end/src/model/post.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-03
@@ -147,7 +147,7 @@ T8 → T9
 ### T3: Create PostRepository interface
 
 **What**: `Create`, `GetView`, `Feed` as in the design, plus an in-memory fake in `tests/fakes/post_repository.go` (keeps likes in a set for `like_count`/`liked_by_me`).
-**Where**: `back-end/internal/repository/post.go`
+**Where**: `back-end/src/repository/post.go`
 **Depends on**: T2
 **Reuses**: Foundation design patterns
 **Requirement**: POST-03
@@ -172,7 +172,7 @@ T8 → T9
 ### T4: Create feed cursor codec
 
 **What**: `EncodeCursor` / `DecodeCursor` opaque base64url of `created_at|id`; malformed input returns `ErrInvalidCursor`.
-**Where**: `back-end/internal/service/cursor.go`
+**Where**: `back-end/src/service/cursor.go`
 **Depends on**: T2
 **Reuses**: Foundation design patterns
 **Requirement**: POST-04, POST-06
@@ -197,7 +197,7 @@ T8 → T9
 ### T5: Implement Postgres PostRepository
 
 **What**: `Create`, `GetView`, `Feed` with the keyset query from the design.
-**Where**: `back-end/internal/repository/postgres/post.go`
+**Where**: `back-end/src/repository/postgres/post.go`
 **Depends on**: T3, T1
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-03, POST-04, POST-05, POST-07
@@ -226,7 +226,7 @@ T8 → T9
 ### T6: Implement PostService.Create
 
 **What**: Trim, count runes, accept 1..280, create with UUIDv7, return `PostView` with count 0 and `liked_by_me` false.
-**Where**: `back-end/internal/service/post.go`
+**Where**: `back-end/src/service/post.go`
 **Depends on**: T3
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-02
@@ -251,7 +251,7 @@ T8 → T9
 ### T7: Implement PostService.Feed
 
 **What**: Decode cursor, request 21 rows, return 20 and `next_cursor` only when the 21st exists; empty feed returns an empty list.
-**Where**: `back-end/internal/service/post.go (modify)`
+**Where**: `back-end/src/service/post.go (modify)`
 **Depends on**: T4, T6
 **Reuses**: Foundation design patterns
 **Requirement**: POST-03, POST-04, POST-05, POST-06, POST-07
@@ -276,7 +276,7 @@ T8 → T9
 ### T8: Create PostController
 
 **What**: `Create` (201) and `Feed` (200 with `posts` and `next_cursor`); reads the user id from the context.
-**Where**: `back-end/internal/controller/post.go`
+**Where**: `back-end/src/controller/post.go`
 **Depends on**: T7
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-02, POST-03, POST-05, POST-06, POST-07
@@ -301,7 +301,7 @@ T8 → T9
 ### T9: Wire posts in router and app
 
 **What**: Register `POST /posts` and `GET /feed` in `NewRouter`; construct repository, service and controller in `app.Run`.
-**Where**: `back-end/internal/controller/router.go (modify)`
+**Where**: `back-end/src/controller/router.go (modify)`
 **Depends on**: T5, T8
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-03

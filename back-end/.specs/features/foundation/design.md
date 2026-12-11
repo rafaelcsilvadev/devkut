@@ -9,7 +9,7 @@ Shared architecture for the whole back-end. Feature designs (`auth`, `posts`, `l
 
 ## Architecture Overview
 
-Controller -> Service -> Repository -> Model (AD-002). Dependencies point inward only: controllers know services, services know repository *interfaces*, repositories know the model. Only `internal/repository/postgres` knows SQL.
+Controller -> Service -> Repository -> Model (AD-002). Dependencies point inward only: controllers know services, services know repository *interfaces*, repositories know the model. Only `src/repository/postgres` knows SQL.
 
 ```mermaid
 graph TD
@@ -34,8 +34,8 @@ Router: stdlib `net/http` ServeMux with method+path patterns (e.g. `PUT /posts/{
 back-end/
 ├── go.mod                       module devkurt/back-end
 ├── Dockerfile
-├── cmd/api/main.go              loads config, calls app.Run, exits 1 on error
-├── internal/
+├── src/                         all app code; no internal/ so tests/ can import it
+│   ├── cmd/api/main.go          loads config, calls app.Run, exits 1 on error
 │   ├── app/app.go               Run(ctx, cfg) error: connect DB, migrate, wire, serve, graceful shutdown
 │   ├── config/config.go         env -> Config (DATABASE_URL, JWT_SECRET, PORT)
 │   ├── apperr/apperr.go         typed application errors (Code, Message)
@@ -47,8 +47,8 @@ back-end/
 │   ├── httpx/                   JSON helpers, error mapping, middlewares
 │   ├── token/                   JWT issue/verify
 │   ├── security/                bcrypt hasher
-│   └── platform/db/             pgx pool + golang-migrate runner
-├── migrations/                  NNNN_name.{up,down}.sql + embed.go (go:embed)
+│   ├── platform/db/             pgx pool + golang-migrate runner
+│   └── migrations/              NNNN_name.{up,down}.sql + embed.go (go:embed)
 └── tests/                       all tests, black-box, never beside production code
     ├── unit/<pkg>/              token, config, httpx, cursor
     ├── service/                 service tests with fakes
@@ -59,7 +59,7 @@ back-end/
 repo root: docker-compose.yml (postgres + back-end)
 ```
 
-`tests/` sits inside the `back-end` module root, so it may import `internal/...`.
+`tests/` sits inside the `back-end` module root, so it may import `src/...`. Packages are not under `internal/`: Go would block `tests/` from importing them.
 
 ---
 
@@ -68,7 +68,7 @@ repo root: docker-compose.yml (postgres + back-end)
 ### apperr
 
 - **Purpose**: One error type the layers share, so Service never knows HTTP and Controller never inspects SQL.
-- **Location**: `internal/apperr/apperr.go`
+- **Location**: `src/apperr/apperr.go`
 - **Interfaces**:
   - `type Error struct { Kind Kind; Code string; Message string }` implementing `error`
   - Kinds: `Validation`, `Conflict`, `Unauthorized`, `NotFound`, `BadRequest`, `Internal`
@@ -78,7 +78,7 @@ repo root: docker-compose.yml (postgres + back-end)
 ### httpx
 
 - **Purpose**: JSON in/out and the single error body `{"error":{"code","message"}}`.
-- **Location**: `internal/httpx/`
+- **Location**: `src/httpx/`
 - **Interfaces**:
   - `WriteJSON(w, status, v)`; `DecodeJSON(r, &v) error` (invalid JSON -> `ErrBadRequest`)
   - `WriteError(w, err)` maps Kind -> 400/401/404/409/422/500; unknown errors become 500 `internal_error` with a generic message (details only in logs)
@@ -87,7 +87,7 @@ repo root: docker-compose.yml (postgres + back-end)
 ### config
 
 - **Purpose**: Typed env config. `DATABASE_URL` and `JWT_SECRET` (>= 32 bytes) required; `PORT` defaults to `8080`.
-- **Location**: `internal/config/config.go`; `Load(getenv func(string) string) (Config, error)` so tests do not touch the process env.
+- **Location**: `src/config/config.go`; `Load(getenv func(string) string) (Config, error)` so tests do not touch the process env.
 
 ### platform/db
 
@@ -121,9 +121,9 @@ Schema lives in feature designs (`users` in `auth`, `posts` and `likes` in `post
 | Concern | Location | Impact | Mitigation |
 | ------- | -------- | ------ | ---------- |
 | Repository tests need Docker | `tests/testdb` | Tests fail on a machine without Docker | README states the requirement; Docker is already needed for `docker compose up` |
-| `JWT_SECRET` leaked or weak | `internal/config` | Forged tokens | Config rejects secrets shorter than 32 bytes; compose uses a dev-only value documented as such |
-| No panic recovery middleware | `internal/httpx` | A panic kills only that request (net/http recovers per connection) but logs noisily | Accepted for MVP; `net/http` recovers handler panics itself |
-| golang-migrate pgx5 driver / `iofs` API names | `internal/platform/db` | Compile error if names are wrong | Verify against the module source when implementing T6, do not rely on memory |
+| `JWT_SECRET` leaked or weak | `src/config` | Forged tokens | Config rejects secrets shorter than 32 bytes; compose uses a dev-only value documented as such |
+| No panic recovery middleware | `src/httpx` | A panic kills only that request (net/http recovers per connection) but logs noisily | Accepted for MVP; `net/http` recovers handler panics itself |
+| golang-migrate pgx5 driver / `iofs` API names | `src/platform/db` | Compile error if names are wrong | Verify against the module source when implementing T6, do not rely on memory |
 
 ---
 

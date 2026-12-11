@@ -20,15 +20,15 @@ graph TD
 
 ## Components
 
-### Health controller (`internal/controller/health.go`)
+### Health controller (`src/controller/health.go`)
 
 - `Health(w, r)`: 200 `{"status":"ok"}`; no database call (liveness only). Public through the router allowlist (`OPS-01`).
 
-### Logging middleware (`internal/httpx/logging.go`)
+### Logging middleware (`src/httpx/logging.go`)
 
 - `Logging(logger *slog.Logger) func(http.Handler) http.Handler`: wraps the `ResponseWriter` to capture status (default 200), logs one `slog` line with `method`, `path`, `status`, `duration_ms` (`OPS-03`). It is the outermost middleware so 401s from auth are logged too.
 
-### Startup failure (`internal/app/app.go`, extends foundation)
+### Startup failure (`src/app/app.go`, extends foundation)
 
 - `app.Run` returns `fmt.Errorf("connect database: %w", err)` or `fmt.Errorf("run migrations: %w", err)`. `main` logs it with `slog.Error` and calls `os.Exit(1)` (`OPS-04`, migration failure edge case).
 

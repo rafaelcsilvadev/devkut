@@ -101,8 +101,8 @@ T11 → T12
 
 ### T1: Create users migration
 
-**What**: `0001_users.up.sql` / `.down.sql` and `migrations/embed.go` exporting `FS` with `go:embed *.sql`; `app.Run` uses it.
-**Where**: `back-end/migrations/embed.go`
+**What**: `0001_users.up.sql` / `.down.sql` and `src/migrations/embed.go` exporting `FS` with `go:embed *.sql`; `app.Run` uses it.
+**Where**: `back-end/src/migrations/embed.go`
 **Depends on**: None
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-01, AUTH-02
@@ -129,7 +129,7 @@ T11 → T12
 ### T2: Create User model
 
 **What**: `model.User{ID, Username, Email, PasswordHash (json:"-"), CreatedAt}`.
-**Where**: `back-end/internal/model/user.go`
+**Where**: `back-end/src/model/user.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-01
@@ -154,7 +154,7 @@ T11 → T12
 ### T3: Create UserRepository interface
 
 **What**: `Create`, `GetByEmail`, `GetByID` as in the design, plus an in-memory fake in `tests/fakes/user_repository.go` that mimics duplicate email and case-insensitive username.
-**Where**: `back-end/internal/repository/user.go`
+**Where**: `back-end/src/repository/user.go`
 **Depends on**: T2
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-02
@@ -179,7 +179,7 @@ T11 → T12
 ### T4: Implement Postgres UserRepository
 
 **What**: pgx implementation; unique violation `23505` -> `ErrAlreadyExists`; missing row -> `NotFound` `user_not_found`.
-**Where**: `back-end/internal/repository/postgres/user.go`
+**Where**: `back-end/src/repository/postgres/user.go`
 **Depends on**: T3
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-02, AUTH-07 (user lookup by id)
@@ -206,7 +206,7 @@ T11 → T12
 ### T5: Create JWT issuer and verifier
 
 **What**: HS256, `sub` = user id, 24h `exp`, injectable clock; verifier rejects other algorithms (including `none`), expired and tampered tokens.
-**Where**: `back-end/internal/token/jwt.go`
+**Where**: `back-end/src/token/jwt.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-04, AUTH-07
@@ -231,7 +231,7 @@ T11 → T12
 ### T6: Create bcrypt hasher
 
 **What**: `security.Hasher` interface (`Hash`, `Compare`) with a bcrypt implementation; cost configurable so tests use `MinCost`.
-**Where**: `back-end/internal/security/hasher.go`
+**Where**: `back-end/src/security/hasher.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-06
@@ -256,7 +256,7 @@ T11 → T12
 ### T7: Implement AuthService.Register
 
 **What**: Normalize email and username, validate (username 3-30 `[a-zA-Z0-9_]`, email via `net/mail`, password >= 8), hash, create. Fake repo + fake hasher.
-**Where**: `back-end/internal/service/auth.go`
+**Where**: `back-end/src/service/auth.go`
 **Depends on**: T3, T6
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-01, AUTH-02, AUTH-03, AUTH-06
@@ -282,7 +282,7 @@ T11 → T12
 ### T8: Implement AuthService.Login
 
 **What**: Lookup by normalized email, compare hash, issue token; unknown email and wrong password return the same `ErrInvalidCredentials`, with a dummy compare on unknown email.
-**Where**: `back-end/internal/service/auth.go (modify)`
+**Where**: `back-end/src/service/auth.go (modify)`
 **Depends on**: T5, T7
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-04, AUTH-05
@@ -307,7 +307,7 @@ T11 → T12
 ### T9: Create AuthController
 
 **What**: `Register` -> 201 `{id, username, email}`; `Login` -> 200 `{token}`; errors through `httpx.WriteError`.
-**Where**: `back-end/internal/controller/auth.go`
+**Where**: `back-end/src/controller/auth.go`
 **Depends on**: T8
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05
@@ -332,7 +332,7 @@ T11 → T12
 ### T10: Create auth middleware
 
 **What**: Bearer token -> verify -> `UserRepository.GetByID` -> user id in context (`httpx.UserID`); any failure is 401 `unauthorized`.
-**Where**: `back-end/internal/httpx/auth.go`
+**Where**: `back-end/src/httpx/auth.go`
 **Depends on**: T5, T3
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-07
@@ -357,7 +357,7 @@ T11 → T12
 ### T11: Create router with default-deny auth
 
 **What**: `controller.NewRouter(Deps)` builds the ServeMux, registers the auth routes, and wraps everything except the public allowlist (`POST /auth/register`, `POST /auth/login`, `GET /healthz`) in the auth middleware, including unknown paths.
-**Where**: `back-end/internal/controller/router.go`
+**Where**: `back-end/src/controller/router.go`
 **Depends on**: T9, T10
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-07
@@ -382,8 +382,8 @@ T11 → T12
 
 ### T12: Wire auth in app.Run
 
-**What**: Build repository, hasher, issuer, services and controllers in `app.Run` and serve the router (`internal/app/app.go` also receives the new deps).
-**Where**: `back-end/internal/app/app.go (modify)`
+**What**: Build repository, hasher, issuer, services and controllers in `app.Run` and serve the router (`src/app/app.go` also receives the new deps).
+**Where**: `back-end/src/app/app.go (modify)`
 **Depends on**: T4, T11
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-01, AUTH-04, AUTH-07

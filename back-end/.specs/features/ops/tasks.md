@@ -73,7 +73,7 @@ T3 → T4
 ### T1: Create logging middleware
 
 **What**: `httpx.Logging(*slog.Logger)` capturing status (default 200) and logging `method`, `path`, `status`, `duration_ms` once per request.
-**Where**: `back-end/internal/httpx/logging.go`
+**Where**: `back-end/src/httpx/logging.go`
 **Depends on**: None
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-03
@@ -98,7 +98,7 @@ T3 → T4
 ### T2: Create health controller
 
 **What**: `GET /healthz` -> 200 `{"status":"ok"}`, public in the router allowlist.
-**Where**: `back-end/internal/controller/health.go`
+**Where**: `back-end/src/controller/health.go`
 **Depends on**: None
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-01
@@ -123,7 +123,7 @@ T3 → T4
 ### T3: Verify startup failure behavior
 
 **What**: Make `app.Run` return wrapped errors `connect database: ...` and `run migrations: ...`; `main` logs them and exits 1.
-**Where**: `back-end/internal/app/app.go (modify)`
+**Where**: `back-end/src/app/app.go (modify)`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-02, OPS-04
@@ -137,7 +137,7 @@ T3 → T4
 
 - [ ] Test: Run with an unreachable `DATABASE_URL` returns an error that names the cause and does not start listening
 - [ ] Test: Run with a failing migration returns `run migrations:` error
-- [ ] `go run ./cmd/api` with bad `DATABASE_URL` prints one structured error line and exits with code 1 (checked once by hand)
+- [ ] `go run ./src/cmd/api` with bad `DATABASE_URL` prints one structured error line and exits with code 1 (checked once by hand)
 - [ ] Gate passes: `go test ./...`
 - [ ] No existing test deleted, skipped or weakened
 
@@ -150,7 +150,7 @@ T3 → T4
 ### T4: Wire logging and health in router and app
 
 **What**: Wrap the router with `Logging` as the outermost middleware and register `/healthz`.
-**Where**: `back-end/internal/controller/router.go (modify)`
+**Where**: `back-end/src/controller/router.go (modify)`
 **Depends on**: T1, T2, T3
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-01, OPS-03

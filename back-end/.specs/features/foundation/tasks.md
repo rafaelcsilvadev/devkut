@@ -85,7 +85,7 @@ T8 → T9
 
 ### T1: Create Go module and directory skeleton
 
-**What**: `go mod init devkurt/back-end` and the empty package folders from the design (`cmd/api`, `internal/*`, `migrations`, `tests/*`), a `.gitignore` for build output, and a `cmd/api/main.go` that only prints and exits 0.
+**What**: `go mod init devkurt/back-end` and the empty package folders from the design (`src/cmd/api`, `src/*`, `migrations`, `tests/*`), a `.gitignore` for build output, and a `src/cmd/api/main.go` that only prints and exits 0.
 **Where**: `back-end/go.mod`
 **Depends on**: None
 **Reuses**: Foundation design patterns
@@ -112,7 +112,7 @@ T8 → T9
 ### T2: Create apperr package
 
 **What**: Typed application error with Kind, Code, Message, `New`, and the sentinels from the design (`ErrAlreadyExists`, `ErrInvalidCredentials`, `ErrUnauthorized`, `ErrPostNotFound`, `ErrInvalidCursor`, `ErrBadRequest`, `Validation(msg)`).
-**Where**: `back-end/internal/apperr/apperr.go`
+**Where**: `back-end/src/apperr/apperr.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: Assumption: Error body
@@ -137,7 +137,7 @@ T8 → T9
 ### T3: Create httpx JSON and error helpers
 
 **What**: `WriteJSON`, `DecodeJSON` (invalid JSON -> `ErrBadRequest`) and `WriteError` mapping Kind to 400/401/404/409/422 and unknown errors to 500 `internal_error` with a generic message.
-**Where**: `back-end/internal/httpx/response.go`
+**Where**: `back-end/src/httpx/response.go`
 **Depends on**: T2
 **Reuses**: Foundation design patterns
 **Requirement**: Assumption: Error body
@@ -163,7 +163,7 @@ T8 → T9
 ### T4: Create config loader
 
 **What**: `Load(getenv func(string) string) (Config, error)` reading `DATABASE_URL`, `JWT_SECRET` (>= 32 bytes) and `PORT` (default 8080).
-**Where**: `back-end/internal/config/config.go`
+**Where**: `back-end/src/config/config.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-04 (support)
@@ -188,7 +188,7 @@ T8 → T9
 ### T5: Create database pool and testdb helper
 
 **What**: `db.NewPool(ctx, url)` pings and wraps the cause in the error; `tests/testdb` starts one PostgreSQL testcontainer per test binary and returns its URL.
-**Where**: `back-end/internal/platform/db/pool.go`
+**Where**: `back-end/src/platform/db/pool.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-04
@@ -214,7 +214,7 @@ T8 → T9
 ### T6: Create migration runner
 
 **What**: `db.Migrate(url string, fsys fs.FS, dir string) error` using golang-migrate `iofs` source and the pgx5 driver; `ErrNoChange` is success.
-**Where**: `back-end/internal/platform/db/migrate.go`
+**Where**: `back-end/src/platform/db/migrate.go`
 **Depends on**: T5
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-02
@@ -240,9 +240,9 @@ T8 → T9
 ### T7: Create app.Run and main
 
 **What**: `app.Run(ctx, cfg) error` connects the pool, migrates with `migrations.FS` (added with the first real migration; until then an empty-dir guard), serves an `http.Server` on `cfg.Port` and shuts down gracefully when ctx is cancelled. `main.go` loads config, runs, logs the error with `slog` and exits 1.
-**Where**: `back-end/internal/app/app.go`
+**Where**: `back-end/src/app/app.go`
 **Depends on**: T4, T6
-**Reuses**: `internal/config`, `internal/platform/db`
+**Reuses**: `src/config`, `src/platform/db`
 **Requirement**: OPS-02
 
 **Tools**:
@@ -265,7 +265,7 @@ T8 → T9
 
 ### T8: Create Dockerfile
 
-**What**: Multi-stage Dockerfile building a static `cmd/api` binary into a minimal image.
+**What**: Multi-stage Dockerfile building a static `src/cmd/api` binary into a minimal image.
 **Where**: `back-end/Dockerfile`
 **Depends on**: T7
 **Reuses**: Foundation design patterns

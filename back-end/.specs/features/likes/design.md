@@ -19,18 +19,18 @@ graph TD
 
 ## Components
 
-### LikeService (`internal/service/like.go`)
+### LikeService (`src/service/like.go`)
 
 - `Like(ctx, userID, postID) (model.PostView, error)`: `LikeRepository.Add`, then `PostRepository.GetView` for the response (`LIKE-01`, `LIKE-02`).
 - `Unlike(ctx, userID, postID) (model.PostView, error)`: `Remove` (no error when absent), then `GetView` (`LIKE-03`).
 - A non-existent post returns `ErrPostNotFound` from both (`LIKE-04`).
 
-### LikeRepository (`internal/repository/like.go`)
+### LikeRepository (`src/repository/like.go`)
 
 - `Add(ctx, userID, postID) error`: `INSERT ... ON CONFLICT (user_id, post_id) DO NOTHING`; FK violation `23503` on `post_id` -> `ErrPostNotFound`. The primary key is the uniqueness guarantee and also makes concurrent likes safe (`LIKE-05`, `LIKE-06`).
 - `Remove(ctx, userID, postID) error`: `DELETE ... WHERE user_id=$1 AND post_id=$2`; returns `ErrPostNotFound` if the post does not exist (checked through `GetView` in the service, not here).
 
-### LikeController (`internal/controller/like.go`)
+### LikeController (`src/controller/like.go`)
 
 - `PUT /posts/{id}/like` and `DELETE /posts/{id}/like`: parse `{id}` with `uuid.Parse`; invalid UUID -> `ErrPostNotFound` (404). Response 200 `{like_count, liked_by_me}` taken from the `PostView`.
 

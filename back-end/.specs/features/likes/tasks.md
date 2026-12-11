@@ -83,7 +83,7 @@ T5 → T6
 ### T1: Create LikeRepository interface
 
 **What**: `Add(ctx, userID, postID)` and `Remove(ctx, userID, postID)`, plus an in-memory fake in `tests/fakes/like_repository.go` that shares state with the post fake.
-**Where**: `back-end/internal/repository/like.go`
+**Where**: `back-end/src/repository/like.go`
 **Depends on**: None
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-03
@@ -108,7 +108,7 @@ T5 → T6
 ### T2: Implement Postgres LikeRepository
 
 **What**: `Add` with `ON CONFLICT DO NOTHING`, FK violation `23503` -> `ErrPostNotFound`; `Remove` as a plain delete.
-**Where**: `back-end/internal/repository/postgres/like.go`
+**Where**: `back-end/src/repository/postgres/like.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-02, LIKE-03, LIKE-04, LIKE-05, LIKE-06
@@ -135,7 +135,7 @@ T5 → T6
 ### T3: Implement LikeService.Like
 
 **What**: `Add`, then `PostRepository.GetView` for the response; unknown post -> `ErrPostNotFound`.
-**Where**: `back-end/internal/service/like.go`
+**Where**: `back-end/src/service/like.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-02, LIKE-04
@@ -160,7 +160,7 @@ T5 → T6
 ### T4: Implement LikeService.Unlike
 
 **What**: `GetView` first (404 if missing), `Remove`, then `GetView` again for the response; removing a like that does not exist succeeds.
-**Where**: `back-end/internal/service/like.go (modify)`
+**Where**: `back-end/src/service/like.go (modify)`
 **Depends on**: T3
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-03, LIKE-04
@@ -185,7 +185,7 @@ T5 → T6
 ### T5: Create LikeController
 
 **What**: `PUT` and `DELETE /posts/{id}/like`; invalid UUID -> `ErrPostNotFound`; 200 `{like_count, liked_by_me}`.
-**Where**: `back-end/internal/controller/like.go`
+**Where**: `back-end/src/controller/like.go`
 **Depends on**: T4
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-02, LIKE-03, LIKE-04
@@ -210,7 +210,7 @@ T5 → T6
 ### T6: Wire likes in router and app
 
 **What**: Register the two routes in `NewRouter`; construct repository, service and controller in `app.Run`.
-**Where**: `back-end/internal/controller/router.go (modify)`
+**Where**: `back-end/src/controller/router.go (modify)`
 **Depends on**: T2, T5
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-03
