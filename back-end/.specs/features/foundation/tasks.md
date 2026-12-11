@@ -124,9 +124,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests in `tests/unit/apperr` assert `errors.As` works and each sentinel has the expected Kind and Code
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests in `tests/unit/apperr` assert `errors.As` works and each sentinel has the expected Kind and Code
+- [x] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
