@@ -175,9 +175,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests: missing `DATABASE_URL`, missing or short `JWT_SECRET`, default port, explicit port, invalid port all behave as designed
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: missing `DATABASE_URL`, missing or short `JWT_SECRET`, default port, explicit port, invalid port all behave as designed
+- [x] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
