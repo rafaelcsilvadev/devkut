@@ -98,10 +98,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] `go build ./...` succeeds from `back-end/`
-- [ ] Folder layout matches `foundation/design.md`
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] `go build ./...` succeeds from `back-end/`
+- [x] Folder layout matches `foundation/design.md`
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
