@@ -252,10 +252,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Test in `tests/app`: Run against the container starts, answers on its port, returns nil after ctx cancel
-- [ ] `main.go` calls `os.Exit(1)` only on a non-nil error from Run
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Test in `tests/app`: Run against the container starts, answers on its port, returns nil after ctx cancel
+- [x] `main.go` calls `os.Exit(1)` only on a non-nil error from Run
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
