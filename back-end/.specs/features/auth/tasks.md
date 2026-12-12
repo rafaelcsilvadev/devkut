@@ -116,6 +116,7 @@ T11 → T12
 
 - [ ] Schema matches `auth/design.md` including the `lower(username)` unique index
 - [ ] `app.Run` migrates `migrations.FS` (guard from foundation T7 removed)
+- [ ] Test in `tests/app`: `Run` against the container applies the migration (users table exists); closes the foundation validation gap on the untested migrate branch
 - [ ] Applying up then down on the container works (checked in T4 tests)
 - [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
 - [ ] No existing test deleted, skipped or weakened
