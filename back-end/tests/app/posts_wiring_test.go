@@ -92,3 +92,43 @@ func TestRunServesPostsAndFeedPagination(t *testing.T) {
 		}
 	}
 }
+
+// POST-03: the feed is global, so one user sees posts created by another.
+func TestRunFeedShowsPostsFromAllUsers(t *testing.T) {
+	base := startApp(t)
+
+	tokens := map[string]string{}
+	for _, name := range []string{"alice", "bob"} {
+		if code, body := do(t, "POST", base+"/auth/register", registerBody(name), ""); code != http.StatusCreated {
+			t.Fatalf("register %s = %d %s", name, code, body)
+		}
+		code, body := do(t, "POST", base+"/auth/login", fmt.Sprintf(`{"email":"%s@example.com","password":"s3cretpw1"}`, name), "")
+		if code != http.StatusOK {
+			t.Fatalf("login %s = %d %s", name, code, body)
+		}
+		var login struct {
+			Token string `json:"token"`
+		}
+		if err := json.Unmarshal(body, &login); err != nil || login.Token == "" {
+			t.Fatalf("login %s body %s: %v", name, body, err)
+		}
+		tokens[name] = login.Token
+	}
+
+	if code, body := do(t, "POST", base+"/posts", `{"text":"from alice"}`, tokens["alice"]); code != http.StatusCreated {
+		t.Fatalf("alice create = %d %s", code, body)
+	}
+
+	code, body := do(t, "GET", base+"/feed", "", tokens["bob"])
+	if code != http.StatusOK {
+		t.Fatalf("bob feed = %d %s", code, body)
+	}
+	var page model.FeedPage
+	if err := json.Unmarshal(body, &page); err != nil {
+		t.Fatalf("feed body %s: %v", body, err)
+	}
+	// The database is shared across app tests, so assert on the newest post.
+	if len(page.Posts) == 0 || page.Posts[0].Text != "from alice" || page.Posts[0].Author.Username != "alice" {
+		t.Fatalf("bob feed = %+v, want alice's post first", page.Posts)
+	}
+}
