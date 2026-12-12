@@ -238,9 +238,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests: 1 and 280 chars ok; 0, whitespace only and 281 rejected; 280 emoji count as 280; surrounding whitespace trimmed; nothing created on rejection
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: 1 and 280 chars ok; 0, whitespace only and 281 rejected; 280 emoji count as 280; surrounding whitespace trimmed; nothing created on rejection
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
