@@ -22,11 +22,11 @@ Users must register and log in to use the network. Every other back-end feature 
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
-| Password rules | Minimum 8 characters, maximum 72 bytes, bcrypt hashed | Simple and standard; bcrypt rejects input over 72 bytes, so the limit is a 422, not a 500 | n |
-| Email handling | Lowercased and trimmed before storage and lookup | Avoids duplicate accounts by case | n |
-| Display name | Required `username`, 3 to 30 chars, `[a-zA-Z0-9_]`, unique case-insensitively | Needed to show authors | n |
+| Password rules | Minimum 8 characters, maximum 72 bytes, bcrypt hashed | Simple and standard; bcrypt rejects input over 72 bytes, so the limit is a 422, not a 500 | y |
+| Email handling | Lowercased and trimmed before storage and lookup | Avoids duplicate accounts by case | y |
+| Display name | Required `username`, 3 to 30 chars, `[a-zA-Z0-9_]`, unique case-insensitively | Needed to show authors | y |
 | JWT | HS256, 24h expiry, secret from env `JWT_SECRET` | Simple, no refresh flow | y |
-| Error body | JSON `{"error": {"code": "<snake_case>", "message": "<text>"}}` | One predictable shape | n |
+| Error body | JSON `{"error": {"code": "<snake_case>", "message": "<text>"}}` | One predictable shape | y |
 | Protected routes | Only POST /auth/register, POST /auth/login and GET /healthz are public; every other route requires a valid token | Simple rule, new routes are safe by default | y |
 
 **Open questions:** none - all resolved or logged above.
@@ -66,15 +66,15 @@ Users must register and log in to use the network. Every other back-end feature 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| AUTH-01 | P1: Register and log in ⭐ MVP | - | Pending |
-| AUTH-02 | P1: Register and log in ⭐ MVP | - | Pending |
-| AUTH-03 | P1: Register and log in ⭐ MVP | - | Pending |
-| AUTH-04 | P1: Register and log in ⭐ MVP | - | Pending |
-| AUTH-05 | P1: Register and log in ⭐ MVP | - | Pending |
-| AUTH-06 | P1: Register and log in ⭐ MVP | - | Pending |
-| AUTH-07 | P1: Register and log in ⭐ MVP | - | Pending |
+| AUTH-01 | P1: Register and log in ⭐ MVP | Phases 1, 3, 4 (T1, T2, T7, T9, T12) | Verified |
+| AUTH-02 | P1: Register and log in ⭐ MVP | Phases 1-4 (T1, T3, T4, T7, T9, T12) | Verified |
+| AUTH-03 | P1: Register and log in ⭐ MVP | Phases 3, 4 (T7, T9) | Verified |
+| AUTH-04 | P1: Register and log in ⭐ MVP | Phases 2-4 (T5, T8, T9, T12) | Verified |
+| AUTH-05 | P1: Register and log in ⭐ MVP | Phases 3, 4 (T8, T9) | Verified |
+| AUTH-06 | P1: Register and log in ⭐ MVP | Phases 2, 3, 4 (T6, T7, T12, Fix 1) | Verified |
+| AUTH-07 | P1: Register and log in ⭐ MVP | Phases 2, 4 (T4, T5, T10, T11, T12) | Verified |
 
-**Coverage:** 7 total, 0 mapped to tasks, 7 unmapped ⚠️
+**Coverage:** 7 total, 7 mapped to tasks, 0 unmapped; 7 verified
 
 ---
 
