@@ -14,7 +14,10 @@ import (
 	"devkurt/back-end/src/shared/apperr"
 )
 
-const maxPostLength = 280
+const (
+	maxPostLength = 280
+	feedPageSize  = 20
+)
 
 // PostService creates posts and reads the feed.
 type PostService struct {
@@ -49,4 +52,31 @@ func (s *PostService) Create(ctx context.Context, authorID uuid.UUID, text strin
 		return model.PostView{}, fmt.Errorf("read created post: %w", err)
 	}
 	return view, nil
+}
+
+// Feed returns one page of the global feed for the viewer. An empty cursor
+// starts at the newest post; a malformed one is apperr.ErrInvalidCursor. It
+// asks the repository for one row more than a page: when that row exists the
+// page is trimmed to 20 and NextCursor points at the last returned post.
+func (s *PostService) Feed(ctx context.Context, viewerID uuid.UUID, cursor string) (model.FeedPage, error) {
+	var after *model.FeedCursor
+	if cursor != "" {
+		c, err := DecodeCursor(cursor)
+		if err != nil {
+			return model.FeedPage{}, err
+		}
+		after = &c
+	}
+	posts, err := s.posts.Feed(ctx, viewerID, after, feedPageSize+1)
+	if err != nil {
+		return model.FeedPage{}, fmt.Errorf("read feed: %w", err)
+	}
+	page := model.FeedPage{Posts: posts}
+	if len(posts) > feedPageSize {
+		page.Posts = posts[:feedPageSize]
+		last := page.Posts[feedPageSize-1]
+		next := EncodeCursor(model.FeedCursor{CreatedAt: last.CreatedAt, ID: last.ID})
+		page.NextCursor = &next
+	}
+	return page, nil
 }

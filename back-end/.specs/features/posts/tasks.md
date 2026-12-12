@@ -263,9 +263,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests with fake repo: exactly 20 -> `next_cursor` nil; 21 -> cursor of the 20th; invalid cursor -> `invalid_cursor`; empty -> empty list; the cursor passed to the repo equals the decoded one
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests with fake repo: exactly 20 -> `next_cursor` nil; 21 -> cursor of the 20th; invalid cursor -> `invalid_cursor`; empty -> empty list; the cursor passed to the repo equals the decoded one
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
