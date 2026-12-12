@@ -209,13 +209,13 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests on the real container: 25 posts -> page 1 has 20, page 2 has 5, no duplicates or gaps, newest first
-- [ ] Two posts with identical `created_at` are ordered by id descending and never repeated across pages
-- [ ] `like_count` and `liked_by_me` correct for viewer with and without a like (rows inserted directly)
-- [ ] Empty table returns an empty slice, not nil
-- [ ] `GetView` of an unknown id returns `post_not_found`
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests on the real container: 25 posts -> page 1 has 20, page 2 has 5, no duplicates or gaps, newest first
+- [x] Two posts with identical `created_at` are ordered by id descending and never repeated across pages
+- [x] `like_count` and `liked_by_me` correct for viewer with and without a like (rows inserted directly)
+- [x] Empty table returns an empty slice, not nil
+- [x] `GetView` of an unknown id returns `post_not_found`
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
