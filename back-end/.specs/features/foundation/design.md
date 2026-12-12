@@ -9,7 +9,7 @@ Shared architecture for the whole back-end. Feature designs (`auth`, `posts`, `l
 
 ## Architecture Overview
 
-Controller -> Service -> Repository -> Model (AD-002). Dependencies point inward only: controllers know services, services know repository *interfaces*, repositories know the model. Only `internal/repository/postgres` knows SQL.
+Controller -> Service -> Repository -> Model (AD-002). Dependencies point inward only: controllers know services, services know repository *interfaces*, repositories know the model. Only each module's `repository/postgres` knows SQL. These layers live inside each feature module (AD-007).
 
 ```mermaid
 graph TD
@@ -34,32 +34,38 @@ Router: stdlib `net/http` ServeMux with method+path patterns (e.g. `PUT /posts/{
 back-end/
 ├── go.mod                       module devkurt/back-end
 ├── Dockerfile
-├── cmd/api/main.go              loads config, calls app.Run, exits 1 on error
-├── internal/
-│   ├── app/app.go               Run(ctx, cfg) error: connect DB, migrate, wire, serve, graceful shutdown
-│   ├── config/config.go         env -> Config (DATABASE_URL, JWT_SECRET, PORT)
-│   ├── apperr/apperr.go         typed application errors (Code, Message)
-│   ├── model/                   User, Post, PostView, FeedPage
-│   ├── repository/              interfaces: UserRepository, PostRepository, LikeRepository
-│   ├── repository/postgres/     pgx implementations
-│   ├── service/                 AuthService, PostService, LikeService
-│   ├── controller/              handlers + router.go
-│   ├── httpx/                   JSON helpers, error mapping, middlewares
-│   ├── token/                   JWT issue/verify
-│   ├── security/                bcrypt hasher
-│   └── platform/db/             pgx pool + golang-migrate runner
-├── migrations/                  NNNN_name.{up,down}.sql + embed.go (go:embed)
+├── src/                         all app code; no internal/ so tests/ can import it
+│   ├── cmd/api/main.go          loads config, calls app.Run, exits 1 on error
+│   ├── app/                     composition root: app.go (Run), router.go (mounts each module, default-deny auth)
+│   ├── shared/                  kernel shared by every module; never imports a module
+│   │   ├── apperr/              typed application errors (Code, Message)
+│   │   ├── config/              env -> Config (DATABASE_URL, JWT_SECRET, PORT)
+│   │   ├── httpx/               JSON helpers, error mapping, logging middleware, UserID(ctx)
+│   │   ├── db/                  pgx pool + golang-migrate runner
+│   │   └── migrations/          NNNN_<module>_<name>.{up,down}.sql + embed.go (go:embed)
+│   └── modules/                 one folder per feature; layers live inside
+│       ├── auth/                module.go (New + Register), model/, repository/ (+ postgres/), service/, controller/, middleware/, token/, security/
+│       ├── posts/               module.go, model/, repository/ (+ postgres/), service/, controller/
+│       ├── likes/               module.go, model/, repository/ (+ postgres/), service/, controller/
+│       └── ops/                 module.go, controller/ (health)
 └── tests/                       all tests, black-box, never beside production code
-    ├── unit/<pkg>/              token, config, httpx, cursor
-    ├── service/                 service tests with fakes
-    ├── controller/              httptest through the real router, real services, fake repos
-    ├── repository/              real PostgreSQL via testcontainers
-    ├── fakes/                   in-memory repository fakes
-    └── testdb/                  testcontainers helper
+    ├── app/                     boots against real PostgreSQL
+    ├── testdb/                  testcontainers helper
+    ├── shared/<pkg>/            apperr, config, httpx, db
+    └── modules/<module>/        mirrors src: service/, controller/, repository/, <pkg>/ (token, security, cursor), fakes/
 repo root: docker-compose.yml (postgres + back-end)
 ```
 
-`tests/` sits inside the `back-end` module root, so it may import `internal/...`.
+### Module rules (AD-007)
+
+- A module exposes `module.go`: `New(deps) *Module` and `(*Module).Register(mux *http.ServeMux)`. `app` is the only place that knows every module and wires them.
+- Inside a module the layers keep AD-002: Controller -> Service -> Repository -> Model.
+- A module never imports another module's package. Cross-module needs go through `shared/` (for example `httpx.UserID(ctx)`) or a small interface the consumer defines and `app` satisfies.
+- `shared/` never imports a module.
+- The database schema is shared: a module may read another module's tables in SQL (the posts feed joins `users` and `likes`), but only its own tables are written.
+- Each module owns its migration files, prefixed with the module name, in the single embedded `shared/migrations` folder so ordering stays global.
+
+`tests/` sits inside the `back-end` module root, so it may import `src/...`. Packages are not under `internal/`: Go would block `tests/` from importing them.
 
 ---
 
@@ -68,26 +74,27 @@ repo root: docker-compose.yml (postgres + back-end)
 ### apperr
 
 - **Purpose**: One error type the layers share, so Service never knows HTTP and Controller never inspects SQL.
-- **Location**: `internal/apperr/apperr.go`
+- **Location**: `src/shared/apperr/apperr.go`
 - **Interfaces**:
   - `type Error struct { Kind Kind; Code string; Message string }` implementing `error`
-  - Kinds: `Validation`, `Conflict`, `Unauthorized`, `NotFound`, `BadRequest`, `Internal`
-  - `New(kind, code, message string) *Error`; sentinels used by services: `ErrAlreadyExists`, `ErrValidation(msg)`, `ErrInvalidCredentials`, `ErrUnauthorized`, `ErrPostNotFound`, `ErrInvalidCursor`, `ErrBadRequest`
+  - Kinds: `KindValidation`, `KindConflict`, `KindUnauthorized`, `KindNotFound`, `KindBadRequest`, `KindInternal` (prefixed so `Validation` stays free for the constructor)
+  - `New(kind, code, message string) *Error`; sentinels used by services: `ErrAlreadyExists`, `Validation(msg)` (constructor, code `validation_failed`), `ErrInvalidCredentials`, `ErrUnauthorized`, `ErrPostNotFound`, `ErrInvalidCursor`, `ErrBadRequest`
 - **Dependencies**: none
 
 ### httpx
 
 - **Purpose**: JSON in/out and the single error body `{"error":{"code","message"}}`.
-- **Location**: `internal/httpx/`
+- **Location**: `src/shared/httpx/`
 - **Interfaces**:
+  - `WithUserID(ctx, id)` / `UserID(ctx) uuid.UUID`: the authenticated user id in the request context, set by the auth module middleware and read by any module (keeps modules from importing each other)
   - `WriteJSON(w, status, v)`; `DecodeJSON(r, &v) error` (invalid JSON -> `ErrBadRequest`)
   - `WriteError(w, err)` maps Kind -> 400/401/404/409/422/500; unknown errors become 500 `internal_error` with a generic message (details only in logs)
-  - Kind mapping: `Validation`->422, `Conflict`->409, `Unauthorized`->401, `NotFound`->404, `BadRequest`->400
+  - Kind mapping: `KindValidation`->422, `KindConflict`->409, `KindUnauthorized`->401, `KindNotFound`->404, `KindBadRequest`->400
 
 ### config
 
 - **Purpose**: Typed env config. `DATABASE_URL` and `JWT_SECRET` (>= 32 bytes) required; `PORT` defaults to `8080`.
-- **Location**: `internal/config/config.go`; `Load(getenv func(string) string) (Config, error)` so tests do not touch the process env.
+- **Location**: `src/shared/config/config.go`; `Load(getenv func(string) string) (Config, error)` so tests do not touch the process env.
 
 ### platform/db
 
@@ -110,7 +117,7 @@ Schema lives in feature designs (`users` in `auth`, `posts` and `likes` in `post
 | Error scenario | Handling | Client sees |
 | -------------- | -------- | ----------- |
 | Invalid JSON body | `DecodeJSON` -> `ErrBadRequest` | 400 `bad_request` |
-| Rule violation | Service returns `Validation` | 422 `validation_failed` |
+| Rule violation | Service returns `Validation(msg)` | 422 `validation_failed` |
 | Unexpected DB/other error | Logged with detail, mapped to `Internal` | 500 `internal_error`, generic text |
 | Panic in handler | Not handled in MVP (see Risks) | connection reset |
 
@@ -121,9 +128,9 @@ Schema lives in feature designs (`users` in `auth`, `posts` and `likes` in `post
 | Concern | Location | Impact | Mitigation |
 | ------- | -------- | ------ | ---------- |
 | Repository tests need Docker | `tests/testdb` | Tests fail on a machine without Docker | README states the requirement; Docker is already needed for `docker compose up` |
-| `JWT_SECRET` leaked or weak | `internal/config` | Forged tokens | Config rejects secrets shorter than 32 bytes; compose uses a dev-only value documented as such |
-| No panic recovery middleware | `internal/httpx` | A panic kills only that request (net/http recovers per connection) but logs noisily | Accepted for MVP; `net/http` recovers handler panics itself |
-| golang-migrate pgx5 driver / `iofs` API names | `internal/platform/db` | Compile error if names are wrong | Verify against the module source when implementing T6, do not rely on memory |
+| `JWT_SECRET` leaked or weak | `src/shared/config` | Forged tokens | Config rejects secrets shorter than 32 bytes; compose uses a dev-only value documented as such |
+| No panic recovery middleware | `src/shared/httpx` | A panic kills only that request (net/http recovers per connection) but logs noisily | Accepted for MVP; `net/http` recovers handler panics itself |
+| golang-migrate pgx5 driver / `iofs` API names | `src/shared/db` | Compile error if names are wrong | Verify against the module source when implementing T6, do not rely on memory |
 
 ---
 

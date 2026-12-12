@@ -19,10 +19,10 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/service/*_test.go` | `cd back-end && go test ./tests/service/...` |
-| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/controller/*_test.go` | `cd back-end && go test ./tests/controller/...` |
-| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/repository/*_test.go` | `cd back-end && go test ./tests/repository/...` |
-| Utility (token, config, httpx, cursor, security, db runner) | unit | All branches | `back-end/tests/unit/<pkg>/*_test.go` | `cd back-end && go test ./tests/unit/...` |
+| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/modules/likes/service/*_test.go` | `cd back-end && go test ./tests/modules/likes/service/...` |
+| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/modules/likes/controller/*_test.go` | `cd back-end && go test ./tests/modules/likes/controller/...` |
+| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/modules/likes/repository/*_test.go` | `cd back-end && go test ./tests/modules/likes/repository/...` |
+| Utility (token, security, cursor; shared: config, httpx, db runner) | unit | All branches | `back-end/tests/modules/likes/<pkg>/*_test.go`, shared in `back-end/tests/shared/<pkg>/*_test.go` | `cd back-end && go test ./tests/modules/likes/... ./tests/shared/...` |
 | App wiring | integration | Boots against real PostgreSQL, serves, shuts down | `back-end/tests/app/*_test.go` | `cd back-end && go test ./tests/app/...` |
 | Model / interfaces / SQL schema / Docker files | none | Build gate only; schema is exercised by repository tests | - | build gate only |
 
@@ -32,7 +32,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Gate Level | When to Use | Command |
 | ---------- | ----------- | ------- |
-| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/service/... ./tests/controller/... ./tests/unit/...` |
+| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...` |
 | Full | Tasks with repository or app integration tests (needs Docker) | `cd back-end && go test ./...` |
 | Build | Model/interface/schema/Docker tasks and end of each phase | `cd back-end && go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./...` |
 
@@ -82,8 +82,8 @@ T5 → T6
 
 ### T1: Create LikeRepository interface
 
-**What**: `Add(ctx, userID, postID)` and `Remove(ctx, userID, postID)`, plus an in-memory fake in `tests/fakes/like_repository.go` that shares state with the post fake.
-**Where**: `back-end/internal/repository/like.go`
+**What**: `Add(ctx, userID, postID)`, `Remove(ctx, userID, postID)` and `State(ctx, userID, postID) (model.LikeState, error)`, plus an in-memory fake in `tests/modules/likes/fakes/like_repository.go` with its own in-memory state (posts and likes sets; no import of the posts module).
+**Where**: `back-end/src/modules/likes/repository/like.go`
 **Depends on**: None
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-03
@@ -108,7 +108,7 @@ T5 → T6
 ### T2: Implement Postgres LikeRepository
 
 **What**: `Add` with `ON CONFLICT DO NOTHING`, FK violation `23503` -> `ErrPostNotFound`; `Remove` as a plain delete.
-**Where**: `back-end/internal/repository/postgres/like.go`
+**Where**: `back-end/src/modules/likes/repository/postgres/like.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-02, LIKE-03, LIKE-04, LIKE-05, LIKE-06
@@ -134,8 +134,8 @@ T5 → T6
 
 ### T3: Implement LikeService.Like
 
-**What**: `Add`, then `PostRepository.GetView` for the response; unknown post -> `ErrPostNotFound`.
-**Where**: `back-end/internal/service/like.go`
+**What**: `Add`, then `LikeRepository.State` for the response; unknown post -> `ErrPostNotFound`.
+**Where**: `back-end/src/modules/likes/service/like.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-02, LIKE-04
@@ -148,7 +148,7 @@ T5 → T6
 **Done when**:
 
 - [ ] Tests: first like returns count 1 and `liked_by_me` true; repeat keeps 1; two users give 2; unknown post returns `post_not_found`; liking own post works
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -159,8 +159,8 @@ T5 → T6
 
 ### T4: Implement LikeService.Unlike
 
-**What**: `GetView` first (404 if missing), `Remove`, then `GetView` again for the response; removing a like that does not exist succeeds.
-**Where**: `back-end/internal/service/like.go (modify)`
+**What**: `State` first (404 if missing), `Remove`, then `State` again for the response; removing a like that does not exist succeeds.
+**Where**: `back-end/src/modules/likes/service/like.go (modify)`
 **Depends on**: T3
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-03, LIKE-04
@@ -173,7 +173,7 @@ T5 → T6
 **Done when**:
 
 - [ ] Tests: unlike drops the count and sets `liked_by_me` false; unlike without like returns 200 data with count unchanged; unknown post returns `post_not_found`
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -185,7 +185,7 @@ T5 → T6
 ### T5: Create LikeController
 
 **What**: `PUT` and `DELETE /posts/{id}/like`; invalid UUID -> `ErrPostNotFound`; 200 `{like_count, liked_by_me}`.
-**Where**: `back-end/internal/controller/like.go`
+**Where**: `back-end/src/modules/likes/controller/like.go`
 **Depends on**: T4
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-02, LIKE-03, LIKE-04
@@ -198,7 +198,7 @@ T5 → T6
 **Done when**:
 
 - [ ] httptest through the real router: 200 shapes for PUT, repeated PUT, DELETE, DELETE without like; 404 `post_not_found` for unknown id and for `not-a-uuid` on both methods; 401 without token
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: integration
@@ -210,7 +210,7 @@ T5 → T6
 ### T6: Wire likes in router and app
 
 **What**: Register the two routes in `NewRouter`; construct repository, service and controller in `app.Run`.
-**Where**: `back-end/internal/controller/router.go (modify)`
+**Where**: `back-end/src/app/router.go (modify)`
 **Depends on**: T2, T5
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-03

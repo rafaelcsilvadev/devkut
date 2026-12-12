@@ -22,28 +22,28 @@ graph TD
 
 ## Components
 
-### AuthService (`internal/service/auth.go`)
+### AuthService (`src/modules/auth/service/auth.go`)
 
 - `Register(ctx, RegisterInput{Username, Email, Password}) (model.User, error)`: normalizes email (trim + lowercase) and username (trim), validates (`AUTH-03`), hashes, stores. Duplicate -> `ErrAlreadyExists` (`AUTH-02`).
 - `Login(ctx, email, password) (string, error)`: unknown email and wrong password both return `ErrInvalidCredentials` (`AUTH-05`). To keep timing similar, a dummy hash is compared when the user is not found.
 - Rules: username 3-30 of `[a-zA-Z0-9_]`; email must contain one `@` with non-empty parts (parsed by `net/mail`); password >= 8 characters.
 - **Dependencies**: `UserRepository`, `security.Hasher`, `token.Issuer`, `Clock` (for tests).
 
-### UserRepository (`internal/repository/user.go`)
+### UserRepository (`src/modules/auth/repository/user.go`)
 
 - `Create(ctx, model.User) error` returns `ErrAlreadyExists` on unique violation (Postgres `23505`)
 - `GetByEmail(ctx, email) (model.User, error)`; `GetByID(ctx, id) (model.User, error)`; both return `ErrNotFound`-style `apperr` (`NotFound`, code `user_not_found`) that the service translates.
 
-### token (`internal/token/jwt.go`)
+### token (`src/modules/auth/token/jwt.go`)
 
 - `Issuer.Issue(userID uuid.UUID) (string, error)` and `Verifier.Verify(token string) (uuid.UUID, error)`; HS256 only (reject other `alg`, including `none`), `exp` = issue time + 24h, `sub` = user id, injectable clock.
 
-### Auth middleware (`internal/httpx/auth.go`)
+### Auth middleware (`src/modules/auth/middleware/auth.go`)
 
 - Reads `Authorization: Bearer <token>`, verifies, then `UserRepository.GetByID` so a deleted user gets 401 (`AUTH-07` edge). Puts the user id in the request context: `httpx.UserID(ctx) uuid.UUID`.
 - Public allowlist is set in the router, not in the middleware.
 
-### AuthController (`internal/controller/auth.go`)
+### AuthController (`src/modules/auth/controller/auth.go`)
 
 - `Register(w, r)`: 201 `{id, username, email}`; `Login(w, r)`: 200 `{token}`.
 
@@ -66,7 +66,7 @@ CREATE UNIQUE INDEX users_username_lower_key ON users (lower(username));
 
 | Scenario | Handling | Client sees |
 | -------- | -------- | ----------- |
-| Missing/invalid field | `Validation` | 422 `validation_failed` |
+| Missing/invalid field | `Validation(msg)` | 422 `validation_failed` |
 | Duplicate email or username | `Conflict` | 409 `already_exists` |
 | Unknown email or wrong password | same error, same body | 401 `invalid_credentials` |
 | Missing/bad/expired token, unknown user | middleware | 401 `unauthorized` |

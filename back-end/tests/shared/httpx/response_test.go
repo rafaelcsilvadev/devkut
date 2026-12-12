@@ -1,0 +1,154 @@
+package httpx_test
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"devkurt/back-end/src/shared/apperr"
+	"devkurt/back-end/src/shared/httpx"
+)
+
+type errorBody struct {
+	Error struct {
+		Code    string `json:"code"`
+		Message string `json:"message"`
+	} `json:"error"`
+}
+
+func decodeBody(t *testing.T, rec *httptest.ResponseRecorder) errorBody {
+	t.Helper()
+	var body errorBody
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("body is not valid JSON: %v (%q)", err, rec.Body.String())
+	}
+	return body
+}
+
+func TestWriteErrorMapsEveryKind(t *testing.T) {
+	tests := []struct {
+		name       string
+		err        *apperr.Error
+		wantStatus int
+	}{
+		{"validation", apperr.Validation("bad field"), http.StatusUnprocessableEntity},
+		{"conflict", apperr.ErrAlreadyExists, http.StatusConflict},
+		{"unauthorized", apperr.ErrUnauthorized, http.StatusUnauthorized},
+		{"not found", apperr.ErrPostNotFound, http.StatusNotFound},
+		{"bad request", apperr.ErrBadRequest, http.StatusBadRequest},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+
+			httpx.WriteError(rec, tc.err)
+
+			if rec.Code != tc.wantStatus {
+				t.Errorf("status = %d, want %d", rec.Code, tc.wantStatus)
+			}
+			if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+				t.Errorf("Content-Type = %q, want application/json", ct)
+			}
+			body := decodeBody(t, rec)
+			if body.Error.Code != tc.err.Code {
+				t.Errorf("error.code = %q, want %q", body.Error.Code, tc.err.Code)
+			}
+			if body.Error.Message != tc.err.Message {
+				t.Errorf("error.message = %q, want %q", body.Error.Message, tc.err.Message)
+			}
+		})
+	}
+}
+
+func TestWriteErrorUnwrapsWrappedAppError(t *testing.T) {
+	rec := httptest.NewRecorder()
+
+	httpx.WriteError(rec, fmt.Errorf("service: %w", apperr.ErrPostNotFound))
+
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("status = %d, want %d", rec.Code, http.StatusNotFound)
+	}
+	if got := decodeBody(t, rec).Error.Code; got != "post_not_found" {
+		t.Errorf("error.code = %q, want %q", got, "post_not_found")
+	}
+}
+
+func TestWriteErrorHidesUnknownErrorDetails(t *testing.T) {
+	rec := httptest.NewRecorder()
+
+	httpx.WriteError(rec, errors.New("pq: password authentication failed for user admin"))
+
+	if rec.Code != http.StatusInternalServerError {
+		t.Errorf("status = %d, want %d", rec.Code, http.StatusInternalServerError)
+	}
+	body := decodeBody(t, rec)
+	if body.Error.Code != "internal_error" {
+		t.Errorf("error.code = %q, want %q", body.Error.Code, "internal_error")
+	}
+	if strings.Contains(rec.Body.String(), "password") {
+		t.Errorf("body leaks error text: %q", rec.Body.String())
+	}
+	if body.Error.Message == "" {
+		t.Error("error.message is empty, want a generic message")
+	}
+}
+
+func TestWriteJSONWritesStatusHeaderAndBody(t *testing.T) {
+	rec := httptest.NewRecorder()
+
+	httpx.WriteJSON(rec, http.StatusCreated, map[string]string{"id": "abc"})
+
+	if rec.Code != http.StatusCreated {
+		t.Errorf("status = %d, want %d", rec.Code, http.StatusCreated)
+	}
+	if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+		t.Errorf("Content-Type = %q, want application/json", ct)
+	}
+	var got map[string]string
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("body is not valid JSON: %v", err)
+	}
+	if got["id"] != "abc" {
+		t.Errorf("body id = %q, want %q", got["id"], "abc")
+	}
+}
+
+func TestDecodeJSON(t *testing.T) {
+	type payload struct {
+		Name string `json:"name"`
+	}
+
+	t.Run("valid body fills the value", func(t *testing.T) {
+		r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"name":"ana"}`))
+		var p payload
+
+		if err := httpx.DecodeJSON(r, &p); err != nil {
+			t.Fatalf("DecodeJSON error = %v, want nil", err)
+		}
+		if p.Name != "ana" {
+			t.Errorf("Name = %q, want %q", p.Name, "ana")
+		}
+	})
+
+	rejected := map[string]string{
+		"malformed JSON":   `{"name":`,
+		"trailing garbage": `{"name":"ana"} garbage`,
+		"second document":  `{"name":"ana"}{"name":"bob"}`,
+	}
+	for name, body := range rejected {
+		t.Run(name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
+			var p payload
+
+			err := httpx.DecodeJSON(r, &p)
+
+			if !errors.Is(err, apperr.ErrBadRequest) {
+				t.Errorf("DecodeJSON error = %v, want ErrBadRequest", err)
+			}
+		})
+	}
+}

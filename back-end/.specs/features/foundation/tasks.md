@@ -19,10 +19,10 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/service/*_test.go` | `cd back-end && go test ./tests/service/...` |
-| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/controller/*_test.go` | `cd back-end && go test ./tests/controller/...` |
-| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/repository/*_test.go` | `cd back-end && go test ./tests/repository/...` |
-| Utility (token, config, httpx, cursor, security, db runner) | unit | All branches | `back-end/tests/unit/<pkg>/*_test.go` | `cd back-end && go test ./tests/unit/...` |
+| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/modules/<module>/service/*_test.go` | `cd back-end && go test ./tests/modules/<module>/service/...` |
+| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/modules/<module>/controller/*_test.go` | `cd back-end && go test ./tests/modules/<module>/controller/...` |
+| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/modules/<module>/repository/*_test.go` | `cd back-end && go test ./tests/modules/<module>/repository/...` |
+| Utility (config, httpx, db runner, apperr) | unit | All branches | `back-end/tests/shared/<pkg>/*_test.go` | `cd back-end && go test ./tests/shared/...` |
 | App wiring | integration | Boots against real PostgreSQL, serves, shuts down | `back-end/tests/app/*_test.go` | `cd back-end && go test ./tests/app/...` |
 | Model / interfaces / SQL schema / Docker files | none | Build gate only; schema is exercised by repository tests | - | build gate only |
 
@@ -32,7 +32,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Gate Level | When to Use | Command |
 | ---------- | ----------- | ------- |
-| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/service/... ./tests/controller/... ./tests/unit/...` |
+| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/modules/<module>/service/... ./tests/modules/<module>/controller/... ./tests/shared/...` |
 | Full | Tasks with repository or app integration tests (needs Docker) | `cd back-end && go test ./...` |
 | Build | Model/interface/schema/Docker tasks and end of each phase | `cd back-end && go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./...` |
 
@@ -85,7 +85,7 @@ T8 → T9
 
 ### T1: Create Go module and directory skeleton
 
-**What**: `go mod init devkurt/back-end` and the empty package folders from the design (`cmd/api`, `internal/*`, `migrations`, `tests/*`), a `.gitignore` for build output, and a `cmd/api/main.go` that only prints and exits 0.
+**What**: `go mod init devkurt/back-end` and the empty package folders from the design (`src/cmd/api`, `src/*`, `migrations`, `tests/*`), a `.gitignore` for build output, and a `src/cmd/api/main.go` that only prints and exits 0.
 **Where**: `back-end/go.mod`
 **Depends on**: None
 **Reuses**: Foundation design patterns
@@ -98,10 +98,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] `go build ./...` succeeds from `back-end/`
-- [ ] Folder layout matches `foundation/design.md`
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] `go build ./...` succeeds from `back-end/`
+- [x] Folder layout matches `foundation/design.md`
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
@@ -112,7 +112,7 @@ T8 → T9
 ### T2: Create apperr package
 
 **What**: Typed application error with Kind, Code, Message, `New`, and the sentinels from the design (`ErrAlreadyExists`, `ErrInvalidCredentials`, `ErrUnauthorized`, `ErrPostNotFound`, `ErrInvalidCursor`, `ErrBadRequest`, `Validation(msg)`).
-**Where**: `back-end/internal/apperr/apperr.go`
+**Where**: `back-end/src/shared/apperr/apperr.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: Assumption: Error body
@@ -124,9 +124,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests in `tests/unit/apperr` assert `errors.As` works and each sentinel has the expected Kind and Code
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests in `tests/shared/apperr` assert `errors.As` works and each sentinel has the expected Kind and Code
+- [x] Gate passes: `go test ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -137,7 +137,7 @@ T8 → T9
 ### T3: Create httpx JSON and error helpers
 
 **What**: `WriteJSON`, `DecodeJSON` (invalid JSON -> `ErrBadRequest`) and `WriteError` mapping Kind to 400/401/404/409/422 and unknown errors to 500 `internal_error` with a generic message.
-**Where**: `back-end/internal/httpx/response.go`
+**Where**: `back-end/src/shared/httpx/response.go`
 **Depends on**: T2
 **Reuses**: Foundation design patterns
 **Requirement**: Assumption: Error body
@@ -149,10 +149,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests assert body shape `{"error":{"code","message"}}` for every Kind and that a plain `errors.New` becomes 500 without leaking its text
-- [ ] `DecodeJSON` rejects malformed JSON and trailing garbage
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests assert body shape `{"error":{"code","message"}}` for every Kind and that a plain `errors.New` becomes 500 without leaking its text
+- [x] `DecodeJSON` rejects malformed JSON and trailing garbage
+- [x] Gate passes: `go test ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -163,7 +163,7 @@ T8 → T9
 ### T4: Create config loader
 
 **What**: `Load(getenv func(string) string) (Config, error)` reading `DATABASE_URL`, `JWT_SECRET` (>= 32 bytes) and `PORT` (default 8080).
-**Where**: `back-end/internal/config/config.go`
+**Where**: `back-end/src/shared/config/config.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-04 (support)
@@ -175,9 +175,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests: missing `DATABASE_URL`, missing or short `JWT_SECRET`, default port, explicit port, invalid port all behave as designed
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: missing `DATABASE_URL`, missing or short `JWT_SECRET`, default port, explicit port, invalid port all behave as designed
+- [x] Gate passes: `go test ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -188,7 +188,7 @@ T8 → T9
 ### T5: Create database pool and testdb helper
 
 **What**: `db.NewPool(ctx, url)` pings and wraps the cause in the error; `tests/testdb` starts one PostgreSQL testcontainer per test binary and returns its URL.
-**Where**: `back-end/internal/platform/db/pool.go`
+**Where**: `back-end/src/shared/db/pool.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-04
@@ -200,10 +200,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Test against the real container: valid URL returns a working pool; unreachable URL returns an error containing the cause
-- [ ] Verify `pgx/v5` and `testcontainers-go` API names against module source before writing code, do not rely on memory
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Test against the real container: valid URL returns a working pool; unreachable URL returns an error containing the cause
+- [x] Verify `pgx/v5` and `testcontainers-go` API names against module source before writing code, do not rely on memory
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
@@ -214,7 +214,7 @@ T8 → T9
 ### T6: Create migration runner
 
 **What**: `db.Migrate(url string, fsys fs.FS, dir string) error` using golang-migrate `iofs` source and the pgx5 driver; `ErrNoChange` is success.
-**Where**: `back-end/internal/platform/db/migrate.go`
+**Where**: `back-end/src/shared/db/migrate.go`
 **Depends on**: T5
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-02
@@ -226,10 +226,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Test with `fstest.MapFS` and a throwaway migration against the real container: applies once, second call is a no-op, a broken SQL file returns an error
-- [ ] Verify golang-migrate `iofs` and pgx5 driver import paths against module source
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Test with `fstest.MapFS` and a throwaway migration against the real container: applies once, second call is a no-op, a broken SQL file returns an error
+- [x] Verify golang-migrate `iofs` and pgx5 driver import paths against module source
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: full
@@ -240,9 +240,9 @@ T8 → T9
 ### T7: Create app.Run and main
 
 **What**: `app.Run(ctx, cfg) error` connects the pool, migrates with `migrations.FS` (added with the first real migration; until then an empty-dir guard), serves an `http.Server` on `cfg.Port` and shuts down gracefully when ctx is cancelled. `main.go` loads config, runs, logs the error with `slog` and exits 1.
-**Where**: `back-end/internal/app/app.go`
+**Where**: `back-end/src/app/app.go`
 **Depends on**: T4, T6
-**Reuses**: `internal/config`, `internal/platform/db`
+**Reuses**: `src/shared/config`, `src/shared/db`
 **Requirement**: OPS-02
 
 **Tools**:
@@ -252,10 +252,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Test in `tests/app`: Run against the container starts, answers on its port, returns nil after ctx cancel
-- [ ] `main.go` calls `os.Exit(1)` only on a non-nil error from Run
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Test in `tests/app`: Run against the container starts, answers on its port, returns nil after ctx cancel
+- [x] `main.go` calls `os.Exit(1)` only on a non-nil error from Run
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
@@ -265,7 +265,7 @@ T8 → T9
 
 ### T8: Create Dockerfile
 
-**What**: Multi-stage Dockerfile building a static `cmd/api` binary into a minimal image.
+**What**: Multi-stage Dockerfile building a static `src/cmd/api` binary into a minimal image.
 **Where**: `back-end/Dockerfile`
 **Depends on**: T7
 **Reuses**: Foundation design patterns
@@ -278,9 +278,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] `docker build -t devkurt-api ./back-end` succeeds
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] `docker build -t devkurt-api ./back-end` succeeds
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
@@ -303,11 +303,11 @@ T8 → T9
 
 **Done when**:
 
-- [ ] `docker compose config -q` passes
-- [ ] `docker compose up -d` brings both containers to running and the API container logs a listening line (checked with `docker compose logs api`)
-- [ ] `docker compose down -v` leaves nothing running
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] `docker compose config -q` passes
+- [x] `docker compose up -d` brings both containers to running and the API container logs a listening line (checked with `docker compose logs api`)
+- [x] `docker compose down -v` leaves nothing running
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
