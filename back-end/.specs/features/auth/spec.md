@@ -22,7 +22,7 @@ Users must register and log in to use the network. Every other back-end feature 
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
-| Password rules | Minimum 8 characters, bcrypt hashed | Simple and standard | n |
+| Password rules | Minimum 8 characters, maximum 72 bytes, bcrypt hashed | Simple and standard; bcrypt rejects input over 72 bytes, so the limit is a 422, not a 500 | n |
 | Email handling | Lowercased and trimmed before storage and lookup | Avoids duplicate accounts by case | n |
 | Display name | Required `username`, 3 to 30 chars, `[a-zA-Z0-9_]`, unique case-insensitively | Needed to show authors | n |
 | JWT | HS256, 24h expiry, secret from env `JWT_SECRET` | Simple, no refresh flow | y |

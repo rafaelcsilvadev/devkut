@@ -269,10 +269,10 @@ T11 → T12
 
 **Done when**:
 
-- [ ] One test per AC and per rule boundary: username 2/3/30/31 chars, bad characters, email without `@`, password 7/8 chars, missing fields
-- [ ] Email stored lowercase and trimmed; duplicate returns `ErrAlreadyExists`; stored value is the hash, never the password
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] One test per AC and per rule boundary: username 2/3/30/31 chars, bad characters, email without `@`, password 7/8 chars, missing fields
+- [x] Email stored lowercase and trimmed; duplicate returns `ErrAlreadyExists`; stored value is the hash, never the password
+- [x] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
