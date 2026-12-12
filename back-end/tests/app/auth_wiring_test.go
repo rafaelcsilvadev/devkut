@@ -9,8 +9,11 @@ import (
 	"testing"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
+
 	"devkurt/back-end/src/app"
 	"devkurt/back-end/src/shared/config"
+	"devkurt/back-end/src/shared/db"
 	"devkurt/back-end/tests/testdb"
 )
 
@@ -109,5 +112,32 @@ func TestRunRejectsDuplicateRegister(t *testing.T) {
 	}
 	if code, body := do(t, "POST", base+"/auth/register", registerBody("dup"), ""); code != http.StatusConflict {
 		t.Fatalf("duplicate register = %d %s, want 409", code, body)
+	}
+}
+
+// AUTH-06: the composed app stores a bcrypt hash, never the plaintext password.
+func TestRunStoresBcryptHashOfPassword(t *testing.T) {
+	base := startApp(t)
+
+	if code, body := do(t, "POST", base+"/auth/register", registerBody("hash"), ""); code != http.StatusCreated {
+		t.Fatalf("register = %d %s, want 201", code, body)
+	}
+
+	ctx := context.Background()
+	pool, err := db.NewPool(ctx, testdb.URL(t))
+	if err != nil {
+		t.Fatalf("NewPool: %v", err)
+	}
+	defer pool.Close()
+
+	var hash string
+	if err := pool.QueryRow(ctx, "SELECT password_hash FROM users WHERE email = $1", "hash@example.com").Scan(&hash); err != nil {
+		t.Fatalf("select password_hash: %v", err)
+	}
+	if hash == "s3cretpw1" {
+		t.Fatal("password_hash holds the plaintext password")
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte("s3cretpw1")); err != nil {
+		t.Fatalf("password_hash is not a bcrypt hash of the password: %v", err)
 	}
 }
