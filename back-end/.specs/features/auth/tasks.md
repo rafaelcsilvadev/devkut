@@ -345,9 +345,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] httptest: missing header, wrong scheme, malformed, expired, tampered, valid token for deleted user all return 401 `unauthorized`; valid token reaches the handler with the right user id
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] httptest: missing header, wrong scheme, malformed, expired, tampered, valid token for deleted user all return 401 `unauthorized`; valid token reaches the handler with the right user id
+- [x] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
