@@ -10,6 +10,13 @@ import (
 	"net/http"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
+
+	"devkurt/back-end/src/modules/auth/controller"
+	"devkurt/back-end/src/modules/auth/repository/postgres"
+	"devkurt/back-end/src/modules/auth/security"
+	"devkurt/back-end/src/modules/auth/service"
+	"devkurt/back-end/src/modules/auth/token"
 	"devkurt/back-end/src/shared/config"
 	"devkurt/back-end/src/shared/db"
 	"devkurt/back-end/src/shared/migrations"
@@ -31,9 +38,21 @@ func Run(ctx context.Context, cfg config.Config) error {
 		return err
 	}
 
+	secret := []byte(cfg.JWTSecret)
+	users := postgres.NewUserRepository(pool)
+	authSvc, err := service.NewAuthService(users, security.NewBcryptHasher(bcrypt.DefaultCost), token.NewIssuer(secret, time.Now), time.Now)
+	if err != nil {
+		return fmt.Errorf("auth service: %w", err)
+	}
+	handler := NewRouter(Deps{
+		Auth:     controller.NewAuthController(authSvc),
+		Verifier: token.NewVerifier(secret, time.Now),
+		Users:    users,
+	})
+
 	srv := &http.Server{
 		Addr:              net.JoinHostPort("", cfg.Port),
-		Handler:           http.NewServeMux(),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

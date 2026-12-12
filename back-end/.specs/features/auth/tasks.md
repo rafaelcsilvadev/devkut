@@ -396,9 +396,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] App test against real PostgreSQL over real HTTP: register, login, protected route 401 without token and 200 with it, duplicate register 409
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] App test against real PostgreSQL over real HTTP: register, login, protected route 401 without token and 200 with it, duplicate register 409
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full

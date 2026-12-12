@@ -1,0 +1,113 @@
+package app_test
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"strings"
+	"testing"
+	"time"
+
+	"devkurt/back-end/src/app"
+	"devkurt/back-end/src/shared/config"
+	"devkurt/back-end/tests/testdb"
+)
+
+// startApp runs app.Run against a fresh database and waits until it serves.
+func startApp(t *testing.T) string {
+	t.Helper()
+	port := freePort(t)
+	cfg := config.Config{
+		DatabaseURL: testdb.URL(t),
+		JWTSecret:   "0123456789abcdef0123456789abcdef",
+		Port:        port,
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- app.Run(ctx, cfg) }()
+	t.Cleanup(func() {
+		cancel()
+		<-done
+	})
+
+	base := "http://127.0.0.1:" + port
+	deadline := time.Now().Add(15 * time.Second)
+	for {
+		resp, err := http.Post(base+"/auth/login", "application/json", strings.NewReader("{}"))
+		if err == nil {
+			resp.Body.Close()
+			return base
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("server did not answer on port %s: %v", port, err)
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+}
+
+func do(t *testing.T, method, url, body, bearer string) (int, []byte) {
+	t.Helper()
+	req, err := http.NewRequest(method, url, strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("new request: %v", err)
+	}
+	if bearer != "" {
+		req.Header.Set("Authorization", "Bearer "+bearer)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("%s %s: %v", method, url, err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, b
+}
+
+// registerBody builds a valid payload; the database is shared by every test in
+// the binary, so each test passes its own name.
+func registerBody(name string) string {
+	return `{"username":"` + name + `","email":"` + name + `@example.com","password":"s3cretpw1"}`
+}
+
+// AUTH-01, AUTH-04, AUTH-07 over real HTTP and real PostgreSQL.
+func TestRunServesAuthFlow(t *testing.T) {
+	base := startApp(t)
+
+	if code, body := do(t, "POST", base+"/auth/register", registerBody("flow"), ""); code != http.StatusCreated {
+		t.Fatalf("register = %d %s, want 201", code, body)
+	}
+
+	code, body := do(t, "POST", base+"/auth/login", `{"email":"flow@example.com","password":"s3cretpw1"}`, "")
+	if code != http.StatusOK {
+		t.Fatalf("login = %d %s, want 200", code, body)
+	}
+	var login struct {
+		Token string `json:"token"`
+	}
+	if err := json.Unmarshal(body, &login); err != nil || login.Token == "" {
+		t.Fatalf("login body %s: token empty or invalid (%v)", body, err)
+	}
+
+	// No protected route exists yet (posts, likes come later), so the probe is
+	// an unregistered path: default-deny gives 401 without a token, and with a
+	// valid token the request passes auth and reaches the mux, which answers 404.
+	if code, _ := do(t, "GET", base+"/protected-probe", "", ""); code != http.StatusUnauthorized {
+		t.Fatalf("probe without token = %d, want 401", code)
+	}
+	if code, _ := do(t, "GET", base+"/protected-probe", "", login.Token); code != http.StatusNotFound {
+		t.Fatalf("probe with token = %d, want 404 (auth passed)", code)
+	}
+}
+
+// AUTH-02 over real HTTP and real PostgreSQL.
+func TestRunRejectsDuplicateRegister(t *testing.T) {
+	base := startApp(t)
+
+	if code, body := do(t, "POST", base+"/auth/register", registerBody("dup"), ""); code != http.StatusCreated {
+		t.Fatalf("first register = %d %s, want 201", code, body)
+	}
+	if code, body := do(t, "POST", base+"/auth/register", registerBody("dup"), ""); code != http.StatusConflict {
+		t.Fatalf("duplicate register = %d %s, want 409", code, body)
+	}
+}
