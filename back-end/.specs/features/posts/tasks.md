@@ -288,9 +288,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] httptest through the real router: 201 shape, 422 for missing/empty/281-char text, 400 `bad_request` for invalid JSON, 200 feed shape, 400 `invalid_cursor`, `"posts": []` on an empty feed, 401 without token
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] httptest through the real router: 201 shape, 422 for missing/empty/281-char text, 400 `bad_request` for invalid JSON, 200 feed shape, 400 `invalid_cursor`, `"posts": []` on an empty feed, 401 without token
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
