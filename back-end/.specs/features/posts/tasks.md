@@ -159,9 +159,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Interface and fake compile; fake orders by `(created_at, id)` descending and honors the cursor
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Interface and fake compile; fake orders by `(created_at, id)` descending and honors the cursor
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
