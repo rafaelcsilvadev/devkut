@@ -2,7 +2,8 @@ package db_test
 
 import (
 	"context"
-	"strings"
+	"errors"
+	"net"
 	"testing"
 	"time"
 
@@ -36,7 +37,8 @@ func TestNewPoolUnreachableURLReturnsErrorWithCause(t *testing.T) {
 		pool.Close()
 		t.Fatal("NewPool returned nil error for unreachable database")
 	}
-	if !strings.Contains(err.Error(), "connect") {
-		t.Fatalf("error %q does not contain the cause (want substring %q)", err, "connect")
+	var opErr *net.OpError
+	if !errors.As(err, &opErr) {
+		t.Fatalf("error %q does not wrap the network cause (*net.OpError)", err)
 	}
 }
