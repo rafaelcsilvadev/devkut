@@ -313,9 +313,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] App test over real HTTP: register, login, create 25 posts, read both pages via `next_cursor`, check order and no duplicates
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] App test over real HTTP: register, login, create 25 posts, read both pages via `next_cursor`, check order and no duplicates
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
