@@ -219,9 +219,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Tests: round trip, expiry at 24h boundary, tampered signature, wrong alg, `none` alg, wrong secret
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: round trip, expiry at 24h boundary, tampered signature, wrong alg, `none` alg, wrong secret
+- [x] Gate passes: `go test ./tests/modules/auth/token/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
