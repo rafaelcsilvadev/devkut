@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 2,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "surviving_mutant::when a test double replaces a security component in unit tests add an integration test that asserts the real component is wired in the composed app",
+      "text": "When a test double replaces a security component in unit tests, add an integration test that asserts the real component is wired in the composed app",
+      "signal": "surviving_mutant",
+      "scope": "app-wiring",
+      "status": "candidate",
+      "features": [
+        "auth"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M10 (src/app/app.go:43) (app-wiring)"
+      ],
+      "created": "2026-12-12T00:49:43Z",
+      "last_seen": "2026-12-12T00:49:43Z"
+    }
+  ]
+}

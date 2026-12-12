@@ -36,6 +36,7 @@ var (
 	ErrAlreadyExists      = New(KindConflict, "already_exists", "resource already exists")
 	ErrInvalidCredentials = New(KindUnauthorized, "invalid_credentials", "invalid email or password")
 	ErrUnauthorized       = New(KindUnauthorized, "unauthorized", "missing or invalid token")
+	ErrUserNotFound       = New(KindNotFound, "user_not_found", "user not found")
 	ErrPostNotFound       = New(KindNotFound, "post_not_found", "post not found")
 	ErrInvalidCursor      = New(KindValidation, "invalid_cursor", "invalid cursor")
 	ErrBadRequest         = New(KindBadRequest, "bad_request", "malformed request body")

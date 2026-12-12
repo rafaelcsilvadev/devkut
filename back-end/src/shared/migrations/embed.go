@@ -5,5 +5,5 @@ import "embed"
 
 // FS holds the NNNN_name.{up,down}.sql files at its root.
 //
-//go:embed *
+//go:embed *.sql
 var FS embed.FS

@@ -114,12 +114,12 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Schema matches `auth/design.md` including the `lower(username)` unique index
-- [ ] `app.Run` migrates `migrations.FS` (guard from foundation T7 removed)
-- [ ] Test in `tests/app`: `Run` against the container applies the migration (users table exists); closes the foundation validation gap on the untested migrate branch
-- [ ] Applying up then down on the container works (checked in T4 tests)
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Schema matches `auth/design.md` including the `lower(username)` unique index
+- [x] `app.Run` migrates `migrations.FS` (guard from foundation T7 removed)
+- [x] Test in `tests/app`: `Run` against the container applies the migration (users table exists); closes the foundation validation gap on the untested migrate branch
+- [x] Applying up then down on the container works (checked in T4 tests)
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
@@ -142,9 +142,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Compiles; `PasswordHash` is excluded from JSON
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Compiles; `PasswordHash` is excluded from JSON
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
@@ -167,9 +167,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Interface and fake compile; fake returns `ErrAlreadyExists` for duplicate email and for username differing only by case
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Interface and fake compile; fake returns `ErrAlreadyExists` for duplicate email and for username differing only by case
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
@@ -192,11 +192,11 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Tests on the real container: create + get by email + get by id
-- [ ] Duplicate email and duplicate username (different case) return `ErrAlreadyExists`
-- [ ] Unknown id and unknown email return `user_not_found`
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests on the real container: create + get by email + get by id
+- [x] Duplicate email and duplicate username (different case) return `ErrAlreadyExists`
+- [x] Unknown id and unknown email return `user_not_found`
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
@@ -219,9 +219,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Tests: round trip, expiry at 24h boundary, tampered signature, wrong alg, `none` alg, wrong secret
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: round trip, expiry at 24h boundary, tampered signature, wrong alg, `none` alg, wrong secret
+- [x] Gate passes: `go test ./tests/modules/auth/token/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -244,9 +244,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Tests: hash differs from plaintext and between calls, compare accepts right and rejects wrong password
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: hash differs from plaintext and between calls, compare accepts right and rejects wrong password
+- [x] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -269,10 +269,10 @@ T11 → T12
 
 **Done when**:
 
-- [ ] One test per AC and per rule boundary: username 2/3/30/31 chars, bad characters, email without `@`, password 7/8 chars, missing fields
-- [ ] Email stored lowercase and trimmed; duplicate returns `ErrAlreadyExists`; stored value is the hash, never the password
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] One test per AC and per rule boundary: username 2/3/30/31 chars, bad characters, email without `@`, password 7/8 chars, missing fields
+- [x] Email stored lowercase and trimmed; duplicate returns `ErrAlreadyExists`; stored value is the hash, never the password
+- [x] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -295,9 +295,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Tests: success returns a token the verifier accepts for that user id; wrong password and unknown email return identical errors; dummy compare is invoked on unknown email (fake hasher counter)
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: success returns a token the verifier accepts for that user id; wrong password and unknown email return identical errors; dummy compare is invoked on unknown email (fake hasher counter)
+- [x] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -320,9 +320,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] httptest: 201 without password data in body, 409, 422 (missing email, short password), 200 with token, 401 identical for both failure causes, 400 `bad_request` for invalid JSON
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] httptest: 201 without password data in body, 409, 422 (missing email, short password), 200 with token, 401 identical for both failure causes, 400 `bad_request` for invalid JSON
+- [x] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
@@ -345,9 +345,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] httptest: missing header, wrong scheme, malformed, expired, tampered, valid token for deleted user all return 401 `unauthorized`; valid token reaches the handler with the right user id
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] httptest: missing header, wrong scheme, malformed, expired, tampered, valid token for deleted user all return 401 `unauthorized`; valid token reaches the handler with the right user id
+- [x] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
@@ -370,10 +370,10 @@ T11 → T12
 
 **Done when**:
 
-- [ ] httptest: allowlisted routes work without token; an unregistered path and a registered protected path without token both return 401
-- [ ] Register -> login -> call a protected stub route with the token returns 200
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] httptest: allowlisted routes work without token; an unregistered path and a registered protected path without token both return 401
+- [x] Register -> login -> call a protected stub route with the token returns 200
+- [x] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
@@ -396,9 +396,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] App test against real PostgreSQL over real HTTP: register, login, protected route 401 without token and 200 with it, duplicate register 409
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] App test against real PostgreSQL over real HTTP: register, login, protected route 401 without token and 200 with it, duplicate register 409
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
