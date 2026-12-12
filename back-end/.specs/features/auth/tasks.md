@@ -142,9 +142,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Compiles; `PasswordHash` is excluded from JSON
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Compiles; `PasswordHash` is excluded from JSON
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
