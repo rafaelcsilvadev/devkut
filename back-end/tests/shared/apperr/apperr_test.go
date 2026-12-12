@@ -51,7 +51,7 @@ func TestSentinels(t *testing.T) {
 		{"ErrInvalidCredentials", apperr.ErrInvalidCredentials, apperr.KindUnauthorized, "invalid_credentials"},
 		{"ErrUnauthorized", apperr.ErrUnauthorized, apperr.KindUnauthorized, "unauthorized"},
 		{"ErrPostNotFound", apperr.ErrPostNotFound, apperr.KindNotFound, "post_not_found"},
-		{"ErrInvalidCursor", apperr.ErrInvalidCursor, apperr.KindValidation, "invalid_cursor"},
+		{"ErrInvalidCursor", apperr.ErrInvalidCursor, apperr.KindBadRequest, "invalid_cursor"},
 		{"ErrBadRequest", apperr.ErrBadRequest, apperr.KindBadRequest, "bad_request"},
 	}
 	for _, tt := range tests {

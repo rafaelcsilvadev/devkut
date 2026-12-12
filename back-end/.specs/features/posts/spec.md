@@ -26,7 +26,7 @@ Logged-in users write short texts and read a global feed of everyone's texts.
 | Post length | 1 to 280 characters after trimming whitespace | Short-post social feel, easy to test boundaries | y |
 | Feed scope and order | Global, newest first, ties broken by id descending | No follow graph exists | y |
 | Feed pagination | Cursor based, 20 posts per page, opaque `next_cursor` | Stable under inserts, unlike offset | y |
-| Error body | JSON `{"error": {"code": "<snake_case>", "message": "<text>"}}` | One predictable shape | n |
+| Error body | JSON `{"error": {"code": "<snake_case>", "message": "<text>"}}` | One predictable shape | y |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -65,15 +65,15 @@ Logged-in users write short texts and read a global feed of everyone's texts.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| POST-01 | P1: Publish and read posts ⭐ MVP | - | Pending |
-| POST-02 | P1: Publish and read posts ⭐ MVP | - | Pending |
-| POST-03 | P1: Publish and read posts ⭐ MVP | - | Pending |
-| POST-04 | P1: Publish and read posts ⭐ MVP | - | Pending |
-| POST-05 | P1: Publish and read posts ⭐ MVP | - | Pending |
-| POST-06 | P1: Publish and read posts ⭐ MVP | - | Pending |
-| POST-07 | P1: Publish and read posts ⭐ MVP | - | Pending |
+| POST-01 | P1: Publish and read posts ⭐ MVP | Phases 1, 3, 4 (T1, T2, T5, T6, T8, T9) | Verified |
+| POST-02 | P1: Publish and read posts ⭐ MVP | Phases 3, 4 (T6, T8) | Verified |
+| POST-03 | P1: Publish and read posts ⭐ MVP | Phases 1-4 (T2, T3, T5, T7, T8, T9) | Verified |
+| POST-04 | P1: Publish and read posts ⭐ MVP | Phases 2, 3 (T4, T5, T7, T9) | Verified |
+| POST-05 | P1: Publish and read posts ⭐ MVP | Phases 2-4 (T5, T7, T8) | Verified |
+| POST-06 | P1: Publish and read posts ⭐ MVP | Phases 2-4 (T4, T7, T8) | Verified |
+| POST-07 | P1: Publish and read posts ⭐ MVP | Phases 2-4 (T5, T7, T8) | Verified |
 
-**Coverage:** 7 total, 0 mapped to tasks, 7 unmapped ⚠️
+**Coverage:** 7 total, 7 mapped to tasks, 0 unmapped; 7 verified
 
 ---
 

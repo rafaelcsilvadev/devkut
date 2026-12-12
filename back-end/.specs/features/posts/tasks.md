@@ -109,9 +109,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Applies after `0001_users` and reverts cleanly (checked in T5 tests)
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Applies after `0001_users` and reverts cleanly (checked in T5 tests)
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
@@ -134,9 +134,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Compiles; JSON field names match the spec
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Compiles; JSON field names match the spec
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
@@ -159,9 +159,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Interface and fake compile; fake orders by `(created_at, id)` descending and honors the cursor
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Interface and fake compile; fake orders by `(created_at, id)` descending and honors the cursor
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
@@ -184,9 +184,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests: round trip keeps nanosecond-free microsecond precision, non-base64, missing separator, bad time, bad uuid, empty string all behave as designed
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: round trip keeps nanosecond-free microsecond precision, non-base64, missing separator, bad time, bad uuid, empty string all behave as designed
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -209,13 +209,13 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests on the real container: 25 posts -> page 1 has 20, page 2 has 5, no duplicates or gaps, newest first
-- [ ] Two posts with identical `created_at` are ordered by id descending and never repeated across pages
-- [ ] `like_count` and `liked_by_me` correct for viewer with and without a like (rows inserted directly)
-- [ ] Empty table returns an empty slice, not nil
-- [ ] `GetView` of an unknown id returns `post_not_found`
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests on the real container: 25 posts -> page 1 has 20, page 2 has 5, no duplicates or gaps, newest first
+- [x] Two posts with identical `created_at` are ordered by id descending and never repeated across pages
+- [x] `like_count` and `liked_by_me` correct for viewer with and without a like (rows inserted directly)
+- [x] Empty table returns an empty slice, not nil
+- [x] `GetView` of an unknown id returns `post_not_found`
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
@@ -238,9 +238,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests: 1 and 280 chars ok; 0, whitespace only and 281 rejected; 280 emoji count as 280; surrounding whitespace trimmed; nothing created on rejection
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: 1 and 280 chars ok; 0, whitespace only and 281 rejected; 280 emoji count as 280; surrounding whitespace trimmed; nothing created on rejection
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -263,9 +263,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests with fake repo: exactly 20 -> `next_cursor` nil; 21 -> cursor of the 20th; invalid cursor -> `invalid_cursor`; empty -> empty list; the cursor passed to the repo equals the decoded one
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests with fake repo: exactly 20 -> `next_cursor` nil; 21 -> cursor of the 20th; invalid cursor -> `invalid_cursor`; empty -> empty list; the cursor passed to the repo equals the decoded one
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -288,9 +288,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] httptest through the real router: 201 shape, 422 for missing/empty/281-char text, 400 `bad_request` for invalid JSON, 200 feed shape, 400 `invalid_cursor`, `"posts": []` on an empty feed, 401 without token
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] httptest through the real router: 201 shape, 422 for missing/empty/281-char text, 400 `bad_request` for invalid JSON, 200 feed shape, 400 `invalid_cursor`, `"posts": []` on an empty feed, 401 without token
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
@@ -301,7 +301,7 @@ T8 → T9
 ### T9: Wire posts in router and app
 
 **What**: Register `POST /posts` and `GET /feed` in `NewRouter`; construct repository, service and controller in `app.Run`.
-**Where**: `back-end/src/app/router.go (modify)`
+**Where**: `back-end/src/app/app.go (modify)`
 **Depends on**: T5, T8
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-03
@@ -313,9 +313,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] App test over real HTTP: register, login, create 25 posts, read both pages via `next_cursor`, check order and no duplicates
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] App test over real HTTP: register, login, create 25 posts, read both pages via `next_cursor`, check order and no duplicates
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full

@@ -92,14 +92,13 @@ func TestRunServesAuthFlow(t *testing.T) {
 		t.Fatalf("login body %s: token empty or invalid (%v)", body, err)
 	}
 
-	// No protected route exists yet (posts, likes come later), so the probe is
-	// an unregistered path: default-deny gives 401 without a token, and with a
-	// valid token the request passes auth and reaches the mux, which answers 404.
-	if code, _ := do(t, "GET", base+"/protected-probe", "", ""); code != http.StatusUnauthorized {
-		t.Fatalf("probe without token = %d, want 401", code)
+	// Default-deny: a protected route answers 401 without a token and passes
+	// auth with a valid one.
+	if code, _ := do(t, "GET", base+"/feed", "", ""); code != http.StatusUnauthorized {
+		t.Fatalf("feed without token = %d, want 401", code)
 	}
-	if code, _ := do(t, "GET", base+"/protected-probe", "", login.Token); code != http.StatusNotFound {
-		t.Fatalf("probe with token = %d, want 404 (auth passed)", code)
+	if code, _ := do(t, "GET", base+"/feed", "", login.Token); code != http.StatusOK {
+		t.Fatalf("feed with token = %d, want 200 (auth passed)", code)
 	}
 }
 
