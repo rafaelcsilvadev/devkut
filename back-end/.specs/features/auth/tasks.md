@@ -117,7 +117,7 @@ T11 → T12
 - [x] Schema matches `auth/design.md` including the `lower(username)` unique index
 - [x] `app.Run` migrates `migrations.FS` (guard from foundation T7 removed)
 - [x] Test in `tests/app`: `Run` against the container applies the migration (users table exists); closes the foundation validation gap on the untested migrate branch
-- [ ] Applying up then down on the container works (checked in T4 tests)
+- [x] Applying up then down on the container works (checked in T4 tests)
 - [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
 - [x] No existing test deleted, skipped or weakened
 
@@ -192,11 +192,11 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Tests on the real container: create + get by email + get by id
-- [ ] Duplicate email and duplicate username (different case) return `ErrAlreadyExists`
-- [ ] Unknown id and unknown email return `user_not_found`
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests on the real container: create + get by email + get by id
+- [x] Duplicate email and duplicate username (different case) return `ErrAlreadyExists`
+- [x] Unknown id and unknown email return `user_not_found`
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
