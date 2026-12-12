@@ -16,7 +16,7 @@
 - **Trade-off**: More files than a handler-does-all approach.
 - **Scope**: back-end/
 - **Date**: 2026-12-11
-- **Status**: active
+- **Status**: active (layers now live inside each module, see AD-007)
 
 ### AD-004
 - **Decision**: PostgreSQL via docker-compose; auth is email+password (bcrypt) with JWT; web keeps the token in an HttpOnly cookie.
@@ -42,12 +42,20 @@
 - **Date**: 2026-12-11
 - **Status**: active
 
+### AD-007
+- **Decision**: Back-end is a modular monolith: `src/modules/{auth,posts,likes,ops}` each own their Controller -> Service -> Repository -> Model layers, `src/shared/` is the kernel (apperr, config, httpx, db, migrations), and `src/app/` is the only composition root. A module never imports another module; cross-module needs go through `shared/` or an interface the consumer defines. Tests mirror it under `tests/modules/<module>/` and `tests/shared/`.
+- **Reason**: User requirement; features stay independent and replaceable, and layering (AD-002) is kept inside each module.
+- **Trade-off**: A few small duplicated types or interfaces between modules (e.g. likes returns its own counts) instead of reusing `posts` types; the database schema stays shared.
+- **Scope**: back-end/
+- **Date**: 2026-12-11
+- **Status**: active
+- **Refines**: AD-002
+
 ## Handoff
 
-- **Feature**: back-end (foundation, auth, posts, likes, ops)
-- **Phase / Task**: Tasks drafted for all 5 features; awaiting approval of designs and tasks
-- **Completed**: specs confirmed by user; designs and tasks written and validated
-- **Next step**: user approves tasks, then Execute `foundation` T1
+- **Feature**: back-end (foundation done; auth, posts, likes, ops pending)
+- **Phase / Task**: Modular layout (AD-007) applied to foundation code and to all specs; next is Execute `auth` T1
+- **Completed**: foundation T1-T7 (moved to `src/shared/`), specs and tasks paths updated to `src/modules/<name>/`
+- **Next step**: run the push/PR for foundation, then Execute `auth` T1
 - **Blockers**: none
-- **Uncommitted files**: everything (no commits yet)
 - **Branch**: HEAD

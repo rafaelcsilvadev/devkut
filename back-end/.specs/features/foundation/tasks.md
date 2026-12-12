@@ -19,10 +19,10 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/service/*_test.go` | `cd back-end && go test ./tests/service/...` |
-| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/controller/*_test.go` | `cd back-end && go test ./tests/controller/...` |
-| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/repository/*_test.go` | `cd back-end && go test ./tests/repository/...` |
-| Utility (token, config, httpx, cursor, security, db runner) | unit | All branches | `back-end/tests/unit/<pkg>/*_test.go` | `cd back-end && go test ./tests/unit/...` |
+| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/modules/<module>/service/*_test.go` | `cd back-end && go test ./tests/modules/<module>/service/...` |
+| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/modules/<module>/controller/*_test.go` | `cd back-end && go test ./tests/modules/<module>/controller/...` |
+| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/modules/<module>/repository/*_test.go` | `cd back-end && go test ./tests/modules/<module>/repository/...` |
+| Utility (config, httpx, db runner, apperr) | unit | All branches | `back-end/tests/shared/<pkg>/*_test.go` | `cd back-end && go test ./tests/shared/...` |
 | App wiring | integration | Boots against real PostgreSQL, serves, shuts down | `back-end/tests/app/*_test.go` | `cd back-end && go test ./tests/app/...` |
 | Model / interfaces / SQL schema / Docker files | none | Build gate only; schema is exercised by repository tests | - | build gate only |
 
@@ -32,7 +32,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Gate Level | When to Use | Command |
 | ---------- | ----------- | ------- |
-| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/service/... ./tests/controller/... ./tests/unit/...` |
+| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/modules/<module>/service/... ./tests/modules/<module>/controller/... ./tests/shared/...` |
 | Full | Tasks with repository or app integration tests (needs Docker) | `cd back-end && go test ./...` |
 | Build | Model/interface/schema/Docker tasks and end of each phase | `cd back-end && go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./...` |
 
@@ -112,7 +112,7 @@ T8 → T9
 ### T2: Create apperr package
 
 **What**: Typed application error with Kind, Code, Message, `New`, and the sentinels from the design (`ErrAlreadyExists`, `ErrInvalidCredentials`, `ErrUnauthorized`, `ErrPostNotFound`, `ErrInvalidCursor`, `ErrBadRequest`, `Validation(msg)`).
-**Where**: `back-end/src/apperr/apperr.go`
+**Where**: `back-end/src/shared/apperr/apperr.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: Assumption: Error body
@@ -124,8 +124,8 @@ T8 → T9
 
 **Done when**:
 
-- [x] Tests in `tests/unit/apperr` assert `errors.As` works and each sentinel has the expected Kind and Code
-- [x] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [x] Tests in `tests/shared/apperr` assert `errors.As` works and each sentinel has the expected Kind and Code
+- [x] Gate passes: `go test ./tests/shared/...`
 - [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -137,7 +137,7 @@ T8 → T9
 ### T3: Create httpx JSON and error helpers
 
 **What**: `WriteJSON`, `DecodeJSON` (invalid JSON -> `ErrBadRequest`) and `WriteError` mapping Kind to 400/401/404/409/422 and unknown errors to 500 `internal_error` with a generic message.
-**Where**: `back-end/src/httpx/response.go`
+**Where**: `back-end/src/shared/httpx/response.go`
 **Depends on**: T2
 **Reuses**: Foundation design patterns
 **Requirement**: Assumption: Error body
@@ -151,7 +151,7 @@ T8 → T9
 
 - [x] Tests assert body shape `{"error":{"code","message"}}` for every Kind and that a plain `errors.New` becomes 500 without leaking its text
 - [x] `DecodeJSON` rejects malformed JSON and trailing garbage
-- [x] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [x] Gate passes: `go test ./tests/shared/...`
 - [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -163,7 +163,7 @@ T8 → T9
 ### T4: Create config loader
 
 **What**: `Load(getenv func(string) string) (Config, error)` reading `DATABASE_URL`, `JWT_SECRET` (>= 32 bytes) and `PORT` (default 8080).
-**Where**: `back-end/src/config/config.go`
+**Where**: `back-end/src/shared/config/config.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-04 (support)
@@ -176,7 +176,7 @@ T8 → T9
 **Done when**:
 
 - [x] Tests: missing `DATABASE_URL`, missing or short `JWT_SECRET`, default port, explicit port, invalid port all behave as designed
-- [x] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [x] Gate passes: `go test ./tests/shared/...`
 - [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -188,7 +188,7 @@ T8 → T9
 ### T5: Create database pool and testdb helper
 
 **What**: `db.NewPool(ctx, url)` pings and wraps the cause in the error; `tests/testdb` starts one PostgreSQL testcontainer per test binary and returns its URL.
-**Where**: `back-end/src/platform/db/pool.go`
+**Where**: `back-end/src/shared/db/pool.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-04
@@ -214,7 +214,7 @@ T8 → T9
 ### T6: Create migration runner
 
 **What**: `db.Migrate(url string, fsys fs.FS, dir string) error` using golang-migrate `iofs` source and the pgx5 driver; `ErrNoChange` is success.
-**Where**: `back-end/src/platform/db/migrate.go`
+**Where**: `back-end/src/shared/db/migrate.go`
 **Depends on**: T5
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-02
@@ -242,7 +242,7 @@ T8 → T9
 **What**: `app.Run(ctx, cfg) error` connects the pool, migrates with `migrations.FS` (added with the first real migration; until then an empty-dir guard), serves an `http.Server` on `cfg.Port` and shuts down gracefully when ctx is cancelled. `main.go` loads config, runs, logs the error with `slog` and exits 1.
 **Where**: `back-end/src/app/app.go`
 **Depends on**: T4, T6
-**Reuses**: `src/config`, `src/platform/db`
+**Reuses**: `src/shared/config`, `src/shared/db`
 **Requirement**: OPS-02
 
 **Tools**:

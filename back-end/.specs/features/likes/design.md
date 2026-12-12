@@ -2,7 +2,7 @@
 
 **Spec**: `.specs/features/likes/spec.md`
 **Foundation**: `.specs/features/foundation/design.md`
-**Posts design**: `likes` table already exists (created in `posts`)
+**Posts design**: `likes` table already exists (created in `posts`); `likes` is its own module and does not import `posts` (AD-007)
 **Status**: Draft
 
 ---
@@ -14,29 +14,29 @@ graph TD
     R[PUT/DELETE /posts/id/like] --> LC[LikeController]
     LC --> LS[LikeService]
     LS --> LR[LikeRepository]
-    LS --> PR[PostRepository.GetView]
 ```
 
 ## Components
 
-### LikeService (`src/service/like.go`)
+### LikeService (`src/modules/likes/service/like.go`)
 
-- `Like(ctx, userID, postID) (model.PostView, error)`: `LikeRepository.Add`, then `PostRepository.GetView` for the response (`LIKE-01`, `LIKE-02`).
-- `Unlike(ctx, userID, postID) (model.PostView, error)`: `Remove` (no error when absent), then `GetView` (`LIKE-03`).
+- `Like(ctx, userID, postID) (model.LikeState, error)`: `LikeRepository.Add`, then `LikeRepository.State` for the response (`LIKE-01`, `LIKE-02`).
+- `Unlike(ctx, userID, postID) (model.LikeState, error)`: `State` first (404 if the post is missing), `Remove` (no error when absent), then `State` again (`LIKE-03`).
 - A non-existent post returns `ErrPostNotFound` from both (`LIKE-04`).
 
-### LikeRepository (`src/repository/like.go`)
+### LikeRepository (`src/modules/likes/repository/like.go`)
 
 - `Add(ctx, userID, postID) error`: `INSERT ... ON CONFLICT (user_id, post_id) DO NOTHING`; FK violation `23503` on `post_id` -> `ErrPostNotFound`. The primary key is the uniqueness guarantee and also makes concurrent likes safe (`LIKE-05`, `LIKE-06`).
-- `Remove(ctx, userID, postID) error`: `DELETE ... WHERE user_id=$1 AND post_id=$2`; returns `ErrPostNotFound` if the post does not exist (checked through `GetView` in the service, not here).
+- `Remove(ctx, userID, postID) error`: `DELETE ... WHERE user_id=$1 AND post_id=$2`; does not check the post; the service calls `State` first for that.
+- `State(ctx, userID, postID) (model.LikeState, error)`: `like_count` and `liked_by_me` for the post, reading `posts` and `likes` in SQL; `ErrPostNotFound` when the post does not exist.
 
-### LikeController (`src/controller/like.go`)
+### LikeController (`src/modules/likes/controller/like.go`)
 
-- `PUT /posts/{id}/like` and `DELETE /posts/{id}/like`: parse `{id}` with `uuid.Parse`; invalid UUID -> `ErrPostNotFound` (404). Response 200 `{like_count, liked_by_me}` taken from the `PostView`.
+- `PUT /posts/{id}/like` and `DELETE /posts/{id}/like`: parse `{id}` with `uuid.Parse`; invalid UUID -> `ErrPostNotFound` (404). Response 200 `{like_count, liked_by_me}` taken from the `LikeState`.
 
 ## Data Models
 
-No new tables. Reuses `likes` and `model.PostView`.
+No new tables. Reuses the `likes` table. New type `model.LikeState{LikeCount int; LikedByMe bool}` in `src/modules/likes/model/`.
 
 ## Error Handling Strategy
 

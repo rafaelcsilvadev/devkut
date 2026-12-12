@@ -20,11 +20,11 @@ graph TD
 
 ## Components
 
-### Health controller (`src/controller/health.go`)
+### Health controller (`src/modules/ops/controller/health.go`)
 
 - `Health(w, r)`: 200 `{"status":"ok"}`; no database call (liveness only). Public through the router allowlist (`OPS-01`).
 
-### Logging middleware (`src/httpx/logging.go`)
+### Logging middleware (`src/shared/httpx/logging.go`)
 
 - `Logging(logger *slog.Logger) func(http.Handler) http.Handler`: wraps the `ResponseWriter` to capture status (default 200), logs one `slog` line with `method`, `path`, `status`, `duration_ms` (`OPS-03`). It is the outermost middleware so 401s from auth are logged too.
 

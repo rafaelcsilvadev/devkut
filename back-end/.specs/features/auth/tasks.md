@@ -19,10 +19,10 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/service/*_test.go` | `cd back-end && go test ./tests/service/...` |
-| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/controller/*_test.go` | `cd back-end && go test ./tests/controller/...` |
-| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/repository/*_test.go` | `cd back-end && go test ./tests/repository/...` |
-| Utility (token, config, httpx, cursor, security, db runner) | unit | All branches | `back-end/tests/unit/<pkg>/*_test.go` | `cd back-end && go test ./tests/unit/...` |
+| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/modules/auth/service/*_test.go` | `cd back-end && go test ./tests/modules/auth/service/...` |
+| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/modules/auth/controller/*_test.go` | `cd back-end && go test ./tests/modules/auth/controller/...` |
+| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/modules/auth/repository/*_test.go` | `cd back-end && go test ./tests/modules/auth/repository/...` |
+| Utility (token, security, cursor; shared: config, httpx, db runner) | unit | All branches | `back-end/tests/modules/auth/<pkg>/*_test.go`, shared in `back-end/tests/shared/<pkg>/*_test.go` | `cd back-end && go test ./tests/modules/auth/... ./tests/shared/...` |
 | App wiring | integration | Boots against real PostgreSQL, serves, shuts down | `back-end/tests/app/*_test.go` | `cd back-end && go test ./tests/app/...` |
 | Model / interfaces / SQL schema / Docker files | none | Build gate only; schema is exercised by repository tests | - | build gate only |
 
@@ -32,7 +32,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Gate Level | When to Use | Command |
 | ---------- | ----------- | ------- |
-| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/service/... ./tests/controller/... ./tests/unit/...` |
+| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...` |
 | Full | Tasks with repository or app integration tests (needs Docker) | `cd back-end && go test ./...` |
 | Build | Model/interface/schema/Docker tasks and end of each phase | `cd back-end && go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./...` |
 
@@ -101,8 +101,8 @@ T11 → T12
 
 ### T1: Create users migration
 
-**What**: `0001_users.up.sql` / `.down.sql` and `src/migrations/embed.go` exporting `FS` with `go:embed *.sql`; `app.Run` uses it.
-**Where**: `back-end/src/migrations/embed.go`
+**What**: `0001_users.up.sql` / `.down.sql` and `src/shared/migrations/embed.go` exporting `FS` with `go:embed *.sql`; `app.Run` uses it.
+**Where**: `back-end/src/shared/migrations/embed.go`
 **Depends on**: None
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-01, AUTH-02
@@ -130,7 +130,7 @@ T11 → T12
 ### T2: Create User model
 
 **What**: `model.User{ID, Username, Email, PasswordHash (json:"-"), CreatedAt}`.
-**Where**: `back-end/src/model/user.go`
+**Where**: `back-end/src/modules/auth/model/user.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-01
@@ -154,8 +154,8 @@ T11 → T12
 
 ### T3: Create UserRepository interface
 
-**What**: `Create`, `GetByEmail`, `GetByID` as in the design, plus an in-memory fake in `tests/fakes/user_repository.go` that mimics duplicate email and case-insensitive username.
-**Where**: `back-end/src/repository/user.go`
+**What**: `Create`, `GetByEmail`, `GetByID` as in the design, plus an in-memory fake in `tests/modules/auth/fakes/user_repository.go` that mimics duplicate email and case-insensitive username.
+**Where**: `back-end/src/modules/auth/repository/user.go`
 **Depends on**: T2
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-02
@@ -180,7 +180,7 @@ T11 → T12
 ### T4: Implement Postgres UserRepository
 
 **What**: pgx implementation; unique violation `23505` -> `ErrAlreadyExists`; missing row -> `NotFound` `user_not_found`.
-**Where**: `back-end/src/repository/postgres/user.go`
+**Where**: `back-end/src/modules/auth/repository/postgres/user.go`
 **Depends on**: T3
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-02, AUTH-07 (user lookup by id)
@@ -207,7 +207,7 @@ T11 → T12
 ### T5: Create JWT issuer and verifier
 
 **What**: HS256, `sub` = user id, 24h `exp`, injectable clock; verifier rejects other algorithms (including `none`), expired and tampered tokens.
-**Where**: `back-end/src/token/jwt.go`
+**Where**: `back-end/src/modules/auth/token/jwt.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-04, AUTH-07
@@ -220,7 +220,7 @@ T11 → T12
 **Done when**:
 
 - [ ] Tests: round trip, expiry at 24h boundary, tampered signature, wrong alg, `none` alg, wrong secret
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -232,7 +232,7 @@ T11 → T12
 ### T6: Create bcrypt hasher
 
 **What**: `security.Hasher` interface (`Hash`, `Compare`) with a bcrypt implementation; cost configurable so tests use `MinCost`.
-**Where**: `back-end/src/security/hasher.go`
+**Where**: `back-end/src/modules/auth/security/hasher.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-06
@@ -245,7 +245,7 @@ T11 → T12
 **Done when**:
 
 - [ ] Tests: hash differs from plaintext and between calls, compare accepts right and rejects wrong password
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -257,7 +257,7 @@ T11 → T12
 ### T7: Implement AuthService.Register
 
 **What**: Normalize email and username, validate (username 3-30 `[a-zA-Z0-9_]`, email via `net/mail`, password >= 8), hash, create. Fake repo + fake hasher.
-**Where**: `back-end/src/service/auth.go`
+**Where**: `back-end/src/modules/auth/service/auth.go`
 **Depends on**: T3, T6
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-01, AUTH-02, AUTH-03, AUTH-06
@@ -271,7 +271,7 @@ T11 → T12
 
 - [ ] One test per AC and per rule boundary: username 2/3/30/31 chars, bad characters, email without `@`, password 7/8 chars, missing fields
 - [ ] Email stored lowercase and trimmed; duplicate returns `ErrAlreadyExists`; stored value is the hash, never the password
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -283,7 +283,7 @@ T11 → T12
 ### T8: Implement AuthService.Login
 
 **What**: Lookup by normalized email, compare hash, issue token; unknown email and wrong password return the same `ErrInvalidCredentials`, with a dummy compare on unknown email.
-**Where**: `back-end/src/service/auth.go (modify)`
+**Where**: `back-end/src/modules/auth/service/auth.go (modify)`
 **Depends on**: T5, T7
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-04, AUTH-05
@@ -296,7 +296,7 @@ T11 → T12
 **Done when**:
 
 - [ ] Tests: success returns a token the verifier accepts for that user id; wrong password and unknown email return identical errors; dummy compare is invoked on unknown email (fake hasher counter)
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -308,7 +308,7 @@ T11 → T12
 ### T9: Create AuthController
 
 **What**: `Register` -> 201 `{id, username, email}`; `Login` -> 200 `{token}`; errors through `httpx.WriteError`.
-**Where**: `back-end/src/controller/auth.go`
+**Where**: `back-end/src/modules/auth/controller/auth.go`
 **Depends on**: T8
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05
@@ -321,7 +321,7 @@ T11 → T12
 **Done when**:
 
 - [ ] httptest: 201 without password data in body, 409, 422 (missing email, short password), 200 with token, 401 identical for both failure causes, 400 `bad_request` for invalid JSON
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: integration
@@ -333,7 +333,7 @@ T11 → T12
 ### T10: Create auth middleware
 
 **What**: Bearer token -> verify -> `UserRepository.GetByID` -> user id in context (`httpx.UserID`); any failure is 401 `unauthorized`.
-**Where**: `back-end/src/httpx/auth.go`
+**Where**: `back-end/src/modules/auth/middleware/auth.go`
 **Depends on**: T5, T3
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-07
@@ -346,7 +346,7 @@ T11 → T12
 **Done when**:
 
 - [ ] httptest: missing header, wrong scheme, malformed, expired, tampered, valid token for deleted user all return 401 `unauthorized`; valid token reaches the handler with the right user id
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: integration
@@ -358,7 +358,7 @@ T11 → T12
 ### T11: Create router with default-deny auth
 
 **What**: `controller.NewRouter(Deps)` builds the ServeMux, registers the auth routes, and wraps everything except the public allowlist (`POST /auth/register`, `POST /auth/login`, `GET /healthz`) in the auth middleware, including unknown paths.
-**Where**: `back-end/src/controller/router.go`
+**Where**: `back-end/src/app/router.go`
 **Depends on**: T9, T10
 **Reuses**: Foundation design patterns
 **Requirement**: AUTH-07
@@ -372,7 +372,7 @@ T11 → T12
 
 - [ ] httptest: allowlisted routes work without token; an unregistered path and a registered protected path without token both return 401
 - [ ] Register -> login -> call a protected stub route with the token returns 200
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: integration

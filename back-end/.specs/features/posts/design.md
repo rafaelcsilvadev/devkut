@@ -19,16 +19,16 @@ graph TD
 
 ## Components
 
-### PostService (`src/service/post.go`)
+### PostService (`src/modules/posts/service/post.go`)
 
 - `Create(ctx, authorID, text) (model.PostView, error)`: trim, count `utf8.RuneCountInString`, 1..280 else `Validation(msg)` (`POST-01`, `POST-02`).
 - `Feed(ctx, viewerID, cursor string) (model.FeedPage, error)`: decodes the cursor (malformed -> `ErrInvalidCursor`), asks the repository for `limit=20+1` rows, trims to 20 and builds `next_cursor` from the last returned post, or nil when there is no extra row (`POST-03..07`).
 
-### Cursor (`src/service/cursor.go`)
+### Cursor (`src/modules/posts/service/cursor.go`)
 
 - Opaque string: base64url of `<created_at RFC3339Nano UTC>|<post uuid>`. `EncodeCursor(model.FeedCursor) string`, `DecodeCursor(string) (model.FeedCursor, error)`.
 
-### PostRepository (`src/repository/post.go`)
+### PostRepository (`src/modules/posts/repository/post.go`)
 
 - `Create(ctx, model.Post) error`
 - `GetView(ctx, postID, viewerID uuid.UUID) (model.PostView, error)` returns `NotFound` `post_not_found`
@@ -46,7 +46,7 @@ ORDER BY p.created_at DESC, p.id DESC
 LIMIT $4;
 ```
 
-### PostController (`src/controller/post.go`)
+### PostController (`src/modules/posts/controller/post.go`)
 
 - `Create`: body `{"text": "..."}` -> 201 `PostView`. `Feed`: query `cursor` -> 200 `{"posts":[...],"next_cursor":"..."|null}`; empty feed returns `"posts": []`, never null.
 

@@ -19,10 +19,10 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/service/*_test.go` | `cd back-end && go test ./tests/service/...` |
-| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/controller/*_test.go` | `cd back-end && go test ./tests/controller/...` |
-| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/repository/*_test.go` | `cd back-end && go test ./tests/repository/...` |
-| Utility (token, config, httpx, cursor, security, db runner) | unit | All branches | `back-end/tests/unit/<pkg>/*_test.go` | `cd back-end && go test ./tests/unit/...` |
+| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/modules/ops/service/*_test.go` | `cd back-end && go test ./tests/modules/ops/service/...` |
+| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/modules/ops/controller/*_test.go` | `cd back-end && go test ./tests/modules/ops/controller/...` |
+| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/modules/ops/repository/*_test.go` | `cd back-end && go test ./tests/modules/ops/repository/...` |
+| Utility (token, security, cursor; shared: config, httpx, db runner) | unit | All branches | `back-end/tests/modules/ops/<pkg>/*_test.go`, shared in `back-end/tests/shared/<pkg>/*_test.go` | `cd back-end && go test ./tests/modules/ops/... ./tests/shared/...` |
 | App wiring | integration | Boots against real PostgreSQL, serves, shuts down | `back-end/tests/app/*_test.go` | `cd back-end && go test ./tests/app/...` |
 | Model / interfaces / SQL schema / Docker files | none | Build gate only; schema is exercised by repository tests | - | build gate only |
 
@@ -32,7 +32,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Gate Level | When to Use | Command |
 | ---------- | ----------- | ------- |
-| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/service/... ./tests/controller/... ./tests/unit/...` |
+| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/modules/ops/service/... ./tests/modules/ops/controller/... ./tests/shared/...` |
 | Full | Tasks with repository or app integration tests (needs Docker) | `cd back-end && go test ./...` |
 | Build | Model/interface/schema/Docker tasks and end of each phase | `cd back-end && go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./...` |
 
@@ -73,7 +73,7 @@ T3 → T4
 ### T1: Create logging middleware
 
 **What**: `httpx.Logging(*slog.Logger)` capturing status (default 200) and logging `method`, `path`, `status`, `duration_ms` once per request.
-**Where**: `back-end/src/httpx/logging.go`
+**Where**: `back-end/src/shared/httpx/logging.go`
 **Depends on**: None
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-03
@@ -86,7 +86,7 @@ T3 → T4
 **Done when**:
 
 - [ ] Tests with a buffer-backed JSON slog handler: one line per request, correct fields, status 404/500/401 captured, default 200 when the handler never calls WriteHeader
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/ops/service/... ./tests/modules/ops/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -98,7 +98,7 @@ T3 → T4
 ### T2: Create health controller
 
 **What**: `GET /healthz` -> 200 `{"status":"ok"}`, public in the router allowlist.
-**Where**: `back-end/src/controller/health.go`
+**Where**: `back-end/src/modules/ops/controller/health.go`
 **Depends on**: None
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-01
@@ -111,7 +111,7 @@ T3 → T4
 **Done when**:
 
 - [ ] httptest through the real router: 200 body exact without a token; response when called with an invalid token is still 200
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/ops/service/... ./tests/modules/ops/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: integration
@@ -150,7 +150,7 @@ T3 → T4
 ### T4: Wire logging and health in router and app
 
 **What**: Wrap the router with `Logging` as the outermost middleware and register `/healthz`.
-**Where**: `back-end/src/controller/router.go (modify)`
+**Where**: `back-end/src/app/router.go (modify)`
 **Depends on**: T1, T2, T3
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-01, OPS-03

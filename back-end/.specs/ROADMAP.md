@@ -5,7 +5,7 @@ Estimate: ~4h.
 
 | # | Phase | Delivers | Specs | Time |
 |---|-------|----------|-------|------|
-| 0 | Foundation | `go.mod`, Controller/Service/Repository/Model layout, `docker-compose` with Postgres, migrations applied on start, router, standard JSON error, env config | `OPS-02` | ~45min |
+| 0 | Foundation | `go.mod`, `shared/` kernel + `modules/` layout (Controller/Service/Repository/Model inside each module), `docker-compose` with Postgres, migrations applied on start, router, standard JSON error, env config | `OPS-02` | ~45min |
 | 1 | auth | Register, login, bcrypt, JWT, auth middleware | `AUTH-01..07` | ~1h |
 | 2 | posts | Create post, global feed with cursor, 280-char validation | `POST-01..07` | ~1h |
 | 3 | likes | Idempotent PUT/DELETE like, unique constraint, `like_count` and `liked_by_me` | `LIKE-01..06` | ~45min |
@@ -13,6 +13,7 @@ Estimate: ~4h.
 
 ## Rules for each phase
 
+- Each phase is one module under `src/modules/<name>` (see AD-007); modules never import each other.
 - Service tested with a fake repository, no database.
 - Repository tested against a real PostgreSQL.
 - Controller tested with `httptest`.

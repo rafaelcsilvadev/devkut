@@ -19,10 +19,10 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/service/*_test.go` | `cd back-end && go test ./tests/service/...` |
-| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/controller/*_test.go` | `cd back-end && go test ./tests/controller/...` |
-| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/repository/*_test.go` | `cd back-end && go test ./tests/repository/...` |
-| Utility (token, config, httpx, cursor, security, db runner) | unit | All branches | `back-end/tests/unit/<pkg>/*_test.go` | `cd back-end && go test ./tests/unit/...` |
+| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/modules/posts/service/*_test.go` | `cd back-end && go test ./tests/modules/posts/service/...` |
+| Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/modules/posts/controller/*_test.go` | `cd back-end && go test ./tests/modules/posts/controller/...` |
+| Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/modules/posts/repository/*_test.go` | `cd back-end && go test ./tests/modules/posts/repository/...` |
+| Utility (token, security, cursor; shared: config, httpx, db runner) | unit | All branches | `back-end/tests/modules/posts/<pkg>/*_test.go`, shared in `back-end/tests/shared/<pkg>/*_test.go` | `cd back-end && go test ./tests/modules/posts/... ./tests/shared/...` |
 | App wiring | integration | Boots against real PostgreSQL, serves, shuts down | `back-end/tests/app/*_test.go` | `cd back-end && go test ./tests/app/...` |
 | Model / interfaces / SQL schema / Docker files | none | Build gate only; schema is exercised by repository tests | - | build gate only |
 
@@ -32,7 +32,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Gate Level | When to Use | Command |
 | ---------- | ----------- | ------- |
-| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/service/... ./tests/controller/... ./tests/unit/...` |
+| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...` |
 | Full | Tasks with repository or app integration tests (needs Docker) | `cd back-end && go test ./...` |
 | Build | Model/interface/schema/Docker tasks and end of each phase | `cd back-end && go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./...` |
 
@@ -97,7 +97,7 @@ T8 → T9
 ### T1: Create posts and likes migration
 
 **What**: `0002_posts_likes.up.sql` / `.down.sql` as in the design (feed index, likes primary key and FKs).
-**Where**: `back-end/src/migrations/0002_posts_likes.up.sql`
+**Where**: `back-end/src/shared/migrations/0002_posts_likes.up.sql`
 **Depends on**: None
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, LIKE-06
@@ -122,7 +122,7 @@ T8 → T9
 ### T2: Create post models
 
 **What**: `model.PostView`, `Author`, `FeedCursor`, `FeedPage` with JSON tags matching the spec fields (`like_count`, `liked_by_me`, `created_at`, `next_cursor`).
-**Where**: `back-end/src/model/post.go`
+**Where**: `back-end/src/modules/posts/model/post.go`
 **Depends on**: T1
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-03
@@ -146,8 +146,8 @@ T8 → T9
 
 ### T3: Create PostRepository interface
 
-**What**: `Create`, `GetView`, `Feed` as in the design, plus an in-memory fake in `tests/fakes/post_repository.go` (keeps likes in a set for `like_count`/`liked_by_me`).
-**Where**: `back-end/src/repository/post.go`
+**What**: `Create`, `GetView`, `Feed` as in the design, plus an in-memory fake in `tests/modules/posts/fakes/post_repository.go` (keeps likes in a set for `like_count`/`liked_by_me`).
+**Where**: `back-end/src/modules/posts/repository/post.go`
 **Depends on**: T2
 **Reuses**: Foundation design patterns
 **Requirement**: POST-03
@@ -172,7 +172,7 @@ T8 → T9
 ### T4: Create feed cursor codec
 
 **What**: `EncodeCursor` / `DecodeCursor` opaque base64url of `created_at|id`; malformed input returns `ErrInvalidCursor`.
-**Where**: `back-end/src/service/cursor.go`
+**Where**: `back-end/src/modules/posts/service/cursor.go`
 **Depends on**: T2
 **Reuses**: Foundation design patterns
 **Requirement**: POST-04, POST-06
@@ -185,7 +185,7 @@ T8 → T9
 **Done when**:
 
 - [ ] Tests: round trip keeps nanosecond-free microsecond precision, non-base64, missing separator, bad time, bad uuid, empty string all behave as designed
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -197,7 +197,7 @@ T8 → T9
 ### T5: Implement Postgres PostRepository
 
 **What**: `Create`, `GetView`, `Feed` with the keyset query from the design.
-**Where**: `back-end/src/repository/postgres/post.go`
+**Where**: `back-end/src/modules/posts/repository/postgres/post.go`
 **Depends on**: T3, T1
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-03, POST-04, POST-05, POST-07
@@ -226,7 +226,7 @@ T8 → T9
 ### T6: Implement PostService.Create
 
 **What**: Trim, count runes, accept 1..280, create with UUIDv7, return `PostView` with count 0 and `liked_by_me` false.
-**Where**: `back-end/src/service/post.go`
+**Where**: `back-end/src/modules/posts/service/post.go`
 **Depends on**: T3
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-02
@@ -239,7 +239,7 @@ T8 → T9
 **Done when**:
 
 - [ ] Tests: 1 and 280 chars ok; 0, whitespace only and 281 rejected; 280 emoji count as 280; surrounding whitespace trimmed; nothing created on rejection
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -251,7 +251,7 @@ T8 → T9
 ### T7: Implement PostService.Feed
 
 **What**: Decode cursor, request 21 rows, return 20 and `next_cursor` only when the 21st exists; empty feed returns an empty list.
-**Where**: `back-end/src/service/post.go (modify)`
+**Where**: `back-end/src/modules/posts/service/post.go (modify)`
 **Depends on**: T4, T6
 **Reuses**: Foundation design patterns
 **Requirement**: POST-03, POST-04, POST-05, POST-06, POST-07
@@ -264,7 +264,7 @@ T8 → T9
 **Done when**:
 
 - [ ] Tests with fake repo: exactly 20 -> `next_cursor` nil; 21 -> cursor of the 20th; invalid cursor -> `invalid_cursor`; empty -> empty list; the cursor passed to the repo equals the decoded one
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -276,7 +276,7 @@ T8 → T9
 ### T8: Create PostController
 
 **What**: `Create` (201) and `Feed` (200 with `posts` and `next_cursor`); reads the user id from the context.
-**Where**: `back-end/src/controller/post.go`
+**Where**: `back-end/src/modules/posts/controller/post.go`
 **Depends on**: T7
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-02, POST-03, POST-05, POST-06, POST-07
@@ -289,7 +289,7 @@ T8 → T9
 **Done when**:
 
 - [ ] httptest through the real router: 201 shape, 422 for missing/empty/281-char text, 400 `bad_request` for invalid JSON, 200 feed shape, 400 `invalid_cursor`, `"posts": []` on an empty feed, 401 without token
-- [ ] Gate passes: `go test ./tests/service/... ./tests/controller/... ./tests/unit/...`
+- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
 - [ ] No existing test deleted, skipped or weakened
 
 **Tests**: integration
@@ -301,7 +301,7 @@ T8 → T9
 ### T9: Wire posts in router and app
 
 **What**: Register `POST /posts` and `GET /feed` in `NewRouter`; construct repository, service and controller in `app.Run`.
-**Where**: `back-end/src/controller/router.go (modify)`
+**Where**: `back-end/src/app/router.go (modify)`
 **Depends on**: T5, T8
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-03
