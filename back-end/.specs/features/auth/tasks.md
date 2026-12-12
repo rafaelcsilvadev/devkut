@@ -244,9 +244,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Tests: hash differs from plaintext and between calls, compare accepts right and rejects wrong password
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: hash differs from plaintext and between calls, compare accepts right and rejects wrong password
+- [x] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
