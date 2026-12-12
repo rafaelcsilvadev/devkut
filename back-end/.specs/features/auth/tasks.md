@@ -370,10 +370,10 @@ T11 → T12
 
 **Done when**:
 
-- [ ] httptest: allowlisted routes work without token; an unregistered path and a registered protected path without token both return 401
-- [ ] Register -> login -> call a protected stub route with the token returns 200
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] httptest: allowlisted routes work without token; an unregistered path and a registered protected path without token both return 401
+- [x] Register -> login -> call a protected stub route with the token returns 200
+- [x] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
