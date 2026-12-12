@@ -142,6 +142,7 @@ func TestGetUnknownReturnsUserNotFound(t *testing.T) {
 }
 
 // Closes the T1 criterion: the users migration applies up, down and up again.
+// Later migrations depend on users, so they are reverted first and reapplied after.
 func TestUsersMigrationUpDownUp(t *testing.T) {
 	ctx := context.Background()
 	dbURL := freshDB(t)
@@ -150,36 +151,38 @@ func TestUsersMigrationUpDownUp(t *testing.T) {
 	}
 	pool := newPool(t, dbURL)
 
-	exists := func() bool {
+	exists := func(table string) bool {
 		var ok bool
-		if err := pool.QueryRow(ctx, "SELECT to_regclass('public.users') IS NOT NULL").Scan(&ok); err != nil {
+		if err := pool.QueryRow(ctx, "SELECT to_regclass($1) IS NOT NULL", "public."+table).Scan(&ok); err != nil {
 			t.Fatalf("query: %v", err)
 		}
 		return ok
 	}
-	if !exists() {
+	run := func(file string) {
+		t.Helper()
+		sql, err := fs.ReadFile(migrations.FS, file)
+		if err != nil {
+			t.Fatalf("read %s: %v", file, err)
+		}
+		if _, err := pool.Exec(ctx, string(sql)); err != nil {
+			t.Fatalf("%s: %v", file, err)
+		}
+	}
+	if !exists("users") {
 		t.Fatal("users table missing after up")
 	}
 
-	down, err := fs.ReadFile(migrations.FS, "0001_users.down.sql")
-	if err != nil {
-		t.Fatalf("read down: %v", err)
-	}
-	if _, err := pool.Exec(ctx, string(down)); err != nil {
-		t.Fatalf("down: %v", err)
-	}
-	if exists() {
+	run("0002_posts_likes.down.sql")
+	run("0001_users.down.sql")
+	if exists("users") {
 		t.Fatal("users table still present after down")
 	}
 
-	up, err := fs.ReadFile(migrations.FS, "0001_users.up.sql")
-	if err != nil {
-		t.Fatalf("read up: %v", err)
-	}
-	if _, err := pool.Exec(ctx, string(up)); err != nil {
-		t.Fatalf("up again: %v", err)
-	}
-	if !exists() {
-		t.Fatal("users table missing after second up")
+	run("0001_users.up.sql")
+	run("0002_posts_likes.up.sql")
+	for _, table := range []string{"users", "posts", "likes"} {
+		if !exists(table) {
+			t.Fatalf("%s table missing after second up", table)
+		}
 	}
 }

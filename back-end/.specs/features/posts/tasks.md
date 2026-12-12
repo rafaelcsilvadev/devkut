@@ -109,9 +109,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Applies after `0001_users` and reverts cleanly (checked in T5 tests)
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Applies after `0001_users` and reverts cleanly (checked in T5 tests)
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
