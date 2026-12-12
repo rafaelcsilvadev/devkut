@@ -8,7 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"devkurt/back-end/src/apperr"
+	"devkurt/back-end/src/shared/apperr"
 )
 
 type errorBody struct {

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"devkurt/back-end/src/apperr"
-	"devkurt/back-end/src/httpx"
+	"devkurt/back-end/src/shared/apperr"
+	"devkurt/back-end/src/shared/httpx"
 )
 
 type errorBody struct {

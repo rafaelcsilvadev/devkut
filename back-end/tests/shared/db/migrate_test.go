@@ -6,7 +6,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"devkurt/back-end/src/platform/db"
+	"devkurt/back-end/src/shared/db"
 	"devkurt/back-end/tests/testdb"
 )
 

@@ -11,9 +11,9 @@ import (
 	"net/http"
 	"time"
 
-	"devkurt/back-end/src/config"
-	"devkurt/back-end/src/migrations"
-	"devkurt/back-end/src/platform/db"
+	"devkurt/back-end/src/shared/config"
+	"devkurt/back-end/src/shared/db"
+	"devkurt/back-end/src/shared/migrations"
 )
 
 const shutdownTimeout = 10 * time.Second

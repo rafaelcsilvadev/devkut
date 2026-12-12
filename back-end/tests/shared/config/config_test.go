@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"devkurt/back-end/src/config"
+	"devkurt/back-end/src/shared/config"
 )
 
 const validSecret = "0123456789abcdef0123456789abcdef" // 32 bytes

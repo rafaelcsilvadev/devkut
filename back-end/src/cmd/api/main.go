@@ -9,7 +9,7 @@ import (
 	"syscall"
 
 	"devkurt/back-end/src/app"
-	"devkurt/back-end/src/config"
+	"devkurt/back-end/src/shared/config"
 )
 
 func main() {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"devkurt/back-end/src/apperr"
+	"devkurt/back-end/src/shared/apperr"
 )
 
 func TestNewSetsFields(t *testing.T) {

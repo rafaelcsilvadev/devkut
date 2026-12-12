@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"devkurt/back-end/src/app"
-	"devkurt/back-end/src/config"
+	"devkurt/back-end/src/shared/config"
 	"devkurt/back-end/tests/testdb"
 )
 
