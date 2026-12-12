@@ -301,7 +301,7 @@ T8 → T9
 ### T9: Wire posts in router and app
 
 **What**: Register `POST /posts` and `GET /feed` in `NewRouter`; construct repository, service and controller in `app.Run`.
-**Where**: `back-end/src/app/router.go (modify)`
+**Where**: `back-end/src/app/app.go (modify)`
 **Depends on**: T5, T8
 **Reuses**: Foundation design patterns
 **Requirement**: POST-01, POST-03
