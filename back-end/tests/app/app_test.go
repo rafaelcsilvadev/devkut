@@ -2,8 +2,11 @@ package app_test
 
 import (
 	"context"
+	"errors"
 	"net"
 	"net/http"
+	"os/exec"
+	"path/filepath"
 	"strconv"
 	"testing"
 	"time"
@@ -68,7 +71,25 @@ func TestRunReturnsErrorWhenDatabaseUnreachable(t *testing.T) {
 		JWTSecret:   "0123456789abcdef0123456789abcdef",
 		Port:        freePort(t),
 	}
-	if err := app.Run(context.Background(), cfg); err == nil {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := app.Run(ctx, cfg); err == nil {
 		t.Fatal("Run returned nil with unreachable database")
+	}
+}
+
+func TestMainExitsWithCodeOneOnInvalidConfig(t *testing.T) {
+	bin := filepath.Join(t.TempDir(), "api")
+	if out, err := exec.Command("go", "build", "-o", bin, "../../src/cmd/api").CombinedOutput(); err != nil {
+		t.Fatalf("build api: %v\n%s", err, out)
+	}
+
+	cmd := exec.Command(bin)
+	cmd.Env = []string{} // no DATABASE_URL or JWT_SECRET: config.Load must fail
+	err := cmd.Run()
+
+	var exitErr *exec.ExitError
+	if !errors.As(err, &exitErr) || exitErr.ExitCode() != 1 {
+		t.Fatalf("api exit = %v, want exit code 1", err)
 	}
 }
