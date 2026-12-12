@@ -184,9 +184,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Tests: round trip keeps nanosecond-free microsecond precision, non-base64, missing separator, bad time, bad uuid, empty string all behave as designed
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: round trip keeps nanosecond-free microsecond precision, non-base64, missing separator, bad time, bad uuid, empty string all behave as designed
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
