@@ -13,6 +13,7 @@ import (
 
 	"devkurt/back-end/src/app"
 	"devkurt/back-end/src/shared/config"
+	"devkurt/back-end/src/shared/db"
 	"devkurt/back-end/tests/testdb"
 )
 
@@ -91,5 +92,42 @@ func TestMainExitsWithCodeOneOnInvalidConfig(t *testing.T) {
 	var exitErr *exec.ExitError
 	if !errors.As(err, &exitErr) || exitErr.ExitCode() != 1 {
 		t.Fatalf("api exit = %v, want exit code 1", err)
+	}
+}
+
+func TestRunAppliesUsersMigration(t *testing.T) {
+	cfg := config.Config{
+		DatabaseURL: testdb.URL(t),
+		JWTSecret:   "0123456789abcdef0123456789abcdef",
+		Port:        freePort(t),
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- app.Run(ctx, cfg) }()
+	defer func() {
+		cancel()
+		<-done
+	}()
+
+	pool, err := db.NewPool(ctx, cfg.DatabaseURL)
+	if err != nil {
+		t.Fatalf("NewPool: %v", err)
+	}
+	defer pool.Close()
+
+	deadline := time.Now().Add(15 * time.Second)
+	for {
+		var exists bool
+		if err := pool.QueryRow(ctx, "SELECT to_regclass('public.users') IS NOT NULL").Scan(&exists); err != nil {
+			t.Fatalf("query: %v", err)
+		}
+		if exists {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("table users does not exist after app.Run")
+		}
+		time.Sleep(100 * time.Millisecond)
 	}
 }

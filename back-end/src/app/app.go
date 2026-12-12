@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
@@ -28,11 +27,8 @@ func Run(ctx context.Context, cfg config.Config) error {
 	}
 	defer pool.Close()
 
-	// Skip until the first real migration lands: golang-migrate cannot open an empty source.
-	if sql, _ := fs.Glob(migrations.FS, "*.sql"); len(sql) > 0 {
-		if err := db.Migrate(cfg.DatabaseURL, migrations.FS, "."); err != nil {
-			return err
-		}
+	if err := db.Migrate(cfg.DatabaseURL, migrations.FS, "."); err != nil {
+		return err
 	}
 
 	srv := &http.Server{
