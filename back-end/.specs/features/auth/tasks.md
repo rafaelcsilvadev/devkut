@@ -295,9 +295,9 @@ T11 → T12
 
 **Done when**:
 
-- [ ] Tests: success returns a token the verifier accepts for that user id; wrong password and unknown email return identical errors; dummy compare is invoked on unknown email (fake hasher counter)
-- [ ] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: success returns a token the verifier accepts for that user id; wrong password and unknown email return identical errors; dummy compare is invoked on unknown email (fake hasher counter)
+- [x] Gate passes: `go test ./tests/modules/auth/service/... ./tests/modules/auth/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick

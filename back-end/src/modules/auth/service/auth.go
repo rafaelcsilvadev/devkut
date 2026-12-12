@@ -3,6 +3,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/mail"
 	"regexp"
@@ -40,15 +41,22 @@ type TokenIssuer interface {
 
 // AuthService registers and authenticates users.
 type AuthService struct {
-	users  repository.UserRepository
-	hasher security.Hasher
-	issuer TokenIssuer
-	now    func() time.Time
+	users     repository.UserRepository
+	hasher    security.Hasher
+	issuer    TokenIssuer
+	now       func() time.Time
+	dummyHash string
 }
 
 // NewAuthService builds an AuthService; now is injectable so tests control the clock.
+// It hashes a throwaway password once, so Login can spend the same compare cost
+// when the email is unknown.
 func NewAuthService(users repository.UserRepository, hasher security.Hasher, issuer TokenIssuer, now func() time.Time) (*AuthService, error) {
-	return &AuthService{users: users, hasher: hasher, issuer: issuer, now: now}, nil
+	dummy, err := hasher.Hash("dummy-password")
+	if err != nil {
+		return nil, fmt.Errorf("hash dummy password: %w", err)
+	}
+	return &AuthService{users: users, hasher: hasher, issuer: issuer, now: now, dummyHash: dummy}, nil
 }
 
 // Register validates and normalizes the input, hashes the password and stores
@@ -91,6 +99,28 @@ func (s *AuthService) Register(ctx context.Context, in RegisterInput) (model.Use
 		return model.User{}, err
 	}
 	return user, nil
+}
+
+// Login checks the credentials and returns a signed token. An unknown email and
+// a wrong password both return apperr.ErrInvalidCredentials, and the unknown
+// email path still runs a hash compare so response time does not reveal it.
+func (s *AuthService) Login(ctx context.Context, email, password string) (string, error) {
+	user, err := s.users.GetByEmail(ctx, strings.ToLower(strings.TrimSpace(email)))
+	if errors.Is(err, apperr.ErrUserNotFound) {
+		s.hasher.Compare(s.dummyHash, password)
+		return "", apperr.ErrInvalidCredentials
+	}
+	if err != nil {
+		return "", fmt.Errorf("get user by email: %w", err)
+	}
+	if !s.hasher.Compare(user.PasswordHash, password) {
+		return "", apperr.ErrInvalidCredentials
+	}
+	tok, err := s.issuer.Issue(user.ID)
+	if err != nil {
+		return "", fmt.Errorf("issue token: %w", err)
+	}
+	return tok, nil
 }
 
 // validEmail accepts only a bare address: net/mail must parse it back to itself,
