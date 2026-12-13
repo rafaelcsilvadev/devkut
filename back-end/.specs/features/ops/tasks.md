@@ -19,7 +19,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
-| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `back-end/tests/modules/ops/service/*_test.go` | `cd back-end && go test ./tests/modules/ops/service/...` |
+| Service | unit | All branches; 1:1 to spec ACs; every listed edge case; fake repositories | `n/a: ops has no service` | n/a |
 | Controller / router / middleware | integration | Every route in scope: happy + edge + error paths; `httptest` through the real router, real services, fake repositories | `back-end/tests/modules/ops/controller/*_test.go` | `cd back-end && go test ./tests/modules/ops/controller/...` |
 | Repository (postgres) | integration | Key query paths, error paths, constraints; real PostgreSQL via testcontainers | `back-end/tests/modules/ops/repository/*_test.go` | `cd back-end && go test ./tests/modules/ops/repository/...` |
 | Utility (token, security, cursor; shared: config, httpx, db runner) | unit | All branches | `back-end/tests/modules/ops/<pkg>/*_test.go`, shared in `back-end/tests/shared/<pkg>/*_test.go` | `cd back-end && go test ./tests/modules/ops/... ./tests/shared/...` |
@@ -32,7 +32,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 | Gate Level | When to Use | Command |
 | ---------- | ----------- | ------- |
-| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/modules/ops/service/... ./tests/modules/ops/controller/... ./tests/shared/...` |
+| Quick | Tasks with unit/service/controller tests only (no Docker) | `cd back-end && go test ./tests/modules/ops/controller/... ./tests/shared/...` |
 | Full | Tasks with repository or app integration tests (needs Docker) | `cd back-end && go test ./...` |
 | Build | Model/interface/schema/Docker tasks and end of each phase | `cd back-end && go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./...` |
 
@@ -86,7 +86,7 @@ T3 → T4
 **Done when**:
 
 - [x] Tests with a buffer-backed JSON slog handler: one line per request, correct fields, status 404/500/401 captured, default 200 when the handler never calls WriteHeader
-- [x] Gate passes: `go test ./tests/modules/ops/service/... ./tests/modules/ops/controller/... ./tests/shared/...`
+- [x] Gate passes: `go test ./tests/modules/ops/controller/... ./tests/shared/...`
 - [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
@@ -110,9 +110,9 @@ T3 → T4
 
 **Done when**:
 
-- [ ] httptest through the real router: 200 body exact without a token; response when called with an invalid token is still 200
-- [ ] Gate passes: `go test ./tests/modules/ops/service/... ./tests/modules/ops/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] httptest through the real router: 200 body exact without a token; response when called with an invalid token is still 200
+- [x] Gate passes: `go test ./tests/modules/ops/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
