@@ -135,11 +135,11 @@ T3 → T4
 
 **Done when**:
 
-- [ ] Test: Run with an unreachable `DATABASE_URL` returns an error that names the cause and does not start listening
-- [ ] Test: Run with a failing migration returns `run migrations:` error
-- [ ] `go run ./src/cmd/api` with bad `DATABASE_URL` prints one structured error line and exits with code 1 (checked once by hand)
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Test: Run with an unreachable `DATABASE_URL` returns an error that names the cause and does not start listening
+- [x] Test: Run with a failing migration returns `run migrations:` error
+- [x] `go run ./src/cmd/api` with bad `DATABASE_URL` prints one structured error line and exits with code 1 (checked once by hand)
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full

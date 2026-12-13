@@ -5,9 +5,11 @@ import (
 	"errors"
 	"net"
 	"net/http"
+	"net/url"
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -66,16 +68,80 @@ func TestRunServesAndReturnsNilAfterContextCancel(t *testing.T) {
 	}
 }
 
-func TestRunReturnsErrorWhenDatabaseUnreachable(t *testing.T) {
+func TestRunReturnsConnectErrorAndDoesNotListenWhenDatabaseUnreachable(t *testing.T) {
+	port := freePort(t)
 	cfg := config.Config{
 		DatabaseURL: "postgres://nobody:nope@127.0.0.1:1/none?sslmode=disable&connect_timeout=2",
 		JWTSecret:   "0123456789abcdef0123456789abcdef",
-		Port:        freePort(t),
+		Port:        port,
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if err := app.Run(ctx, cfg); err == nil {
+
+	err := app.Run(ctx, cfg)
+	if err == nil {
 		t.Fatal("Run returned nil with unreachable database")
+	}
+	if !strings.HasPrefix(err.Error(), "connect database: ") {
+		t.Fatalf("Run error = %q, want prefix %q", err, "connect database: ")
+	}
+	if conn, derr := net.DialTimeout("tcp", net.JoinHostPort("127.0.0.1", port), time.Second); derr == nil {
+		conn.Close()
+		t.Fatalf("port %s is listening after startup failure", port)
+	}
+}
+
+func TestRunReturnsMigrationsErrorWhenMigrationFails(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	baseURL := testdb.URL(t)
+	admin, err := db.NewPool(ctx, baseURL)
+	if err != nil {
+		t.Fatalf("NewPool: %v", err)
+	}
+	defer admin.Close()
+	if _, err := admin.Exec(ctx, "CREATE DATABASE failing_migration"); err != nil {
+		t.Fatalf("create database: %v", err)
+	}
+
+	u, err := url.Parse(baseURL)
+	if err != nil {
+		t.Fatalf("parse url: %v", err)
+	}
+	u.Path = "/failing_migration"
+	failingURL := u.String()
+
+	// A dirty schema_migrations row makes golang-migrate refuse to apply anything.
+	pool, err := db.NewPool(ctx, failingURL)
+	if err != nil {
+		t.Fatalf("NewPool failing db: %v", err)
+	}
+	defer pool.Close()
+	for _, q := range []string{
+		"CREATE TABLE schema_migrations (version bigint NOT NULL PRIMARY KEY, dirty boolean NOT NULL)",
+		"INSERT INTO schema_migrations VALUES (1, true)",
+	} {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+
+	port := freePort(t)
+	err = app.Run(ctx, config.Config{
+		DatabaseURL: failingURL,
+		JWTSecret:   "0123456789abcdef0123456789abcdef",
+		Port:        port,
+	})
+	if err == nil {
+		t.Fatal("Run returned nil with a failing migration")
+	}
+	if !strings.HasPrefix(err.Error(), "run migrations: ") {
+		t.Fatalf("Run error = %q, want prefix %q", err, "run migrations: ")
+	}
+	if conn, derr := net.DialTimeout("tcp", net.JoinHostPort("127.0.0.1", port), time.Second); derr == nil {
+		conn.Close()
+		t.Fatalf("port %s is listening after startup failure", port)
 	}
 }
 

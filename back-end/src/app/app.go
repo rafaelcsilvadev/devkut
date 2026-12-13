@@ -36,12 +36,12 @@ const shutdownTimeout = 10 * time.Second
 func Run(ctx context.Context, cfg config.Config) error {
 	pool, err := db.NewPool(ctx, cfg.DatabaseURL)
 	if err != nil {
-		return err
+		return fmt.Errorf("connect database: %w", err)
 	}
 	defer pool.Close()
 
 	if err := db.Migrate(cfg.DatabaseURL, migrations.FS, "."); err != nil {
-		return err
+		return fmt.Errorf("run migrations: %w", err)
 	}
 
 	secret := []byte(cfg.JWTSecret)
