@@ -85,9 +85,9 @@ T3 → T4
 
 **Done when**:
 
-- [ ] Tests with a buffer-backed JSON slog handler: one line per request, correct fields, status 404/500/401 captured, default 200 when the handler never calls WriteHeader
-- [ ] Gate passes: `go test ./tests/modules/ops/service/... ./tests/modules/ops/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests with a buffer-backed JSON slog handler: one line per request, correct fields, status 404/500/401 captured, default 200 when the handler never calls WriteHeader
+- [x] Gate passes: `go test ./tests/modules/ops/service/... ./tests/modules/ops/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
