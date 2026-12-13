@@ -197,9 +197,9 @@ T5 → T6
 
 **Done when**:
 
-- [ ] httptest through the real router: 200 shapes for PUT, repeated PUT, DELETE, DELETE without like; 404 `post_not_found` for unknown id and for `not-a-uuid` on both methods; 401 without token
-- [ ] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] httptest through the real router: 200 shapes for PUT, repeated PUT, DELETE, DELETE without like; 404 `post_not_found` for unknown id and for `not-a-uuid` on both methods; 401 without token
+- [x] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
