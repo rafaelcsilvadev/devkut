@@ -210,7 +210,7 @@ T5 → T6
 ### T6: Wire likes in router and app
 
 **What**: Register the two routes in `NewRouter`; construct repository, service and controller in `app.Run`.
-**Where**: `back-end/src/app/router.go (modify)`
+**Where**: `back-end/src/app/app.go (modify)`
 **Depends on**: T2, T5
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-03
