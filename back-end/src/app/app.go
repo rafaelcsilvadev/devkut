@@ -20,11 +20,13 @@ import (
 	likecontroller "devkurt/back-end/src/modules/likes/controller"
 	likepostgres "devkurt/back-end/src/modules/likes/repository/postgres"
 	likeservice "devkurt/back-end/src/modules/likes/service"
+	opscontroller "devkurt/back-end/src/modules/ops/controller"
 	postcontroller "devkurt/back-end/src/modules/posts/controller"
 	postpostgres "devkurt/back-end/src/modules/posts/repository/postgres"
 	postservice "devkurt/back-end/src/modules/posts/service"
 	"devkurt/back-end/src/shared/config"
 	"devkurt/back-end/src/shared/db"
+	"devkurt/back-end/src/shared/httpx"
 	"devkurt/back-end/src/shared/migrations"
 )
 
@@ -36,12 +38,12 @@ const shutdownTimeout = 10 * time.Second
 func Run(ctx context.Context, cfg config.Config) error {
 	pool, err := db.NewPool(ctx, cfg.DatabaseURL)
 	if err != nil {
-		return err
+		return fmt.Errorf("connect database: %w", err)
 	}
 	defer pool.Close()
 
 	if err := db.Migrate(cfg.DatabaseURL, migrations.FS, "."); err != nil {
-		return err
+		return fmt.Errorf("run migrations: %w", err)
 	}
 
 	secret := []byte(cfg.JWTSecret)
@@ -52,11 +54,14 @@ func Run(ctx context.Context, cfg config.Config) error {
 	}
 	posts := postcontroller.NewPostController(postservice.NewPostService(postpostgres.NewPostRepository(pool), time.Now))
 	likes := likecontroller.NewLikeController(likeservice.NewLikeService(likepostgres.NewLikeRepository(pool)))
-	handler := NewRouter(Deps{
+	health := opscontroller.NewHealthController()
+	router := NewRouter(Deps{
 		Auth:     controller.NewAuthController(authSvc),
 		Verifier: token.NewVerifier(secret, time.Now),
 		Users:    users,
 		Routes: map[string]http.Handler{
+			"GET /healthz": http.HandlerFunc(health.Health),
+
 			"POST /posts": http.HandlerFunc(posts.Create),
 			"GET /feed":   http.HandlerFunc(posts.Feed),
 
@@ -64,6 +69,9 @@ func Run(ctx context.Context, cfg config.Config) error {
 			"DELETE /posts/{id}/like": http.HandlerFunc(likes.Unlike),
 		},
 	})
+
+	// Logging is the outermost middleware so requests rejected by auth are logged too.
+	handler := httpx.Logging(slog.Default())(router)
 
 	srv := &http.Server{
 		Addr:              net.JoinHostPort("", cfg.Port),
