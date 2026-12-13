@@ -95,9 +95,9 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Interface and fake compile; fake `Add` is idempotent and returns `ErrPostNotFound` for an unknown post
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Interface and fake compile; fake `Add` is idempotent and returns `ErrPostNotFound` for an unknown post
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
