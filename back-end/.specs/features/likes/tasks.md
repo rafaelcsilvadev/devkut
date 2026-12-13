@@ -120,11 +120,11 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Real container tests: add once and twice leaves one row; remove existing and missing both succeed; unknown post returns `post_not_found`
-- [ ] Concurrency: 50 distinct users like the same post in parallel -> `like_count` is 50; the same user liking 20 times in parallel -> 1
-- [ ] Inserting a duplicate `(user_id, post_id)` directly fails on the primary key (`LIKE-06`)
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Real container tests: add once and twice leaves one row; remove existing and missing both succeed; unknown post returns `post_not_found`
+- [x] Concurrency: 50 distinct users like the same post in parallel -> `like_count` is 50; the same user liking 20 times in parallel -> 1
+- [x] Inserting a duplicate `(user_id, post_id)` directly fails on the primary key (`LIKE-06`)
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
