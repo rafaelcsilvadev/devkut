@@ -8,7 +8,7 @@ Reviewers must run and observe the service quickly: health check, migrations on 
 
 ## Goals
 
-- [ ] Every acceptance criterion below passes through the HTTP API.
+- [x] Every acceptance criterion below passes through the HTTP API.
 
 ## Out of Scope
 
@@ -57,15 +57,15 @@ Reviewers must run and observe the service quickly: health check, migrations on 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| OPS-01 | P2: Operability | - | Implemented |
-| OPS-02 | P2: Operability | - | Pending |
-| OPS-03 | P2: Operability | - | Implemented |
-| OPS-04 | P2: Operability | - | Pending |
+| OPS-01 | P2: Operability | Phase 1-2 (T2, T4) | Verified |
+| OPS-02 | P2: Operability | Phase 2 (T3) | Verified |
+| OPS-03 | P2: Operability | Phase 1-2 (T1, T4) | Verified |
+| OPS-04 | P2: Operability | Phase 2 (T3) | Verified |
 
-**Coverage:** 4 total, 0 mapped to tasks, 4 unmapped ⚠️
+**Coverage:** 4 total, 4 mapped to tasks, 0 unmapped ✅
 
 ---
 
 ## Success Criteria
 
-- [ ] All 4 requirements verified by tests.
+- [x] All 4 requirements verified by tests.
