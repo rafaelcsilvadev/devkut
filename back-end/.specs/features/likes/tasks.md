@@ -222,9 +222,9 @@ T5 → T6
 
 **Done when**:
 
-- [ ] App test over real HTTP: two users like one post (count 2), one unlikes (count 1), repeated PUT stays 1, feed shows the same counts and `liked_by_me` per viewer
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] App test over real HTTP: two users like one post (count 2), one unlikes (count 1), repeated PUT stays 1, feed shows the same counts and `liked_by_me` per viewer
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
