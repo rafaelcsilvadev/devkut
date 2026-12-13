@@ -32,3 +32,20 @@ func (s *LikeService) Like(ctx context.Context, userID, postID uuid.UUID) (model
 	}
 	return state, nil
 }
+
+// Unlike removes the like of userID on postID and returns the resulting
+// state. Unliking a post that was not liked is a no-op. A missing post is
+// apperr.ErrPostNotFound.
+func (s *LikeService) Unlike(ctx context.Context, userID, postID uuid.UUID) (model.LikeState, error) {
+	if _, err := s.likes.State(ctx, userID, postID); err != nil {
+		return model.LikeState{}, fmt.Errorf("check post: %w", err)
+	}
+	if err := s.likes.Remove(ctx, userID, postID); err != nil {
+		return model.LikeState{}, fmt.Errorf("remove like: %w", err)
+	}
+	state, err := s.likes.State(ctx, userID, postID)
+	if err != nil {
+		return model.LikeState{}, fmt.Errorf("read like state: %w", err)
+	}
+	return state, nil
+}

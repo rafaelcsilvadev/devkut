@@ -172,9 +172,9 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Tests: unlike drops the count and sets `liked_by_me` false; unlike without like returns 200 data with count unchanged; unknown post returns `post_not_found`
-- [ ] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: unlike drops the count and sets `liked_by_me` false; unlike without like returns 200 data with count unchanged; unknown post returns `post_not_found`
+- [x] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick

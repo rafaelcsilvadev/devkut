@@ -76,3 +76,50 @@ func TestLikeUnknownPostReturnsPostNotFound(t *testing.T) {
 		t.Fatalf("state = %+v, want zero value", got)
 	}
 }
+
+func TestUnlikeDropsCountAndClearsLikedByMe(t *testing.T) {
+	svc, postID := newLikeService(t)
+	user := uuid.New()
+	if _, err := svc.Like(context.Background(), user, postID); err != nil {
+		t.Fatalf("Like: %v", err)
+	}
+	if _, err := svc.Like(context.Background(), uuid.New(), postID); err != nil {
+		t.Fatalf("other Like: %v", err)
+	}
+
+	got, err := svc.Unlike(context.Background(), user, postID)
+	if err != nil {
+		t.Fatalf("Unlike: %v", err)
+	}
+	if want := (model.LikeState{LikeCount: 1, LikedByMe: false}); got != want {
+		t.Fatalf("state = %+v, want %+v", got, want)
+	}
+}
+
+func TestUnlikeWithoutLikeSucceedsAndKeepsCount(t *testing.T) {
+	svc, postID := newLikeService(t)
+	if _, err := svc.Like(context.Background(), uuid.New(), postID); err != nil {
+		t.Fatalf("Like: %v", err)
+	}
+
+	got, err := svc.Unlike(context.Background(), uuid.New(), postID)
+	if err != nil {
+		t.Fatalf("Unlike: %v", err)
+	}
+	if want := (model.LikeState{LikeCount: 1, LikedByMe: false}); got != want {
+		t.Fatalf("state = %+v, want %+v", got, want)
+	}
+}
+
+func TestUnlikeUnknownPostReturnsPostNotFound(t *testing.T) {
+	svc, _ := newLikeService(t)
+
+	got, err := svc.Unlike(context.Background(), uuid.New(), uuid.New())
+
+	if !errors.Is(err, apperr.ErrPostNotFound) {
+		t.Fatalf("err = %v, want ErrPostNotFound", err)
+	}
+	if got != (model.LikeState{}) {
+		t.Fatalf("state = %+v, want zero value", got)
+	}
+}
