@@ -150,7 +150,7 @@ T3 → T4
 ### T4: Wire logging and health in router and app
 
 **What**: Wrap the router with `Logging` as the outermost middleware and register `/healthz`.
-**Where**: `back-end/src/app/router.go (modify)`
+**Where**: `back-end/src/app/app.go (modify)`
 **Depends on**: T1, T2, T3
 **Reuses**: Foundation design patterns
 **Requirement**: OPS-01, OPS-03
@@ -162,10 +162,10 @@ T3 → T4
 
 **Done when**:
 
-- [ ] App test over real HTTP: `/healthz` returns 200; a request to a protected route without token is logged with status 401
-- [ ] `docker compose up` then `curl localhost:8080/healthz` returns the ok body
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] App test over real HTTP: `/healthz` returns 200; a request to a protected route without token is logged with status 401
+- [x] `docker compose up` then `curl localhost:8080/healthz` returns the ok body
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full

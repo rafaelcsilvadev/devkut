@@ -57,9 +57,9 @@ Reviewers must run and observe the service quickly: health check, migrations on 
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| OPS-01 | P2: Operability | - | Pending |
+| OPS-01 | P2: Operability | - | Implemented |
 | OPS-02 | P2: Operability | - | Pending |
-| OPS-03 | P2: Operability | - | Pending |
+| OPS-03 | P2: Operability | - | Implemented |
 | OPS-04 | P2: Operability | - | Pending |
 
 **Coverage:** 4 total, 0 mapped to tasks, 4 unmapped ⚠️
