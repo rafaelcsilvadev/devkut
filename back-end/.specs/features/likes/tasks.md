@@ -95,9 +95,9 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Interface and fake compile; fake `Add` is idempotent and returns `ErrPostNotFound` for an unknown post
-- [ ] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Interface and fake compile; fake `Add` is idempotent and returns `ErrPostNotFound` for an unknown post
+- [x] Gate passes: `go build ./... && go vet ./... && gofmt -l . (empty) && go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
@@ -120,11 +120,11 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Real container tests: add once and twice leaves one row; remove existing and missing both succeed; unknown post returns `post_not_found`
-- [ ] Concurrency: 50 distinct users like the same post in parallel -> `like_count` is 50; the same user liking 20 times in parallel -> 1
-- [ ] Inserting a duplicate `(user_id, post_id)` directly fails on the primary key (`LIKE-06`)
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Real container tests: add once and twice leaves one row; remove existing and missing both succeed; unknown post returns `post_not_found`
+- [x] Concurrency: 50 distinct users like the same post in parallel -> `like_count` is 50; the same user liking 20 times in parallel -> 1
+- [x] Inserting a duplicate `(user_id, post_id)` directly fails on the primary key (`LIKE-06`)
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
@@ -147,9 +147,9 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Tests: first like returns count 1 and `liked_by_me` true; repeat keeps 1; two users give 2; unknown post returns `post_not_found`; liking own post works
-- [ ] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: first like returns count 1 and `liked_by_me` true; repeat keeps 1; two users give 2; unknown post returns `post_not_found`; liking own post works
+- [x] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -172,9 +172,9 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Tests: unlike drops the count and sets `liked_by_me` false; unlike without like returns 200 data with count unchanged; unknown post returns `post_not_found`
-- [ ] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: unlike drops the count and sets `liked_by_me` false; unlike without like returns 200 data with count unchanged; unknown post returns `post_not_found`
+- [x] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -197,9 +197,9 @@ T5 → T6
 
 **Done when**:
 
-- [ ] httptest through the real router: 200 shapes for PUT, repeated PUT, DELETE, DELETE without like; 404 `post_not_found` for unknown id and for `not-a-uuid` on both methods; 401 without token
-- [ ] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] httptest through the real router: 200 shapes for PUT, repeated PUT, DELETE, DELETE without like; 404 `post_not_found` for unknown id and for `not-a-uuid` on both methods; 401 without token
+- [x] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
@@ -210,7 +210,7 @@ T5 → T6
 ### T6: Wire likes in router and app
 
 **What**: Register the two routes in `NewRouter`; construct repository, service and controller in `app.Run`.
-**Where**: `back-end/src/app/router.go (modify)`
+**Where**: `back-end/src/app/app.go (modify)`
 **Depends on**: T2, T5
 **Reuses**: Foundation design patterns
 **Requirement**: LIKE-01, LIKE-03
@@ -222,9 +222,9 @@ T5 → T6
 
 **Done when**:
 
-- [ ] App test over real HTTP: two users like one post (count 2), one unlikes (count 1), repeated PUT stays 1, feed shows the same counts and `liked_by_me` per viewer
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] App test over real HTTP: two users like one post (count 2), one unlikes (count 1), repeated PUT stays 1, feed shows the same counts and `liked_by_me` per viewer
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full

@@ -17,6 +17,9 @@ import (
 	"devkurt/back-end/src/modules/auth/security"
 	"devkurt/back-end/src/modules/auth/service"
 	"devkurt/back-end/src/modules/auth/token"
+	likecontroller "devkurt/back-end/src/modules/likes/controller"
+	likepostgres "devkurt/back-end/src/modules/likes/repository/postgres"
+	likeservice "devkurt/back-end/src/modules/likes/service"
 	postcontroller "devkurt/back-end/src/modules/posts/controller"
 	postpostgres "devkurt/back-end/src/modules/posts/repository/postgres"
 	postservice "devkurt/back-end/src/modules/posts/service"
@@ -48,6 +51,7 @@ func Run(ctx context.Context, cfg config.Config) error {
 		return fmt.Errorf("auth service: %w", err)
 	}
 	posts := postcontroller.NewPostController(postservice.NewPostService(postpostgres.NewPostRepository(pool), time.Now))
+	likes := likecontroller.NewLikeController(likeservice.NewLikeService(likepostgres.NewLikeRepository(pool)))
 	handler := NewRouter(Deps{
 		Auth:     controller.NewAuthController(authSvc),
 		Verifier: token.NewVerifier(secret, time.Now),
@@ -55,6 +59,9 @@ func Run(ctx context.Context, cfg config.Config) error {
 		Routes: map[string]http.Handler{
 			"POST /posts": http.HandlerFunc(posts.Create),
 			"GET /feed":   http.HandlerFunc(posts.Feed),
+
+			"PUT /posts/{id}/like":    http.HandlerFunc(likes.Like),
+			"DELETE /posts/{id}/like": http.HandlerFunc(likes.Unlike),
 		},
 	})
 

@@ -23,8 +23,8 @@ Logged-in users like and unlike posts written by anyone, including themselves.
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
 | Like semantics | Toggle through PUT/DELETE, one like per user per post, idempotent | Safe retries | y |
-| Liking own post | Allowed | No product reason to forbid it | n |
-| Error body | JSON `{"error": {"code": "<snake_case>", "message": "<text>"}}` | One predictable shape | n |
+| Liking own post | Allowed | No product reason to forbid it | y |
+| Error body | JSON `{"error": {"code": "<snake_case>", "message": "<text>"}}` | One predictable shape | y |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -61,14 +61,14 @@ Logged-in users like and unlike posts written by anyone, including themselves.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| LIKE-01 | P1: Like and unlike posts ⭐ MVP | - | Pending |
-| LIKE-02 | P1: Like and unlike posts ⭐ MVP | - | Pending |
-| LIKE-03 | P1: Like and unlike posts ⭐ MVP | - | Pending |
-| LIKE-04 | P1: Like and unlike posts ⭐ MVP | - | Pending |
-| LIKE-05 | P1: Like and unlike posts ⭐ MVP | - | Pending |
-| LIKE-06 | P1: Like and unlike posts ⭐ MVP | - | Pending |
+| LIKE-01 | P1: Like and unlike posts ⭐ MVP | Phases 1-3 (T1, T2, T3, T5, T6) | Verified |
+| LIKE-02 | P1: Like and unlike posts ⭐ MVP | Phases 1-3 (T2, T3, T5) | Verified |
+| LIKE-03 | P1: Like and unlike posts ⭐ MVP | Phases 1-3 (T1, T2, T4, T5, T6) | Verified |
+| LIKE-04 | P1: Like and unlike posts ⭐ MVP | Phases 1-3 (T2, T3, T4, T5) | Verified |
+| LIKE-05 | P1: Like and unlike posts ⭐ MVP | Phase 1 (T2) | Verified |
+| LIKE-06 | P1: Like and unlike posts ⭐ MVP | Phase 1 (T2) | Verified |
 
-**Coverage:** 6 total, 0 mapped to tasks, 6 unmapped ⚠️
+**Coverage:** 6 total, 6 mapped to tasks, 0 unmapped; 6 verified
 
 ---
 
