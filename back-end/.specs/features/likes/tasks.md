@@ -147,9 +147,9 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Tests: first like returns count 1 and `liked_by_me` true; repeat keeps 1; two users give 2; unknown post returns `post_not_found`; liking own post works
-- [ ] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Tests: first like returns count 1 and `liked_by_me` true; repeat keeps 1; two users give 2; unknown post returns `post_not_found`; liking own post works
+- [x] Gate passes: `go test ./tests/modules/likes/service/... ./tests/modules/likes/controller/... ./tests/shared/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
