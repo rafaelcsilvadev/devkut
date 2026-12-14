@@ -327,11 +327,11 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests with a fake clock: first `limit` calls allowed, the next denied with `retryAfter` equal to the time left in the window; a new window allows again; keys are independent; the empty key is a normal key
-- [ ] Eviction test: after the window passes and another call triggers the sweep, `Len()` drops expired keys
-- [ ] Concurrency test under `-race`: 200 goroutines on one key with limit 50 yield exactly 50 allowed
-- [ ] Gate passes: `go test -race ./tests/shared/ratelimit/... && go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests with a fake clock: first `limit` calls allowed, the next denied with `retryAfter` equal to the time left in the window; a new window allows again; keys are independent; the empty key is a normal key
+- [x] Eviction test: after the window passes and another call triggers the sweep, `Len()` drops expired keys
+- [x] Concurrency test under `-race`: 200 goroutines on one key with limit 50 yield exactly 50 allowed
+- [x] Gate passes: `go test -race ./tests/shared/ratelimit/... && go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
