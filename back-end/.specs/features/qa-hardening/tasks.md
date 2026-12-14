@@ -273,10 +273,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Red first: the `?cursor=%zz` test fails before the change (returns 200)
-- [ ] Controller tests: `?cursor=%zz` and `?a=1;b=2` return 400 `bad_request` and the fake repository is not called; `?x=1`, no query and `?cursor=` return the first page; `?cursor=a&cursor=b` still returns 400 `invalid_cursor`; a parseable invalid cursor still returns 400 `invalid_cursor`
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Red first: the `?cursor=%zz` test fails before the change (returns 200)
+- [x] Controller tests: `?cursor=%zz` and `?a=1;b=2` return 400 `bad_request` and the fake repository is not called; `?x=1`, no query and `?cursor=` return the first page; `?cursor=a&cursor=b` still returns 400 `invalid_cursor`; a parseable invalid cursor still returns 400 `invalid_cursor`
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick

@@ -161,7 +161,7 @@ A black-box QA sweep (about 200 requests across every endpoint, 2026-12-14, agai
 | QAH-05 | P2: Visible text (AC 1, 5) | T6 | Done |
 | QAH-06 | P2: Visible text (AC 2-4) | T6 | Done |
 | QAH-07 | P3: Header size cap (AC 1-4) | T8, T9 | Pending |
-| QAH-08 | P3: Strict query parsing | T7 | Pending |
+| QAH-08 | P3: Strict query parsing | T7 | Done |
 
 **Coverage:** 8 total, 8 mapped to tasks, 0 unmapped ✅
 

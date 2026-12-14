@@ -17,6 +17,7 @@ import (
 	authservice "devkurt/back-end/src/modules/auth/service"
 	"devkurt/back-end/src/modules/auth/token"
 	"devkurt/back-end/src/modules/posts/controller"
+	"devkurt/back-end/src/modules/posts/model"
 	"devkurt/back-end/src/modules/posts/service"
 	authfakes "devkurt/back-end/tests/modules/auth/fakes"
 	"devkurt/back-end/tests/modules/posts/fakes"
@@ -33,6 +34,18 @@ type harness struct {
 	handler http.Handler
 	bearer  string
 	userID  uuid.UUID
+	spy     *feedSpy
+}
+
+// feedSpy counts Feed calls so a test can prove the repository was not reached.
+type feedSpy struct {
+	*fakes.PostRepository
+	feedCalls int
+}
+
+func (s *feedSpy) Feed(ctx context.Context, viewerID uuid.UUID, after *model.FeedCursor, limit int) ([]model.PostView, error) {
+	s.feedCalls++
+	return s.PostRepository.Feed(ctx, viewerID, after, limit)
 }
 
 // newHarness builds the real router over real services and fake repositories.
@@ -44,7 +57,7 @@ func newHarness(t *testing.T) harness {
 	if err := users.Create(context.Background(), user); err != nil {
 		t.Fatalf("seed user: %v", err)
 	}
-	posts := fakes.NewPostRepository()
+	posts := &feedSpy{PostRepository: fakes.NewPostRepository()}
 	posts.SeedUser(user.ID, user.Username)
 
 	authSvc, err := authservice.NewAuthService(users, authfakes.Hasher{}, token.NewIssuer(jwtSecret, clock), clock)
@@ -65,7 +78,7 @@ func newHarness(t *testing.T) harness {
 			"GET /feed":   http.HandlerFunc(pc.Feed),
 		},
 	})
-	return harness{handler: h, bearer: "Bearer " + tok, userID: user.ID}
+	return harness{handler: h, bearer: "Bearer " + tok, userID: user.ID, spy: posts}
 }
 
 func (h harness) do(method, path, body, authorization string) *httptest.ResponseRecorder {
@@ -267,6 +280,64 @@ func TestFeedOverLongCursorIs400(t *testing.T) {
 	h := newHarness(t)
 
 	rec := h.do(http.MethodGet, "/feed?cursor="+strings.Repeat("A", 257), "", h.bearer)
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400", rec.Code)
+	}
+	if got := errorCode(t, rec); got != "invalid_cursor" {
+		t.Fatalf("error code = %q, want invalid_cursor", got)
+	}
+}
+
+// QAH-08: a query string that cannot be parsed is a 400 before the service runs.
+func TestFeedMalformedQueryIs400BadRequestAndSkipsRepository(t *testing.T) {
+	for _, query := range []string{"?cursor=%zz", "?a=1;b=2"} {
+		t.Run(query, func(t *testing.T) {
+			h := newHarness(t)
+
+			rec := h.do(http.MethodGet, "/feed"+query, "", h.bearer)
+
+			if rec.Code != http.StatusBadRequest {
+				t.Fatalf("status = %d, want 400", rec.Code)
+			}
+			if got := errorCode(t, rec); got != "bad_request" {
+				t.Fatalf("error code = %q, want bad_request", got)
+			}
+			e, _ := decode(t, rec)["error"].(map[string]any)
+			if msg := e["message"]; msg != "malformed request" {
+				t.Fatalf("message = %v, want %q", msg, "malformed request")
+			}
+			if h.spy.feedCalls != 0 {
+				t.Fatalf("repository Feed called %d times, want 0", h.spy.feedCalls)
+			}
+		})
+	}
+}
+
+// QAH-08: valid queries, including unknown parameters and an empty cursor, still serve the first page.
+func TestFeedWellFormedQueriesReturnFirstPage(t *testing.T) {
+	for _, query := range []string{"", "?x=1", "?cursor="} {
+		t.Run("query"+query, func(t *testing.T) {
+			h := newHarness(t)
+			h.createPost(t, "first")
+
+			rec := h.do(http.MethodGet, "/feed"+query, "", h.bearer)
+
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200", rec.Code)
+			}
+			if posts, _ := decode(t, rec)["posts"].([]any); len(posts) != 1 {
+				t.Fatalf("posts = %d, want 1", len(posts))
+			}
+		})
+	}
+}
+
+// QAH-08: repeated cursor parameters keep the first-value behavior, so "a" is an invalid cursor.
+func TestFeedRepeatedCursorUsesFirstValue(t *testing.T) {
+	h := newHarness(t)
+
+	rec := h.do(http.MethodGet, "/feed?cursor=a&cursor=b", "", h.bearer)
 
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want 400", rec.Code)
