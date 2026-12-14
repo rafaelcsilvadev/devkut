@@ -51,11 +51,36 @@
 - **Status**: active
 - **Refines**: AD-002
 
+### AD-008
+- **Decision**: Cross-cutting HTTP middleware (request id, logging, security headers, CORS, body limit) lives in `src/shared/httpx` and is composed only in `src/app/app.go`, outermost first: RequestID, Logging, SecurityHeaders, CORS, MaxBody, router. Generic helpers (`shared/ratelimit`, `httpx.ClientIP`) stay in `shared/`; a module that needs one receives it as a constructor option from the composition root.
+- **Reason**: Keeps modules independent (AD-007) while sharing one hardened edge; logging stays outermost so every rejected request is logged.
+- **Trade-off**: A module throttle is optional by constructor, so a wiring test must prove the real limiter is installed.
+- **Scope**: back-end/
+- **Date**: 2026-12-13
+- **Status**: active
+- **Refines**: AD-007
+
+### AD-009
+- **Decision**: `APP_ENV` is `production` when unset, and the only other value is `development`. Developer conveniences (the compose dev `JWT_SECRET`) are accepted only under `development`; anything else fails startup.
+- **Reason**: Forgetting a variable must never weaken a security check.
+- **Trade-off**: A plain `go run` with the compose secret needs `APP_ENV=development`.
+- **Scope**: back-end/
+- **Date**: 2026-12-13
+- **Status**: active
+
+### AD-010
+- **Decision**: The API's CORS accepts only `http(s)://localhost` and `http(s)://127.0.0.1` origins on any port, with no credentials. No configurable origin list exists.
+- **Reason**: The production front-end is server-rendered and calls the API server-to-server (AD-001, AD-004); CORS exists only for local browser work.
+- **Trade-off**: A real browser origin in production needs a new spec and a superseding decision.
+- **Scope**: back-end/
+- **Date**: 2026-12-13
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: back-end (foundation done; auth, posts, likes, ops pending)
-- **Phase / Task**: Modular layout (AD-007) applied to foundation code and to all specs; next is Execute `auth` T1
-- **Completed**: foundation T1-T7 (moved to `src/shared/`), specs and tasks paths updated to `src/modules/<name>/`
-- **Next step**: run the push/PR for foundation, then Execute `auth` T1
+- **Feature**: back-end hardening (input-hardening, http-hardening, token-hardening)
+- **Phase / Task**: Specify, Design and Tasks approved for all three; Execute not started
+- **Completed**: specs confirmed 2026-12-13; design.md and tasks.md written and validated for the three features; AD-008 to AD-010 recorded
+- **Next step**: Execute `input-hardening` T1 (red test first), then `http-hardening` (14 tasks, offer batch sub-agents), then `token-hardening`
 - **Blockers**: none
-- **Branch**: HEAD
+- **Branch**: main (create a feature branch before Execute)
