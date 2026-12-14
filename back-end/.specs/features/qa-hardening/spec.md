@@ -154,13 +154,13 @@ A black-box QA sweep (about 200 requests across every endpoint, 2026-12-14, agai
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| QAH-01 | P1: Per-IP login cap (AC 1-4, 6) | T4, T5, T9 | In progress |
-| QAH-02 | P1: Per-IP login cap (AC 5) | T4 | Pending |
-| QAH-03 | P2: JSON-only bodies (AC 1-2, 5) | T1, T3, T9 | Pending |
-| QAH-04 | P2: JSON-only bodies (AC 3-4) | T2, T3 | Pending |
+| QAH-01 | P1: Per-IP login cap (AC 1-4, 6) | T4, T5, T9 | Done |
+| QAH-02 | P1: Per-IP login cap (AC 5) | T4 | Done |
+| QAH-03 | P2: JSON-only bodies (AC 1-2, 5) | T1, T3, T9 | Done |
+| QAH-04 | P2: JSON-only bodies (AC 3-4) | T2, T3 | Done |
 | QAH-05 | P2: Visible text (AC 1, 5) | T6 | Done |
 | QAH-06 | P2: Visible text (AC 2-4) | T6 | Done |
-| QAH-07 | P3: Header size cap (AC 1-4) | T8, T9 | Pending |
+| QAH-07 | P3: Header size cap (AC 1-4) | T8, T9 | Done |
 | QAH-08 | P3: Strict query parsing | T7 | Done |
 
 **Coverage:** 8 total, 8 mapped to tasks, 0 unmapped ✅

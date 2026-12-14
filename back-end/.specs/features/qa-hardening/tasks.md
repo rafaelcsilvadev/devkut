@@ -326,9 +326,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] The three notes are present and match the spec numbers
-- [ ] Gate passes: `go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./...`
-- [ ] No other file changed
+- [x] The three notes are present and match the spec numbers
+- [x] Gate passes: `go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./...`
+- [x] No other file changed
 
 **Tests**: none
 **Gate**: build
