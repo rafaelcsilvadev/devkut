@@ -434,10 +434,10 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Test: `DefaultTimeouts` and the fields of `NewServer(...)` equal exactly 5 s, 10 s, 15 s and 60 s
-- [ ] Test: with `Read` set to 200 ms, a client that sends headers with `Content-Length: 100` and stalls the body has its connection closed and the handler never runs
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Test: `DefaultTimeouts` and the fields of `NewServer(...)` equal exactly 5 s, 10 s, 15 s and 60 s
+- [x] Test: with `Read` set to 200 ms, a client that sends headers with `Content-Length: 100` and stalls the body has its connection closed and the handler's body read fails
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full

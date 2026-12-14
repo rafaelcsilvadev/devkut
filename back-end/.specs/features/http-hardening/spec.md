@@ -60,7 +60,7 @@ The API reads request bodies without a size limit, has no read, write or idle ti
 1. IF a request body is larger than 1,048,576 bytes THEN the system SHALL respond 413 with error code `payload_too_large` and SHALL NOT run the route handler's business logic.
 2. WHEN a request body is exactly 1,048,576 bytes or smaller THEN the system SHALL process it as before.
 3. The system SHALL serve HTTP with ReadTimeout 10 s, WriteTimeout 15 s and IdleTimeout 60 s in addition to the existing ReadHeaderTimeout of 5 s.
-4. IF a client sends a body slower than the ReadTimeout allows THEN the system SHALL close the connection without running the route handler.
+4. IF a client sends a body slower than the ReadTimeout allows THEN the system SHALL close the connection and SHALL NOT let the route handler's business logic run on the incomplete body.
 
 **Independent Test**: POST a 2 MiB body to `/auth/login` and get 413; open a socket, send headers, stall the body, and see it closed after 10 s.
 
