@@ -409,9 +409,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests: unset and `false` give false; `true` gives true; `yes`, `1` and `TRUE` return an error naming `TRUST_FORWARDED_FOR`
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: unset and `false` give false; `true` gives true; `yes`, `1` and `TRUE` return an error naming `TRUST_FORWARDED_FOR`
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick

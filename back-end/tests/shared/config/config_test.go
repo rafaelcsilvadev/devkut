@@ -72,3 +72,48 @@ func TestLoadErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadTrustForwardedFor(t *testing.T) {
+	tests := []struct {
+		name  string
+		value string
+		want  bool
+	}{
+		{"unset", "", false},
+		{"false", "false", false},
+		{"true", "true", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg, err := config.Load(env(map[string]string{
+				"DATABASE_URL":        "x",
+				"JWT_SECRET":          validSecret,
+				"TRUST_FORWARDED_FOR": tt.value,
+			}))
+			if err != nil {
+				t.Fatalf("Load() error = %v", err)
+			}
+			if cfg.TrustForwardedFor != tt.want {
+				t.Errorf("TrustForwardedFor = %v, want %v", cfg.TrustForwardedFor, tt.want)
+			}
+		})
+	}
+}
+
+func TestLoadTrustForwardedForInvalid(t *testing.T) {
+	for _, value := range []string{"yes", "1", "TRUE"} {
+		t.Run(value, func(t *testing.T) {
+			_, err := config.Load(env(map[string]string{
+				"DATABASE_URL":        "x",
+				"JWT_SECRET":          validSecret,
+				"TRUST_FORWARDED_FOR": value,
+			}))
+			if err == nil {
+				t.Fatal("Load() error = nil, want error")
+			}
+			if !strings.Contains(err.Error(), "TRUST_FORWARDED_FOR") {
+				t.Errorf("error %q does not mention TRUST_FORWARDED_FOR", err)
+			}
+		})
+	}
+}
