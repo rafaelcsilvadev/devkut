@@ -99,8 +99,10 @@ func TestRegisterDuplicateReturns409(t *testing.T) {
 // AUTH-03
 func TestRegisterInvalidInputReturns422(t *testing.T) {
 	cases := map[string]string{
-		"missing email":  `{"username":"alice","password":"s3cretpw"}`,
-		"short password": `{"username":"alice","email":"a@example.com","password":"short"}`,
+		"missing email":      `{"username":"alice","password":"s3cretpw"}`,
+		"short password":     `{"username":"alice","email":"a@example.com","password":"short"}`,
+		"domain without dot": `{"username":"alice","email":"user@localhost","password":"s3cretpw"}`,
+		"255-byte email":     `{"username":"alice","email":"` + strings.Repeat("a", 64) + "@" + strings.Repeat("d", 187) + `.co","password":"s3cretpw"}`,
 	}
 	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {

@@ -16,7 +16,8 @@ import (
 )
 
 // INP-07: the real bcrypt hasher, not the fake, sees the over-long password.
-func TestLoginWithOverLongPasswordIsIdentical401(t *testing.T) {
+func newBcryptMux(t *testing.T) *http.ServeMux {
+	t.Helper()
 	svc, err := service.NewAuthService(fakes.NewUserRepository(), security.NewBcryptHasher(bcrypt.MinCost), token.NewIssuer(jwtSecret, clock), clock)
 	if err != nil {
 		t.Fatalf("new service: %v", err)
@@ -25,6 +26,28 @@ func TestLoginWithOverLongPasswordIsIdentical401(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /auth/register", c.Register)
 	mux.HandleFunc("POST /auth/login", c.Login)
+	return mux
+}
+
+// INP-07: bcrypt would truncate the 73-byte password to the registered
+// 72-byte one and log in; the guard makes it a plain 401.
+func TestLoginWithPasswordOneByteOverLimitIs401(t *testing.T) {
+	mux := newBcryptMux(t)
+	prefix := strings.Repeat("a", 72)
+	post(mux, "/auth/register", `{"username":"alice","email":"alice@example.com","password":"`+prefix+`"}`)
+
+	rec := post(mux, "/auth/login", `{"email":"alice@example.com","password":"`+prefix+`b"}`)
+
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("status = %d, want 401", rec.Code)
+	}
+	if got := errorCode(t, rec); got != "invalid_credentials" {
+		t.Fatalf("code = %q, want invalid_credentials", got)
+	}
+}
+
+func TestLoginWithOverLongPasswordIsIdentical401(t *testing.T) {
+	mux := newBcryptMux(t)
 	post(mux, "/auth/register", validRegister)
 
 	long := strings.Repeat("a", 100)
