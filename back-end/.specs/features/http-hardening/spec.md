@@ -143,7 +143,7 @@ The API reads request bodies without a size limit, has no read, write or idle ti
 
 - IF the body is invalid JSON and also larger than 1 MiB THEN the system SHALL respond 413, not 400, because the size check comes first.
 - IF `X-Forwarded-For` is absent while `TRUST_FORWARDED_FOR=true` THEN the system SHALL fall back to the host part of `RemoteAddr`.
-- IF the login email is missing or empty THEN the system SHALL throttle it under the empty email paired with the client IP and continue to respond 422 for the first 10 requests.
+- IF the login email is missing or empty THEN the system SHALL throttle it under the empty email paired with the client IP and continue to respond 401 `invalid_credentials` for the first 10 requests (the service does not validate an empty login email).
 - IF two requests for the same key arrive concurrently THEN the system SHALL count both, never losing an increment.
 
 ---
