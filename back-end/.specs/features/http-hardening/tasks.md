@@ -276,9 +276,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit test: with `RequestID` outside `Logging`, the log line `request_id` equals the response `X-Request-Id`; without the middleware the field is an empty string and the line is still written
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit test: with `RequestID` outside `Logging`, the log line `request_id` equals the response `X-Request-Id`; without the middleware the field is an empty string and the line is still written
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
