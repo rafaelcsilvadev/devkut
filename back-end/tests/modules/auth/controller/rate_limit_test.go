@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -130,12 +129,30 @@ func TestLoginIsThrottledAfterTenAttemptsWithoutReachingService(t *testing.T) {
 	if got := errorCode(t, rec); got != "rate_limited" {
 		t.Fatalf("code = %q, want rate_limited", got)
 	}
-	secs, err := strconv.Atoi(rec.Header().Get("Retry-After"))
-	if err != nil || secs < 1 {
-		t.Fatalf("Retry-After = %q, want an integer >= 1", rec.Header().Get("Retry-After"))
+	// The clock is frozen, so the whole 60 s window is left.
+	if got := rec.Header().Get("Retry-After"); got != "60" {
+		t.Fatalf("Retry-After = %q, want 60", got)
 	}
 	if after := env.service.Load(); after != before {
 		t.Fatalf("hasher/repository calls went %d -> %d for a denied request", before, after)
+	}
+}
+
+// HTTP-03: Retry-After is the whole seconds left in the window, rounded up.
+func TestRetryAfterRoundsUpTheTimeLeftInTheWindow(t *testing.T) {
+	env := newThrottledMux(t, true)
+	for i := 0; i < 10; i++ {
+		postFrom(env.mux, "/auth/login", loginBody("a@example.com"), ipA)
+	}
+	*env.clock = env.clock.Add(20*time.Second + 500*time.Millisecond) // 39.5 s left
+
+	rec := postFrom(env.mux, "/auth/login", loginBody("a@example.com"), ipA)
+
+	if rec.Code != http.StatusTooManyRequests {
+		t.Fatalf("status = %d, want 429", rec.Code)
+	}
+	if got := rec.Header().Get("Retry-After"); got != "40" {
+		t.Fatalf("Retry-After = %q, want 40", got)
 	}
 }
 
@@ -169,8 +186,8 @@ func TestLoginThrottleNormalizesEmail(t *testing.T) {
 	}
 }
 
-// The spec expects 422 for an empty email, but AuthService.Login answers 401
-// invalid_credentials for it today; the test pins the real status.
+// The service does not validate an empty login email, so it answers 401
+// invalid_credentials until the throttle trips.
 func TestLoginEmptyEmailIsThrottledPerIP(t *testing.T) {
 	env := newThrottledMux(t, true)
 	for i := 1; i <= 10; i++ {
@@ -205,8 +222,8 @@ func TestRegisterIsThrottledPerIPWithoutHashing(t *testing.T) {
 	if got := errorCode(t, rec); got != "rate_limited" {
 		t.Fatalf("code = %q, want rate_limited", got)
 	}
-	if rec.Header().Get("Retry-After") == "" {
-		t.Fatal("Retry-After missing")
+	if got := rec.Header().Get("Retry-After"); got != "60" {
+		t.Fatalf("Retry-After = %q, want 60", got)
 	}
 	if after := env.service.Load(); after != before {
 		t.Fatalf("hasher/repository calls went %d -> %d for a denied request", before, after)
