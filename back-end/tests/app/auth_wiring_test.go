@@ -9,6 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 
 	"devkurt/back-end/src/app"
@@ -145,5 +147,38 @@ func TestRunStoresBcryptHashOfPassword(t *testing.T) {
 	}
 	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte("s3cretpw1")); err != nil {
 		t.Fatalf("password_hash is not a bcrypt hash of the password: %v", err)
+	}
+}
+
+// TOK-04 over the real router: right secret but a foreign issuer is refused,
+// a token from the real login is accepted.
+func TestRunRejectsTokenWithForeignIssuer(t *testing.T) {
+	base := startApp(t)
+
+	foreign, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
+		Subject:   uuid.NewString(),
+		Issuer:    "other",
+		Audience:  jwt.ClaimStrings{"devkurt-web"},
+		ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour)),
+	}).SignedString([]byte("0123456789abcdef0123456789abcdef"))
+	if err != nil {
+		t.Fatalf("sign: %v", err)
+	}
+	if code, body := do(t, "GET", base+"/feed", "", foreign); code != http.StatusUnauthorized || !strings.Contains(string(body), `"unauthorized"`) {
+		t.Fatalf("feed with foreign iss = %d %s, want 401 unauthorized", code, body)
+	}
+
+	if code, body := do(t, "POST", base+"/auth/register", registerBody("iss"), ""); code != http.StatusCreated {
+		t.Fatalf("register = %d %s, want 201", code, body)
+	}
+	_, body := do(t, "POST", base+"/auth/login", `{"email":"iss@example.com","password":"s3cretpw1"}`, "")
+	var login struct {
+		Token string `json:"token"`
+	}
+	if err := json.Unmarshal(body, &login); err != nil || login.Token == "" {
+		t.Fatalf("login body %s: %v", body, err)
+	}
+	if code, _ := do(t, "GET", base+"/feed", "", login.Token); code != http.StatusOK {
+		t.Fatalf("feed with real login token = %d, want 200", code)
 	}
 }

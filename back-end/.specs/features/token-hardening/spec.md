@@ -88,8 +88,8 @@ Lives in `back-end/`.
 | -------------- | ----- | ----- | ------ |
 | TOK-01 | P1: No dev secret in production (AC 1-3) | Phase 1 (T1, T2) | Done |
 | TOK-02 | P1: No dev secret in production (AC 4-5) | Phase 1 (T2) | Done |
-| TOK-03 | P2: Issuer and audience (AC 1, 4) | - | Pending |
-| TOK-04 | P2: Issuer and audience (AC 2-3) | - | Pending |
+| TOK-03 | P2: Issuer and audience (AC 1, 4) | Phase 2 (T3) | Done |
+| TOK-04 | P2: Issuer and audience (AC 2-3) | Phase 2 (T3) | Done |
 
 **Coverage:** 4 total, 0 mapped to tasks, 4 unmapped ⚠️
 

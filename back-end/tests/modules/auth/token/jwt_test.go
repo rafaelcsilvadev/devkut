@@ -100,10 +100,7 @@ func TestTamperedPayloadRejected(t *testing.T) {
 }
 
 func TestWrongAlgRejected(t *testing.T) {
-	claims := jwt.RegisteredClaims{
-		Subject:   uuid.NewString(),
-		ExpiresAt: jwt.NewNumericDate(issued.Add(time.Hour)),
-	}
+	claims := validClaims()
 	tok, err := jwt.NewWithClaims(jwt.SigningMethodHS512, claims).SignedString(secret)
 	if err != nil {
 		t.Fatalf("sign: %v", err)
@@ -113,10 +110,7 @@ func TestWrongAlgRejected(t *testing.T) {
 }
 
 func TestNoneAlgRejected(t *testing.T) {
-	claims := jwt.RegisteredClaims{
-		Subject:   uuid.NewString(),
-		ExpiresAt: jwt.NewNumericDate(issued.Add(time.Hour)),
-	}
+	claims := validClaims()
 	tok, err := jwt.NewWithClaims(jwt.SigningMethodNone, claims).SignedString(jwt.UnsafeAllowNoneSignatureType)
 	if err != nil {
 		t.Fatalf("sign: %v", err)
@@ -133,4 +127,65 @@ func TestWrongSecretRejected(t *testing.T) {
 func TestMalformedTokenRejected(t *testing.T) {
 	_, err := verifyAt("not-a-jwt", issued, secret)
 	assertUnauthorized(t, err)
+}
+
+func validClaims() jwt.RegisteredClaims {
+	return jwt.RegisteredClaims{
+		Subject:   uuid.NewString(),
+		Issuer:    "devkurt-api",
+		Audience:  jwt.ClaimStrings{"devkurt-web"},
+		ExpiresAt: jwt.NewNumericDate(issued.Add(time.Hour)),
+	}
+}
+
+func signHS256(t *testing.T, claims jwt.RegisteredClaims) string {
+	t.Helper()
+	tok, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(secret)
+	if err != nil {
+		t.Fatalf("sign: %v", err)
+	}
+	return tok
+}
+
+// TOK-03 AC 1
+func TestIssueSetsIssuerAndAudience(t *testing.T) {
+	var claims jwt.RegisteredClaims
+	if _, _, err := jwt.NewParser().ParseUnverified(issue(t, uuid.New()), &claims); err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	if claims.Issuer != "devkurt-api" {
+		t.Fatalf("iss = %q, want devkurt-api", claims.Issuer)
+	}
+	if len(claims.Audience) != 1 || claims.Audience[0] != "devkurt-web" {
+		t.Fatalf("aud = %v, want [devkurt-web]", claims.Audience)
+	}
+}
+
+// TOK-04 AC 2 and 3
+func TestIssuerAndAudienceMismatchRejected(t *testing.T) {
+	cases := map[string]func(*jwt.RegisteredClaims){
+		"missing iss":     func(c *jwt.RegisteredClaims) { c.Issuer = "" },
+		"different iss":   func(c *jwt.RegisteredClaims) { c.Issuer = "other" },
+		"missing aud":     func(c *jwt.RegisteredClaims) { c.Audience = nil },
+		"aud without web": func(c *jwt.RegisteredClaims) { c.Audience = jwt.ClaimStrings{"other"} },
+	}
+	for name, mutate := range cases {
+		t.Run(name, func(t *testing.T) {
+			claims := validClaims()
+			mutate(&claims)
+			_, err := verifyAt(signHS256(t, claims), issued, secret)
+			assertUnauthorized(t, err)
+		})
+	}
+}
+
+// TOK-04 AC 4
+func TestAudienceListContainingWebVerifies(t *testing.T) {
+	claims := validClaims()
+	claims.Audience = jwt.ClaimStrings{"other", "devkurt-web"}
+	want := uuid.MustParse(claims.Subject)
+	got, err := verifyAt(signHS256(t, claims), issued, secret)
+	if err != nil || got != want {
+		t.Fatalf("got (%s, %v), want (%s, nil)", got, err, want)
+	}
 }

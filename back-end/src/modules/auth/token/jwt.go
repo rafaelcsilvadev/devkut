@@ -10,7 +10,11 @@ import (
 	"devkurt/back-end/src/shared/apperr"
 )
 
-const lifetime = 24 * time.Hour
+const (
+	lifetime = 24 * time.Hour
+	issuer   = "devkurt-api"
+	audience = "devkurt-web"
+)
 
 // Issuer signs tokens for a user id.
 type Issuer struct {
@@ -28,6 +32,8 @@ func (i *Issuer) Issue(userID uuid.UUID) (string, error) {
 	issuedAt := i.now()
 	claims := jwt.RegisteredClaims{
 		Subject:   userID.String(),
+		Issuer:    issuer,
+		Audience:  jwt.ClaimStrings{audience},
 		IssuedAt:  jwt.NewNumericDate(issuedAt),
 		ExpiresAt: jwt.NewNumericDate(issuedAt.Add(lifetime)),
 	}
@@ -46,12 +52,15 @@ func NewVerifier(secret []byte, now func() time.Time) *Verifier {
 }
 
 // Verify returns the user id of a valid token. Any failure (bad signature,
-// algorithm other than HS256, expired, malformed) is apperr.ErrUnauthorized.
+// algorithm other than HS256, expired, malformed, wrong or missing
+// issuer or audience) is apperr.ErrUnauthorized.
 func (v *Verifier) Verify(tokenString string) (uuid.UUID, error) {
 	parser := jwt.NewParser(
 		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
 		jwt.WithTimeFunc(v.now),
 		jwt.WithExpirationRequired(),
+		jwt.WithIssuer(issuer),
+		jwt.WithAudience(audience),
 	)
 	var claims jwt.RegisteredClaims
 	_, err := parser.ParseWithClaims(tokenString, &claims, func(*jwt.Token) (any, error) {
