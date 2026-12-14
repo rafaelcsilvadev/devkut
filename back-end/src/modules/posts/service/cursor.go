@@ -12,7 +12,10 @@ import (
 	"devkurt/back-end/src/shared/apperr"
 )
 
-const cursorSeparator = "|"
+const (
+	cursorSeparator = "|"
+	maxCursorLength = 256
+)
 
 // EncodeCursor returns the opaque base64url form of "<created_at RFC3339Nano UTC>|<post id>".
 func EncodeCursor(c model.FeedCursor) string {
@@ -23,6 +26,9 @@ func EncodeCursor(c model.FeedCursor) string {
 // DecodeCursor parses a cursor built by EncodeCursor. Any malformed input
 // returns apperr.ErrInvalidCursor.
 func DecodeCursor(s string) (model.FeedCursor, error) {
+	if len(s) > maxCursorLength {
+		return model.FeedCursor{}, apperr.ErrInvalidCursor
+	}
 	raw, err := base64.RawURLEncoding.DecodeString(s)
 	if err != nil {
 		return model.FeedCursor{}, apperr.ErrInvalidCursor
@@ -32,7 +38,7 @@ func DecodeCursor(s string) (model.FeedCursor, error) {
 		return model.FeedCursor{}, apperr.ErrInvalidCursor
 	}
 	createdAt, err := time.Parse(time.RFC3339Nano, ts)
-	if err != nil {
+	if err != nil || createdAt.UTC().Year() < 1 {
 		return model.FeedCursor{}, apperr.ErrInvalidCursor
 	}
 	postID, err := uuid.Parse(id)

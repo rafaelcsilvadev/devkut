@@ -1,6 +1,7 @@
 package app_test
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"testing"
@@ -41,5 +42,41 @@ func TestCreatePostWithNULIsRejectedAs422(t *testing.T) {
 	}
 	if err := json.Unmarshal(body, &e); err != nil || e.Error.Code != "validation_failed" {
 		t.Fatalf("body %s, want error code validation_failed (%v)", body, err)
+	}
+}
+
+func cursorFor(ts string) string {
+	raw := ts + "|0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+	return base64.RawURLEncoding.EncodeToString([]byte(raw))
+}
+
+// INP-04: a cursor with year 0000 is a 400 invalid_cursor through the real app
+// and PostgreSQL, never a 5xx.
+func TestFeedWithYearZeroCursorIsRejectedAs400(t *testing.T) {
+	base := startApp(t)
+	token := loginToken(t, base, "yearzero")
+
+	code, body := do(t, "GET", base+"/feed?cursor="+cursorFor("0000-01-01T00:00:00Z"), "", token)
+	if code != http.StatusBadRequest {
+		t.Fatalf("GET /feed with year 0000 cursor = %d %s, want 400", code, body)
+	}
+	var e struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(body, &e); err != nil || e.Error.Code != "invalid_cursor" {
+		t.Fatalf("body %s, want error code invalid_cursor (%v)", body, err)
+	}
+}
+
+// INP-04 (AC 3): a far-future cursor is still a valid page request.
+func TestFeedWithYear9999CursorReturnsAPage(t *testing.T) {
+	base := startApp(t)
+	token := loginToken(t, base, "yearmax")
+
+	code, body := do(t, "GET", base+"/feed?cursor="+cursorFor("9999-12-31T23:59:59Z"), "", token)
+	if code != http.StatusOK {
+		t.Fatalf("GET /feed with year 9999 cursor = %d %s, want 200", code, body)
 	}
 }

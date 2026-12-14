@@ -108,11 +108,11 @@ T4
 
 **Done when**:
 
-- [ ] **Red first**: app-level test GETs `/feed?cursor=<base64url of "0000-01-01T00:00:00Z|<uuid>">`; run before the change; observed status recorded in the commit body (hypothesis: 500)
-- [ ] Unit tests: year 0000 rejected; 257-character string rejected before decoding; a 256-character valid cursor accepted; a service-issued cursor round-trips; year 9999 cursor returns a page without error
-- [ ] Rejections are 400 `invalid_cursor` through the real app
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] **Red first**: app-level test GETs `/feed?cursor=<base64url of "0000-01-01T00:00:00Z|<uuid>">`; run before the change; observed status recorded in the commit body (hypothesis: 500)
+- [x] Unit tests: year 0000 rejected; 257-character string rejected before decoding; a 256-character valid cursor accepted; a service-issued cursor round-trips; year 9999 cursor returns a page without error
+- [x] Rejections are 400 `invalid_cursor` through the real app
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
