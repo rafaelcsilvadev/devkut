@@ -135,10 +135,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Every request with a body in the test tree sets the header, through a helper where several tests repeat the same request code
-- [ ] Gate passes: `go test ./...`
-- [ ] Test count unchanged: no test deleted, skipped or weakened
-- [ ] Diff touches only files under `back-end/tests/`
+- [x] Every request with a body in the test tree sets the header, through a helper where several tests repeat the same request code
+- [x] Gate passes: `go test ./...`
+- [x] Test count unchanged: no test deleted, skipped or weakened
+- [x] Diff touches only files under `back-end/tests/`
 
 **Tests**: none
 **Gate**: full

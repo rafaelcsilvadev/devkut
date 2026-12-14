@@ -92,6 +92,7 @@ func newThrottledMux(t *testing.T, withLimits bool) throttleEnv {
 
 func postFrom(mux http.Handler, path, body, remoteAddr string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
 	req.RemoteAddr = remoteAddr
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)

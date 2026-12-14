@@ -64,6 +64,9 @@ func do(t *testing.T, method, url, body, bearer string) (int, []byte) {
 	if err != nil {
 		t.Fatalf("new request: %v", err)
 	}
+	if body != "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	if bearer != "" {
 		req.Header.Set("Authorization", "Bearer "+bearer)
 	}

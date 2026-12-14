@@ -70,6 +70,9 @@ func newHarness(t *testing.T) harness {
 
 func (h harness) do(method, path, body, authorization string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	if body != "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	if authorization != "" {
 		req.Header.Set("Authorization", authorization)
 	}

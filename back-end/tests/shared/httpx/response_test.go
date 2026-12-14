@@ -126,6 +126,7 @@ func TestDecodeJSON(t *testing.T) {
 
 	t.Run("valid body fills the value", func(t *testing.T) {
 		r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"name":"ana"}`))
+		r.Header.Set("Content-Type", "application/json")
 		var p payload
 
 		if err := httpx.DecodeJSON(r, &p); err != nil {
@@ -144,6 +145,7 @@ func TestDecodeJSON(t *testing.T) {
 	for name, body := range rejected {
 		t.Run(name, func(t *testing.T) {
 			r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
+			r.Header.Set("Content-Type", "application/json")
 			var p payload
 
 			err := httpx.DecodeJSON(r, &p)
@@ -165,7 +167,9 @@ func decodeThroughMaxBody(t *testing.T, body string) error {
 		var p payload
 		got = httpx.DecodeJSON(r, &p)
 	}))
-	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body)))
+	req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	handler.ServeHTTP(httptest.NewRecorder(), req)
 	return got
 }
 
