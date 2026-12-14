@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/token-hardening/design.md`
-**Status**: Draft
+**Status**: Verified
 
 ---
 
@@ -79,9 +79,9 @@ T3
 
 **Done when**:
 
-- [ ] `docker compose config` shows `APP_ENV: development` under `api`
-- [ ] Gate passes: `go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./... && docker compose -f ../docker-compose.yml config -q`
-- [ ] No existing test deleted, skipped or weakened
+- [x] `docker compose config` shows `APP_ENV: development` under `api`
+- [x] Gate passes: `go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./... && docker compose -f ../docker-compose.yml config -q`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
@@ -104,12 +104,12 @@ T3
 
 **Done when**:
 
-- [ ] Unit tests: unset `APP_ENV` plus `dev-only-secret-change-me-0123456789abcdef` returns an error naming `JWT_SECRET`; same with `production`; the same secret loads with `APP_ENV=development`; `Dev-Only-...` in mixed case is also rejected in production
-- [ ] Unit tests: `APP_ENV=staging` and `APP_ENV=Production` return an error naming `APP_ENV`; a 31-byte secret still fails the length check in every environment
-- [ ] No returned error string contains the secret value, asserted by substring
-- [ ] `Config.AppEnv` is `production` when unset
-- [ ] Gate passes: `go test ./tests/shared/config/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: unset `APP_ENV` plus `dev-only-secret-change-me-0123456789abcdef` returns an error naming `JWT_SECRET`; same with `production`; the same secret loads with `APP_ENV=development`; `Dev-Only-...` in mixed case is also rejected in production
+- [x] Unit tests: `APP_ENV=staging` and `APP_ENV=Production` return an error naming `APP_ENV`; a 31-byte secret still fails the length check in every environment
+- [x] No returned error string contains the secret value, asserted by substring
+- [x] `Config.AppEnv` is `production` when unset
+- [x] Gate passes: `go test ./tests/shared/config/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -132,11 +132,11 @@ T3
 
 **Done when**:
 
-- [ ] Unit tests: an issued token carries the exact `iss` and `aud`; tokens with a missing `iss`, a different `iss`, a missing `aud`, and an `aud` without `devkurt-web` each fail with `ErrUnauthorized`; an `aud` list containing `devkurt-web` plus another value verifies; a correct token still verifies
-- [ ] Hand-signed tokens in existing tests are updated to carry both claims or use the real `Issuer`; no test is deleted or weakened
-- [ ] App test through the real router: a token signed with the real secret but `iss: other` gets 401 on `GET /feed`; a token from the real login gets 200 (wiring proof)
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: an issued token carries the exact `iss` and `aud`; tokens with a missing `iss`, a different `iss`, a missing `aud`, and an `aud` without `devkurt-web` each fail with `ErrUnauthorized`; an `aud` list containing `devkurt-web` plus another value verifies; a correct token still verifies
+- [x] Hand-signed tokens in existing tests are updated to carry both claims or use the real `Issuer`; no test is deleted or weakened
+- [x] App test through the real router: a token signed with the real secret but `iss: other` gets 401 on `GET /feed`; a token from the real login gets 200 (wiring proof)
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full

@@ -17,6 +17,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      APP_ENV: development
       DATABASE_URL: postgres://devkurt:devkurt@postgres:5432/devkurt?sslmode=disable
       # Dev-only secret. Never reuse outside local development.
       JWT_SECRET: dev-only-secret-change-me-0123456789abcdef

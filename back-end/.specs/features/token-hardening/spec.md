@@ -86,12 +86,12 @@ Lives in `back-end/`.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| TOK-01 | P1: No dev secret in production (AC 1-3) | - | Pending |
-| TOK-02 | P1: No dev secret in production (AC 4-5) | - | Pending |
-| TOK-03 | P2: Issuer and audience (AC 1, 4) | - | Pending |
-| TOK-04 | P2: Issuer and audience (AC 2-3) | - | Pending |
+| TOK-01 | P1: No dev secret in production (AC 1-3) | Phase 1 (T1, T2) | Verified |
+| TOK-02 | P1: No dev secret in production (AC 4-5) | Phase 1 (T2) | Verified |
+| TOK-03 | P2: Issuer and audience (AC 1, 4) | Phase 2 (T3) | Verified |
+| TOK-04 | P2: Issuer and audience (AC 2-3) | Phase 2 (T3) | Verified |
 
-**Coverage:** 4 total, 0 mapped to tasks, 4 unmapped ⚠️
+**Coverage:** 4 total, 4 mapped to tasks, 0 unmapped ✅
 
 ---
 
