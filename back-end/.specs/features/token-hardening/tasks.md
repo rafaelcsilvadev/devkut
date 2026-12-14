@@ -79,9 +79,9 @@ T3
 
 **Done when**:
 
-- [ ] `docker compose config` shows `APP_ENV: development` under `api`
-- [ ] Gate passes: `go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./... && docker compose -f ../docker-compose.yml config -q`
-- [ ] No existing test deleted, skipped or weakened
+- [x] `docker compose config` shows `APP_ENV: development` under `api`
+- [x] Gate passes: `go build ./... && go vet ./... && test -z "$(gofmt -l .)" && go test ./... && docker compose -f ../docker-compose.yml config -q`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: none
 **Gate**: build
