@@ -137,10 +137,13 @@ func TestCreateReturns201WithPostShape(t *testing.T) {
 func TestCreateRejectsInvalidTextWith422(t *testing.T) {
 	h := newHarness(t)
 	cases := map[string]string{
-		"missing":    `{}`,
-		"empty":      `{"text":""}`,
-		"whitespace": `{"text":"   "}`,
-		"281 chars":  `{"text":"` + strings.Repeat("a", 281) + `"}`,
+		"missing":          `{}`,
+		"empty":            `{"text":""}`,
+		"whitespace":       `{"text":"   "}`,
+		"281 chars":        `{"text":"` + strings.Repeat("a", 281) + `"}`,
+		"raw invalid byte": "{\"text\":\"a\xffb\"}",
+		"lone surrogate":   `{"text":"\ud800"}`,
+		"zero width only":  `{"text":"\u200b\u200b"}`,
 	}
 	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {

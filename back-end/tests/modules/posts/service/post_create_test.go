@@ -191,3 +191,96 @@ func TestCreateAcceptsEmojiSequences(t *testing.T) {
 		t.Fatalf("text = %q, want %q", view.Text, text)
 	}
 }
+
+func assertValidationMessage(t *testing.T, err error, want string) {
+	t.Helper()
+	assertValidationFailed(t, err)
+	var appErr *apperr.Error
+	errors.As(err, &appErr)
+	if appErr.Message != want {
+		t.Fatalf("message = %q, want %q", appErr.Message, want)
+	}
+}
+
+// QAH-05: U+FFFD (what bad UTF-8 decodes to) is refused, nothing stored.
+func TestCreateRejectsReplacementCharacter(t *testing.T) {
+	cases := map[string]string{
+		"alone":            "\uFFFD",
+		"among letters":    "ab\uFFFDcd",
+		"from bad byte":    string([]rune{0xFFFD}),
+		"from raw invalid": string([]rune(string([]byte{'a', 0xff, 'b'}))),
+	}
+	for name, text := range cases {
+		t.Run(name, func(t *testing.T) {
+			svc, repo, author := newPostService(t)
+
+			_, err := svc.Create(context.Background(), author, text)
+
+			assertValidationMessage(t, err, "text contains invalid characters")
+			assertNothingCreated(t, repo, author)
+		})
+	}
+}
+
+// QAH-06: text with no visible rune is refused, nothing stored.
+func TestCreateRejectsTextWithoutVisibleCharacter(t *testing.T) {
+	cases := map[string]string{
+		"zero width spaces": "\u200b\u200b",
+		"BOM":               "\ufeff",
+		"ZWJ only":          "\u200d",
+		"mixed format":      " \u200b\u200d\ufeff ",
+	}
+	for name, text := range cases {
+		t.Run(name, func(t *testing.T) {
+			svc, repo, author := newPostService(t)
+
+			_, err := svc.Create(context.Background(), author, text)
+
+			assertValidationMessage(t, err, "text must contain a visible character")
+			assertNothingCreated(t, repo, author)
+		})
+	}
+}
+
+// QAH-06: one visible rune is enough, even among format characters.
+func TestCreateAcceptsVisibleCharacterWithFormatCharacters(t *testing.T) {
+	cases := map[string]string{
+		"emoji ZWJ sequence":    "👨\u200d👩\u200d👧",
+		"letter then ZWSP":      "a\u200b",
+		"visible then 279 ZWSP": "a" + strings.Repeat("\u200b", 279),
+	}
+	for name, text := range cases {
+		t.Run(name, func(t *testing.T) {
+			svc, _, author := newPostService(t)
+
+			view, err := svc.Create(context.Background(), author, text)
+
+			if err != nil {
+				t.Fatalf("create: %v", err)
+			}
+			if view.Text != text {
+				t.Fatalf("text changed")
+			}
+		})
+	}
+}
+
+// QAH-06: 281 visible characters keep the existing length message.
+func TestCreateKeepsLengthMessageFor281VisibleCharacters(t *testing.T) {
+	svc, _, author := newPostService(t)
+
+	_, err := svc.Create(context.Background(), author, strings.Repeat("a", 281))
+
+	assertValidationMessage(t, err, "text must have 1 to 280 characters")
+}
+
+// QAH-06: empty and control-only text keep their old messages.
+func TestCreateKeepsOldMessagesForEmptyAndControlText(t *testing.T) {
+	svc, _, author := newPostService(t)
+
+	_, err := svc.Create(context.Background(), author, "   ")
+	assertValidationMessage(t, err, "text must have 1 to 280 characters")
+
+	_, err = svc.Create(context.Background(), author, "a\x00b")
+	assertValidationMessage(t, err, "text contains invalid characters")
+}

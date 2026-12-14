@@ -245,12 +245,12 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Red first: the `​`-only and U+FFFD tests fail before the change (both stored)
-- [ ] Unit tests: `​​`, `﻿`, U+FFFD alone, text with U+FFFD among letters, and a lone-surrogate-derived U+FFFD each give 422 with the exact message and store nothing
-- [ ] Unit tests: an emoji ZWJ sequence, `a​`, and one visible rune followed by 279 `​` are accepted; 281 visible characters give the existing length message; empty, whitespace-only and control-character text keep their old messages
-- [ ] Controller test: raw `\xff` bytes and a `\ud800` escape in the JSON body return 422 `validation_failed`
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Red first: the `​`-only and U+FFFD tests fail before the change (both stored)
+- [x] Unit tests: `​​`, `﻿`, U+FFFD alone, text with U+FFFD among letters, and a lone-surrogate-derived U+FFFD each give 422 with the exact message and store nothing
+- [x] Unit tests: an emoji ZWJ sequence, `a​`, and one visible rune followed by 279 `​` are accepted; 281 visible characters give the existing length message; empty, whitespace-only and control-character text keep their old messages
+- [x] Controller test: raw `\xff` bytes and a `\ud800` escape in the JSON body return 422 `validation_failed`
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
