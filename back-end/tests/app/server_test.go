@@ -4,6 +4,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -43,6 +44,59 @@ func TestNewServerFields(t *testing.T) {
 	}
 	if srv.IdleTimeout != 60*time.Second {
 		t.Errorf("IdleTimeout = %v, want 60s", srv.IdleTimeout)
+	}
+	// QAH-07
+	if srv.MaxHeaderBytes != 16384 {
+		t.Errorf("MaxHeaderBytes = %d, want 16384", srv.MaxHeaderBytes)
+	}
+}
+
+// QAH-07: oversized headers get 431 and never reach the handler; normal and
+// near-limit headers pass, on a public and an authenticated-style route alike.
+func TestServerCapsHeaderSize(t *testing.T) {
+	var routed atomic.Int32
+	mux := http.NewServeMux()
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) { routed.Add(1) })
+	mux.HandleFunc("/posts", func(w http.ResponseWriter, r *http.Request) { routed.Add(1) })
+	srv := app.NewServer("", mux, app.DefaultTimeouts)
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go srv.Serve(ln)
+	t.Cleanup(func() { srv.Close() })
+
+	get := func(path string, headerBytes int) int {
+		req, err := http.NewRequest("GET", "http://"+ln.Addr().String()+path, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Authorization", "Bearer x")
+		if headerBytes > 0 {
+			req.Header.Set("X-Pad", strings.Repeat("a", headerBytes))
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+
+	for _, path := range []string{"/healthz", "/posts"} {
+		if got := get(path, 0); got != http.StatusOK {
+			t.Errorf("%s normal request = %d, want 200", path, got)
+		}
+		if got := get(path, 15*1024); got != http.StatusOK {
+			t.Errorf("%s 15 KiB header = %d, want 200", path, got)
+		}
+		before := routed.Load()
+		if got := get(path, 24*1024); got != http.StatusRequestHeaderFieldsTooLarge {
+			t.Errorf("%s 24 KiB header = %d, want 431", path, got)
+		}
+		if routed.Load() != before {
+			t.Errorf("%s: oversized request reached the handler", path)
+		}
 	}
 }
 

@@ -299,11 +299,11 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Red first: the field test and the 431 test fail before the change
-- [ ] App test: `NewServer(...).MaxHeaderBytes == 16384`
-- [ ] App test over a real listener: `GET /healthz` with a 24 KiB header returns 431 and is not routed; a normal request and one with headers near 16 KiB return 200; `/healthz` and an authenticated route behave the same
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Red first: the field test and the 431 test fail before the change
+- [x] App test: `NewServer(...).MaxHeaderBytes == 16384`
+- [x] App test over a real listener: `GET /healthz` with a 24 KiB header returns 431 and is not routed; a normal request and one with headers near 16 KiB return 200; `/healthz` and a protected-style route (`/posts` with an `Authorization` header) behave the same on a stub handler, because the cap lives on `http.Server`, not in routing
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full

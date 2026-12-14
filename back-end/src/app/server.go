@@ -21,6 +21,9 @@ var DefaultTimeouts = Timeouts{
 	Idle:       60 * time.Second,
 }
 
+// MaxHeaderBytes caps the request header size; larger requests get 431.
+const MaxHeaderBytes = 16 << 10
+
 // NewServer builds an http.Server that applies t to every connection.
 func NewServer(addr string, h http.Handler, t Timeouts) *http.Server {
 	return &http.Server{
@@ -30,5 +33,6 @@ func NewServer(addr string, h http.Handler, t Timeouts) *http.Server {
 		ReadTimeout:       t.Read,
 		WriteTimeout:      t.Write,
 		IdleTimeout:       t.Idle,
+		MaxHeaderBytes:    MaxHeaderBytes,
 	}
 }
