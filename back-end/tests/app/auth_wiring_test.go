@@ -20,12 +20,19 @@ import (
 // startApp runs app.Run against a fresh database and waits until it serves.
 func startApp(t *testing.T) string {
 	t.Helper()
+	return startAppCfg(t, func(*config.Config) {})
+}
+
+// startAppCfg is startApp with a hook to adjust the config before Run.
+func startAppCfg(t *testing.T, adjust func(*config.Config)) string {
+	t.Helper()
 	port := freePort(t)
 	cfg := config.Config{
 		DatabaseURL: testdb.URL(t),
 		JWTSecret:   "0123456789abcdef0123456789abcdef",
 		Port:        port,
 	}
+	adjust(&cfg)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() { done <- app.Run(ctx, cfg) }()

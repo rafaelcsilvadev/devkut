@@ -460,13 +460,13 @@ T13 → T14
 
 **Done when**:
 
-- [ ] App test over real HTTP: a 2 MiB body to `/auth/login` returns 413 `payload_too_large`
-- [ ] App test (wiring proof for the throttle): 11 logins for one email from one IP in a minute return 429 with `Retry-After`; no token or password in the captured logs
-- [ ] App test: `X-Content-Type-Options`, `Cache-Control: no-store` and a 32-hex `X-Request-Id` are present on 200 (`/healthz`), 401, 404, 413 and 429; the request log line carries the same `request_id`
-- [ ] App test: preflight from `http://localhost:3000` returns 204 with the allow headers; from `http://localhost.evil.com` returns 204 with none; `/healthz` called with a localhost origin carries `Access-Control-Allow-Origin`
-- [ ] App test: with `TrustForwardedFor` true, requests with the same right-most `X-Forwarded-For` share one register allowance, and an attacker IP exhausting a login pair does not block the same email from a different forwarded IP
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] App test over real HTTP: a 2 MiB body to `/auth/login` returns 413 `payload_too_large`
+- [x] App test (wiring proof for the throttle): 11 logins for one email from one IP in a minute return 429 with `Retry-After`; no token or password in the captured logs
+- [x] App test: `X-Content-Type-Options`, `Cache-Control: no-store` and a 32-hex `X-Request-Id` are present on 200 (`/healthz`), 401, 404, 413 and 429; the request log line carries the same `request_id`
+- [x] App test: preflight from `http://localhost:3000` returns 204 with the allow headers; from `http://localhost.evil.com` returns 204 with none; `/healthz` called with a localhost origin carries `Access-Control-Allow-Origin`
+- [x] App test: with `TrustForwardedFor` true, requests with the same right-most `X-Forwarded-For` share one register allowance, and an attacker IP exhausting a login pair does not block the same email from a different forwarded IP
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
