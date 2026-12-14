@@ -174,6 +174,28 @@ func TestCreateInvalidJSONIs400BadRequest(t *testing.T) {
 	}
 }
 
+// QAH-03: a non-JSON body is refused with 415 and nothing is stored.
+func TestCreateNonJSONContentTypeIs415AndStoresNothing(t *testing.T) {
+	h := newHarness(t)
+	req := httptest.NewRequest(http.MethodPost, "/posts", strings.NewReader(`{"text":"hello"}`))
+	req.Header.Set("Content-Type", "text/plain")
+	req.Header.Set("Authorization", h.bearer)
+	rec := httptest.NewRecorder()
+
+	h.handler.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusUnsupportedMediaType {
+		t.Fatalf("status = %d, want 415", rec.Code)
+	}
+	if got := errorCode(t, rec); got != "unsupported_media_type" {
+		t.Fatalf("error code = %q, want unsupported_media_type", got)
+	}
+	feed := h.do(http.MethodGet, "/feed", "", h.bearer)
+	if posts, _ := decode(t, feed)["posts"].([]any); len(posts) != 0 {
+		t.Fatalf("feed has %d posts, want 0", len(posts))
+	}
+}
+
 // POST-03
 func TestFeedReturns200WithPostsNewestFirst(t *testing.T) {
 	h := newHarness(t)

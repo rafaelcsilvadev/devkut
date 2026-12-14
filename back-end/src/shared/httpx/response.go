@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"mime"
 	"net/http"
 
 	"devkurt/back-end/src/shared/apperr"
@@ -29,6 +30,8 @@ var statusByKind = map[apperr.Kind]int{
 
 	apperr.KindPayloadTooLarge: http.StatusRequestEntityTooLarge,
 	apperr.KindTooManyRequests: http.StatusTooManyRequests,
+
+	apperr.KindUnsupportedMediaType: http.StatusUnsupportedMediaType,
 }
 
 // WriteJSON writes v as a JSON response with the given status.
@@ -41,11 +44,19 @@ func WriteJSON(w http.ResponseWriter, status int, v any) {
 }
 
 // DecodeJSON reads exactly one JSON value from the request body into v.
-// Malformed JSON or trailing data returns apperr.ErrBadRequest. When the
-// body crosses the MaxBody limit it returns apperr.ErrPayloadTooLarge, even
-// if the JSON is also malformed: after a failure the rest of the body is
+// The Content-Type must be application/json (parameters such as charset are
+// allowed); otherwise it returns apperr.ErrUnsupportedMediaType. Malformed
+// JSON or trailing data returns apperr.ErrBadRequest. When the body crosses
+// the MaxBody limit it returns apperr.ErrPayloadTooLarge, even if the JSON is
+// also malformed or the type is wrong: after a failure the rest of the body is
 // drained (bounded by the limit) to find out.
 func DecodeJSON(r *http.Request, v any) error {
+	if !isJSONContentType(r) {
+		if _, drainErr := io.Copy(io.Discard, r.Body); isTooLarge(drainErr) {
+			return apperr.ErrPayloadTooLarge
+		}
+		return apperr.ErrUnsupportedMediaType
+	}
 	dec := json.NewDecoder(r.Body)
 	err := dec.Decode(v)
 	if err == nil {
@@ -57,6 +68,11 @@ func DecodeJSON(r *http.Request, v any) error {
 		return apperr.ErrPayloadTooLarge
 	}
 	return apperr.ErrBadRequest
+}
+
+func isJSONContentType(r *http.Request) bool {
+	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	return err == nil && mediaType == "application/json"
 }
 
 func isTooLarge(err error) bool {

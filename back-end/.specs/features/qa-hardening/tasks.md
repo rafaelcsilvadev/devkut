@@ -161,11 +161,11 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Red first: tests fail before the change for the right reason (`text/plain` returns the old result)
-- [ ] Unit tests in `tests/shared/httpx`: `text/plain`, `application/x-www-form-urlencoded`, missing header and a malformed value each give `ErrUnsupportedMediaType` and leave the target untouched; `Application/JSON`, `application/json; charset=utf-8` decode; wrong type with a body over 1 MiB gives `ErrPayloadTooLarge`; `statusByKind` gives 415
-- [ ] Controller tests: `POST /auth/register`, `POST /auth/login` and `POST /posts` each return 415 `unsupported_media_type` for `text/plain`, with the fake hasher and repositories failing the test if called
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Red first: tests fail before the change for the right reason (`text/plain` returns the old result)
+- [x] Unit tests in `tests/shared/httpx`: `text/plain`, `application/x-www-form-urlencoded`, missing header and a malformed value each give `ErrUnsupportedMediaType` and leave the target untouched; `Application/JSON`, `application/json; charset=utf-8` decode; wrong type with a body over 1 MiB gives `ErrPayloadTooLarge`; `statusByKind` gives 415
+- [x] Controller tests: `POST /auth/register`, `POST /auth/login` and `POST /posts` each return 415 `unsupported_media_type` for `text/plain`, with the fake hasher and repositories failing the test if called
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
