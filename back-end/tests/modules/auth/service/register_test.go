@@ -243,3 +243,48 @@ func TestRegisterPasswordRules(t *testing.T) {
 		})
 	}
 }
+
+// INP-06: email length is bounded at 254 bytes and the domain needs a dot.
+func TestRegisterEmailBounds(t *testing.T) {
+	addrOfLen := func(n int) string {
+		local := strings.Repeat("a", 64)
+		domain := strings.Repeat("d", n-len(local)-1-3) + ".co"
+		return local + "@" + domain
+	}
+	tests := []struct {
+		name  string
+		email string
+		want  string
+		ok    bool
+	}{
+		{"254 bytes", addrOfLen(254), addrOfLen(254), true},
+		{"255 bytes", addrOfLen(255), "", false},
+		{"domain without dot", "a@b", "", false},
+		{"localhost domain", "user@localhost", "", false},
+		{"upper case is lowercased then accepted", "USER@Example.COM", "user@example.com", true},
+		{"normal address", "alice@example.com", "alice@example.com", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			svc, repo := newService()
+			in := valid()
+			in.Email = tt.email
+
+			user, err := svc.Register(context.Background(), in)
+
+			if tt.ok {
+				if err != nil {
+					t.Fatalf("want ok, got %v", err)
+				}
+				if user.Email != tt.want {
+					t.Fatalf("email = %q, want %q", user.Email, tt.want)
+				}
+				return
+			}
+			assertValidation(t, err)
+			if _, getErr := repo.GetByEmail(context.Background(), strings.ToLower(tt.email)); getErr == nil {
+				t.Fatal("invalid registration was persisted")
+			}
+		})
+	}
+}

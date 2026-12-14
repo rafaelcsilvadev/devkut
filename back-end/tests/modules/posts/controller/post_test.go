@@ -234,6 +234,20 @@ func TestFeedInvalidCursorIs400(t *testing.T) {
 	}
 }
 
+// INP-05: a cursor over 256 characters is a 400 invalid_cursor.
+func TestFeedOverLongCursorIs400(t *testing.T) {
+	h := newHarness(t)
+
+	rec := h.do(http.MethodGet, "/feed?cursor="+strings.Repeat("A", 257), "", h.bearer)
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400", rec.Code)
+	}
+	if got := errorCode(t, rec); got != "invalid_cursor" {
+		t.Fatalf("error code = %q, want invalid_cursor", got)
+	}
+}
+
 // POST-07: the list is [] on the wire, never null.
 func TestFeedEmptyReturnsEmptyListNotNull(t *testing.T) {
 	h := newHarness(t)

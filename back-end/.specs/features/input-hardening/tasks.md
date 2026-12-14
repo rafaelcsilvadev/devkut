@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/input-hardening/design.md`
-**Status**: Draft
+**Status**: Implemented
 
 ---
 
@@ -81,11 +81,11 @@ T4
 
 **Done when**:
 
-- [ ] **Red first**: `tests/app/input_hardening_test.go` POSTs `{"text":"a\u0000b"}` through the real app and PostgreSQL; run before any production change; the observed status is recorded in the commit body (hypothesis: 500; any status other than 422 is red)
-- [ ] Service unit tests: NUL, `U+0001`, `U+007F`, `U+0085` rejected; `\t`, `\n`, `\r\n` inside the text accepted unchanged; each of `U+202A`-`U+202E` and `U+2066`-`U+2069` rejected; family emoji with `U+200D` and `U+FE0F` accepted and stored unchanged; whitespace plus NUL rejected with the same 422
-- [ ] Every rejection is 422 `validation_failed` and the fake repository records zero stored posts
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] **Red first**: `tests/app/input_hardening_test.go` POSTs `{"text":"a\u0000b"}` through the real app and PostgreSQL; run before any production change; the observed status is recorded in the commit body (hypothesis: 500; any status other than 422 is red)
+- [x] Service unit tests: NUL, `U+0001`, `U+007F`, `U+0085` rejected; `\t`, `\n`, `\r\n` inside the text accepted unchanged; each of `U+202A`-`U+202E` and `U+2066`-`U+2069` rejected; family emoji with `U+200D` and `U+FE0F` accepted and stored unchanged; whitespace plus NUL rejected with the same 422
+- [x] Every rejection is 422 `validation_failed` and the fake repository records zero stored posts
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
@@ -108,11 +108,11 @@ T4
 
 **Done when**:
 
-- [ ] **Red first**: app-level test GETs `/feed?cursor=<base64url of "0000-01-01T00:00:00Z|<uuid>">`; run before the change; observed status recorded in the commit body (hypothesis: 500)
-- [ ] Unit tests: year 0000 rejected; 257-character string rejected before decoding; a 256-character valid cursor accepted; a service-issued cursor round-trips; year 9999 cursor returns a page without error
-- [ ] Rejections are 400 `invalid_cursor` through the real app
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] **Red first**: app-level test GETs `/feed?cursor=<base64url of "0000-01-01T00:00:00Z|<uuid>">`; run before the change; observed status recorded in the commit body (hypothesis: 500)
+- [x] Unit tests: year 0000 rejected; 257-character string rejected before decoding; a 256-character valid cursor accepted; a service-issued cursor round-trips; year 9999 cursor returns a page without error
+- [x] Rejections are 400 `invalid_cursor` through the real app
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
@@ -135,10 +135,10 @@ T4
 
 **Done when**:
 
-- [ ] Unit tests: `a@b` and `user@localhost` rejected; 255-byte address rejected; 254-byte address accepted; `USER@Example.COM` lowercased then accepted; normal address accepted as before
-- [ ] Rejections are 422 `validation_failed`
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/modules/auth/service/... ./tests/modules/auth/security/... ./tests/modules/auth/controller/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: `a@b` and `user@localhost` rejected; 255-byte address rejected; 254-byte address accepted; `USER@Example.COM` lowercased then accepted; normal address accepted as before
+- [x] Rejections are 422 `validation_failed`
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/modules/auth/service/... ./tests/modules/auth/security/... ./tests/modules/auth/controller/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -161,11 +161,11 @@ T4
 
 **Done when**:
 
-- [ ] **Characterize first**: controller test logs in with a 100-byte password for a known and an unknown email; both must be 401 `invalid_credentials` with identical bodies and never 5xx; run before any production change and record the result
-- [ ] If green before the change: commit the test alone as `test(back-end): ...` and leave `hasher.go` untouched; if red: add the guard and commit as `fix`
-- [ ] Hasher unit test: `Compare` returns false for a 73-byte password against a valid hash of a 72-byte prefix
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/modules/auth/service/... ./tests/modules/auth/security/... ./tests/modules/auth/controller/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] **Characterize first**: controller test logs in with a 100-byte password for a known and an unknown email; both must be 401 `invalid_credentials` with identical bodies and never 5xx; run before any production change and record the result
+- [x] If green before the change: commit the test alone as `test(back-end): ...` and leave `hasher.go` untouched; if red: add the guard and commit as `fix`
+- [x] Hasher unit test: `Compare` returns false for a 73-byte password against a valid hash of a 72-byte prefix
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/modules/auth/service/... ./tests/modules/auth/security/... ./tests/modules/auth/controller/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick

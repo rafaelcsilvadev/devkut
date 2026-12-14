@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
@@ -31,13 +32,16 @@ func NewPostService(posts repository.PostRepository, now func() time.Time) *Post
 }
 
 // Create trims the text, requires 1 to 280 characters (Unicode code points,
-// not bytes) and stores the post. Rule violations are apperr.Validation and
+// not bytes), rejects unsafe characters and stores the post. Rule violations are apperr.Validation and
 // nothing is stored. The returned view is read back from the repository, so
 // created_at carries the stored precision.
 func (s *PostService) Create(ctx context.Context, authorID uuid.UUID, text string) (model.PostView, error) {
 	text = strings.TrimSpace(text)
 	if n := utf8.RuneCountInString(text); n < 1 || n > maxPostLength {
 		return model.PostView{}, apperr.Validation("text must have 1 to 280 characters")
+	}
+	if err := validatePostText(text); err != nil {
+		return model.PostView{}, err
 	}
 	id, err := uuid.NewV7()
 	if err != nil {
@@ -79,4 +83,19 @@ func (s *PostService) Feed(ctx context.Context, viewerID uuid.UUID, cursor strin
 		page.NextCursor = &next
 	}
 	return page, nil
+}
+
+// validatePostText rejects NUL and other control characters (except tab, LF
+// and CR) and the bidi override/isolate characters, which spoof display. ZWJ
+// and variation selectors are never inspected, so emoji sequences pass.
+func validatePostText(text string) error {
+	for _, r := range text {
+		if unicode.IsControl(r) && r != '\t' && r != '\n' && r != '\r' {
+			return apperr.Validation("text contains invalid characters")
+		}
+		if (r >= '\u202a' && r <= '\u202e') || (r >= '\u2066' && r <= '\u2069') {
+			return apperr.Validation("text contains invalid characters")
+		}
+	}
+	return nil
 }

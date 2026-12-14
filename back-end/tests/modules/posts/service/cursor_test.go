@@ -3,6 +3,7 @@ package service_test
 import (
 	"encoding/base64"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -80,5 +81,55 @@ func TestDecodeCursorRejectsMalformedInput(t *testing.T) {
 				t.Fatalf("err = %v, want ErrInvalidCursor", err)
 			}
 		})
+	}
+}
+
+func TestDecodeCursorRejectsYearZero(t *testing.T) {
+	_, err := service.DecodeCursor(encodeRaw("0000-01-01T00:00:00Z|0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"))
+	if !errors.Is(err, apperr.ErrInvalidCursor) {
+		t.Fatalf("err = %v, want ErrInvalidCursor", err)
+	}
+}
+
+func TestDecodeCursorAcceptsYear9999(t *testing.T) {
+	out, err := service.DecodeCursor(encodeRaw("9999-12-31T23:59:59Z|0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"))
+	if err != nil {
+		t.Fatalf("DecodeCursor: %v", err)
+	}
+	if out.CreatedAt.Year() != 9999 {
+		t.Fatalf("year = %d, want 9999", out.CreatedAt.Year())
+	}
+}
+
+// paddedCursor builds a valid cursor whose encoded form has exactly n characters
+// (n must not be 1 mod 4, which base64 cannot produce) by lengthening the
+// fractional seconds.
+func paddedCursor(n int) string {
+	const id = "|0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+	head := "2026-12-11T10:00:00."
+	tail := "Z" + id
+	digits := n*3/4 - len(head) - len(tail)
+	return encodeRaw(head + strings.Repeat("1", digits) + tail)
+}
+
+func TestDecodeCursorLengthBound(t *testing.T) {
+	ok := paddedCursor(256)
+	if len(ok) != 256 {
+		t.Fatalf("test cursor length = %d, want 256", len(ok))
+	}
+	if _, err := service.DecodeCursor(ok); err != nil {
+		t.Fatalf("256-character valid cursor: %v, want accepted", err)
+	}
+
+	// 257 characters cannot be valid base64url, so 258-260 pin the bound
+	// tightly: each is a decodable cursor that only the length bound rejects.
+	for _, n := range []int{258, 259, 260} {
+		tooLong := paddedCursor(n)
+		if len(tooLong) != n {
+			t.Fatalf("test cursor length = %d, want %d", len(tooLong), n)
+		}
+		if _, err := service.DecodeCursor(tooLong); !errors.Is(err, apperr.ErrInvalidCursor) {
+			t.Fatalf("%d-character cursor: err = %v, want ErrInvalidCursor", n, err)
+		}
 	}
 }
