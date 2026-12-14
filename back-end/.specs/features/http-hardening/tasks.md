@@ -121,9 +121,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit test: both sentinels expose the exact kind, code and message from the design
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit test: both sentinels expose the exact kind, code and message from the design
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
