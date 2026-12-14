@@ -152,19 +152,19 @@ The API reads request bodies without a size limit, has no read, write or idle ti
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| HTTP-01 | P1: Bounded requests (AC 1-2) | - | Pending |
-| HTTP-02 | P1: Bounded requests (AC 3-4) | - | Pending |
-| HTTP-03 | P1: Throttle (AC 1, 4, 5) | - | Pending |
-| HTTP-04 | P1: Throttle (AC 2) | - | Pending |
-| HTTP-05 | P1: Throttle (AC 3) | - | Pending |
-| HTTP-06 | P1: Throttle (AC 6-7, edge) | - | Pending |
-| HTTP-07 | P1: Throttle (AC 8, concurrency edge) | - | Pending |
-| HTTP-08 | P2: Security headers | - | Pending |
-| HTTP-09 | P3: Request id | - | Pending |
-| HTTP-10 | P3: Audit log | T11 | Done |
-| HTTP-11 | P2: Localhost CORS | - | Pending |
+| HTTP-01 | P1: Bounded requests (AC 1-2) | T1, T2, T3, T14 | Verified |
+| HTTP-02 | P1: Bounded requests (AC 3-4) | T13, T14 | Verified |
+| HTTP-03 | P1: Throttle (AC 1, 4, 5) | T1, T9, T10, T14 | Verified |
+| HTTP-04 | P1: Throttle (AC 2) | T10, T14 | Verified |
+| HTTP-05 | P1: Throttle (AC 3) | T10, T14 | Verified |
+| HTTP-06 | P1: Throttle (AC 6-7, edge) | T8, T12, T14 | Verified |
+| HTTP-07 | P1: Throttle (AC 8, concurrency edge) | T9 | Verified |
+| HTTP-08 | P2: Security headers | T4, T14 | Verified |
+| HTTP-09 | P3: Request id | T6, T7, T14 | Verified |
+| HTTP-10 | P3: Audit log | T11, T14 | Verified |
+| HTTP-11 | P2: Localhost CORS | T5, T14 | Verified |
 
-**Coverage:** 11 total, 0 mapped to tasks, 11 unmapped ⚠️
+**Coverage:** 11 total, 11 mapped to tasks, 0 unmapped ✅
 
 ---
 
