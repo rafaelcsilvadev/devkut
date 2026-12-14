@@ -83,3 +83,34 @@ func TestLoggingDefaultsStatusTo200WhenHandlerOnlyWritesBody(t *testing.T) {
 		t.Errorf("lines = %v, want one line with status 200", lines)
 	}
 }
+
+func TestLoggingIncludesRequestIDMatchingResponseHeader(t *testing.T) {
+	var buf bytes.Buffer
+	logger := slog.New(slog.NewJSONHandler(&buf, nil))
+	handler := httpx.RequestID()(httpx.Logging(logger)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})))
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/x", nil))
+
+	var line map[string]any
+	if err := json.Unmarshal(bytes.TrimSpace(buf.Bytes()), &line); err != nil {
+		t.Fatalf("log line is not JSON: %v", err)
+	}
+	header := rec.Header().Get("X-Request-Id")
+	if header == "" {
+		t.Fatal("response has no X-Request-Id")
+	}
+	if line["request_id"] != header {
+		t.Errorf("request_id = %v, want %q", line["request_id"], header)
+	}
+}
+
+func TestLoggingWritesEmptyRequestIDWithoutMiddleware(t *testing.T) {
+	lines := runLogged(t, http.MethodGet, "/x", func(http.ResponseWriter, *http.Request) {})
+	if len(lines) != 1 {
+		t.Fatalf("log lines = %d, want 1", len(lines))
+	}
+	if id, ok := lines[0]["request_id"]; !ok || id != "" {
+		t.Errorf("request_id = %v (present=%v), want empty string", id, ok)
+	}
+}

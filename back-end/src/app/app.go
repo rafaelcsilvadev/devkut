@@ -28,9 +28,14 @@ import (
 	"devkurt/back-end/src/shared/db"
 	"devkurt/back-end/src/shared/httpx"
 	"devkurt/back-end/src/shared/migrations"
+	"devkurt/back-end/src/shared/ratelimit"
 )
 
-const shutdownTimeout = 10 * time.Second
+const (
+	shutdownTimeout = 10 * time.Second
+	loginLimit      = 10 // per email and client IP, per minute
+	registerLimit   = 5  // per client IP, per minute
+)
 
 // Run connects to the database, applies migrations, serves HTTP on cfg.Port
 // and shuts down gracefully when ctx is cancelled. It returns nil after a
@@ -56,7 +61,11 @@ func Run(ctx context.Context, cfg config.Config) error {
 	likes := likecontroller.NewLikeController(likeservice.NewLikeService(likepostgres.NewLikeRepository(pool)))
 	health := opscontroller.NewHealthController()
 	router := NewRouter(Deps{
-		Auth:     controller.NewAuthController(authSvc),
+		Auth: controller.NewAuthController(authSvc, controller.WithRateLimits(controller.RateLimits{
+			Login:    ratelimit.New(loginLimit, time.Minute, time.Now),
+			Register: ratelimit.New(registerLimit, time.Minute, time.Now),
+			ClientIP: func(r *http.Request) string { return httpx.ClientIP(r, cfg.TrustForwardedFor) },
+		})),
 		Verifier: token.NewVerifier(secret, time.Now),
 		Users:    users,
 		Routes: map[string]http.Handler{
@@ -70,14 +79,15 @@ func Run(ctx context.Context, cfg config.Config) error {
 		},
 	})
 
-	// Logging is the outermost middleware so requests rejected by auth are logged too.
-	handler := httpx.Logging(slog.Default())(router)
+	// RequestID is outermost so every log line and response carries the id;
+	// Logging wraps the rest so requests rejected by auth are logged too.
+	handler := httpx.RequestID()(
+		httpx.Logging(slog.Default())(
+			httpx.SecurityHeaders()(
+				httpx.CORS()(
+					httpx.MaxBody(httpx.MaxBodyBytes)(router)))))
 
-	srv := &http.Server{
-		Addr:              net.JoinHostPort("", cfg.Port),
-		Handler:           handler,
-		ReadHeaderTimeout: 5 * time.Second,
-	}
+	srv := NewServer(net.JoinHostPort("", cfg.Port), handler, DefaultTimeouts)
 
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- srv.ListenAndServe() }()

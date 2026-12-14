@@ -82,3 +82,33 @@ func TestValidation(t *testing.T) {
 		t.Errorf("Message = %q, want %q", err.Message, "email is required")
 	}
 }
+
+func TestHTTPHardeningSentinels(t *testing.T) {
+	tests := []struct {
+		name    string
+		err     *apperr.Error
+		kind    apperr.Kind
+		code    string
+		message string
+	}{
+		{"ErrPayloadTooLarge", apperr.ErrPayloadTooLarge, apperr.KindPayloadTooLarge, "payload_too_large", "request body too large"},
+		{"ErrRateLimited", apperr.ErrRateLimited, apperr.KindTooManyRequests, "rate_limited", "too many requests"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if tt.err.Kind != tt.kind {
+				t.Errorf("Kind = %v, want %v", tt.err.Kind, tt.kind)
+			}
+			if tt.err.Code != tt.code {
+				t.Errorf("Code = %q, want %q", tt.err.Code, tt.code)
+			}
+			if tt.err.Message != tt.message {
+				t.Errorf("Message = %q, want %q", tt.err.Message, tt.message)
+			}
+		})
+	}
+
+	if apperr.KindPayloadTooLarge == apperr.KindTooManyRequests {
+		t.Error("KindPayloadTooLarge and KindTooManyRequests must be distinct")
+	}
+}

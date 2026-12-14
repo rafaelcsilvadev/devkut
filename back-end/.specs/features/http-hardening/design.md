@@ -128,7 +128,7 @@ None. No migration.
 | Error Scenario | Handling | User Impact |
 | -------------- | -------- | ----------- |
 | Body over 1 MiB (declared or streamed) | `MaxBytesReader` error, `DecodeJSON` returns `ErrPayloadTooLarge` | 413 `payload_too_large` |
-| Slow body or idle connection | `http.Server` timeouts close the connection | Connection closed, handler not run |
+| Slow body or idle connection | `http.Server` timeouts close the connection | Connection closed; the handler's body read fails, so its business logic does not run |
 | Throttle exceeded | `ErrRateLimited` + `Retry-After` | 429 `rate_limited` |
 | Disallowed CORS origin | No `Access-Control-Allow-*` headers | Browser blocks; server-to-server callers unaffected |
 | Invalid `TRUST_FORWARDED_FOR` | `config.Load` error | Process exits 1 at startup |

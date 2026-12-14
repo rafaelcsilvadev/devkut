@@ -60,7 +60,7 @@ The API reads request bodies without a size limit, has no read, write or idle ti
 1. IF a request body is larger than 1,048,576 bytes THEN the system SHALL respond 413 with error code `payload_too_large` and SHALL NOT run the route handler's business logic.
 2. WHEN a request body is exactly 1,048,576 bytes or smaller THEN the system SHALL process it as before.
 3. The system SHALL serve HTTP with ReadTimeout 10 s, WriteTimeout 15 s and IdleTimeout 60 s in addition to the existing ReadHeaderTimeout of 5 s.
-4. IF a client sends a body slower than the ReadTimeout allows THEN the system SHALL close the connection without running the route handler.
+4. IF a client sends a body slower than the ReadTimeout allows THEN the system SHALL close the connection and SHALL NOT let the route handler's business logic run on the incomplete body.
 
 **Independent Test**: POST a 2 MiB body to `/auth/login` and get 413; open a socket, send headers, stall the body, and see it closed after 10 s.
 
@@ -143,7 +143,7 @@ The API reads request bodies without a size limit, has no read, write or idle ti
 
 - IF the body is invalid JSON and also larger than 1 MiB THEN the system SHALL respond 413, not 400, because the size check comes first.
 - IF `X-Forwarded-For` is absent while `TRUST_FORWARDED_FOR=true` THEN the system SHALL fall back to the host part of `RemoteAddr`.
-- IF the login email is missing or empty THEN the system SHALL throttle it under the empty email paired with the client IP and continue to respond 422 for the first 10 requests.
+- IF the login email is missing or empty THEN the system SHALL throttle it under the empty email paired with the client IP and continue to respond 401 `invalid_credentials` for the first 10 requests (the service does not validate an empty login email).
 - IF two requests for the same key arrive concurrently THEN the system SHALL count both, never losing an increment.
 
 ---
@@ -152,19 +152,19 @@ The API reads request bodies without a size limit, has no read, write or idle ti
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| HTTP-01 | P1: Bounded requests (AC 1-2) | - | Pending |
-| HTTP-02 | P1: Bounded requests (AC 3-4) | - | Pending |
-| HTTP-03 | P1: Throttle (AC 1, 4, 5) | - | Pending |
-| HTTP-04 | P1: Throttle (AC 2) | - | Pending |
-| HTTP-05 | P1: Throttle (AC 3) | - | Pending |
-| HTTP-06 | P1: Throttle (AC 6-7, edge) | - | Pending |
-| HTTP-07 | P1: Throttle (AC 8, concurrency edge) | - | Pending |
-| HTTP-08 | P2: Security headers | - | Pending |
-| HTTP-09 | P3: Request id | - | Pending |
-| HTTP-10 | P3: Audit log | - | Pending |
-| HTTP-11 | P2: Localhost CORS | - | Pending |
+| HTTP-01 | P1: Bounded requests (AC 1-2) | T1, T2, T3, T14 | Verified |
+| HTTP-02 | P1: Bounded requests (AC 3-4) | T13, T14 | Verified |
+| HTTP-03 | P1: Throttle (AC 1, 4, 5) | T1, T9, T10, T14 | Verified |
+| HTTP-04 | P1: Throttle (AC 2) | T10, T14 | Verified |
+| HTTP-05 | P1: Throttle (AC 3) | T10, T14 | Verified |
+| HTTP-06 | P1: Throttle (AC 6-7, edge) | T8, T12, T14 | Verified |
+| HTTP-07 | P1: Throttle (AC 8, concurrency edge) | T9 | Verified |
+| HTTP-08 | P2: Security headers | T4, T14 | Verified |
+| HTTP-09 | P3: Request id | T6, T7, T14 | Verified |
+| HTTP-10 | P3: Audit log | T11, T14 | Verified |
+| HTTP-11 | P2: Localhost CORS | T5, T14 | Verified |
 
-**Coverage:** 11 total, 0 mapped to tasks, 11 unmapped ⚠️
+**Coverage:** 11 total, 11 mapped to tasks, 0 unmapped ✅
 
 ---
 

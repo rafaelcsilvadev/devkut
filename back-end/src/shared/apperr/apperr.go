@@ -11,6 +11,8 @@ const (
 	KindNotFound
 	KindBadRequest
 	KindInternal
+	KindPayloadTooLarge
+	KindTooManyRequests
 )
 
 // Error is an application error with a stable machine-readable Code.
@@ -40,4 +42,6 @@ var (
 	ErrPostNotFound       = New(KindNotFound, "post_not_found", "post not found")
 	ErrInvalidCursor      = New(KindBadRequest, "invalid_cursor", "invalid cursor")
 	ErrBadRequest         = New(KindBadRequest, "bad_request", "malformed request body")
+	ErrPayloadTooLarge    = New(KindPayloadTooLarge, "payload_too_large", "request body too large")
+	ErrRateLimited        = New(KindTooManyRequests, "rate_limited", "too many requests")
 )

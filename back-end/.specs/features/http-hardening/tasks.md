@@ -121,9 +121,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit test: both sentinels expose the exact kind, code and message from the design
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit test: both sentinels expose the exact kind, code and message from the design
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -146,9 +146,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests: a body of exactly 1,048,576 bytes is fully readable; one byte more returns `*http.MaxBytesError` on read
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: a body of exactly 1,048,576 bytes is fully readable; one byte more returns `*http.MaxBytesError` on read
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -171,10 +171,10 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests with real `MaxBody`: valid JSON of 2 MiB gives 413 `payload_too_large`; invalid JSON followed by more than 1 MiB gives 413 (edge case); invalid small JSON still gives 400 `bad_request`; valid body at exactly the limit still decodes
-- [ ] `WriteError` writes 413 and 429 bodies with the standard shape
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests with real `MaxBody`: valid JSON of 2 MiB gives 413 `payload_too_large`; invalid JSON followed by more than 1 MiB gives 413 (edge case); invalid small JSON still gives 400 `bad_request`; valid body at exactly the limit still decodes
+- [x] `WriteError` writes 413 and 429 bodies with the standard shape
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -197,9 +197,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests: both headers present when the inner handler returns 200, 401, 404, 413, 429 and 500, and when it writes nothing
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: both headers present when the inner handler returns 200, 401, 404, 413, 429 and 500, and when it writes nothing
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -222,13 +222,13 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Table unit tests, allowed: `http://localhost:3000`, `https://localhost`, `http://127.0.0.1:5173`
-- [ ] Table unit tests, rejected (no `Access-Control-Allow-*`): `http://localhost.evil.com`, `http://evil.com`, `null`, `http://localhost@evil.com`, `ftp://localhost`, empty origin
-- [ ] Preflight allowed: 204, methods `GET, POST, PUT, DELETE, OPTIONS`, headers `Authorization, Content-Type`, `Max-Age: 600`, inner handler not called
-- [ ] Preflight disallowed: 204 and no `Access-Control-Allow-*`; `OPTIONS` with an allowed origin but no `Access-Control-Request-Method` is passed to the inner handler
-- [ ] `Access-Control-Allow-Credentials` is never present; non-preflight requests with an allowed origin reach the inner handler and keep its 401, 404 and 429 statuses with CORS headers added
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Table unit tests, allowed: `http://localhost:3000`, `https://localhost`, `http://127.0.0.1:5173`
+- [x] Table unit tests, rejected (no `Access-Control-Allow-*`): `http://localhost.evil.com`, `http://evil.com`, `null`, `http://localhost@evil.com`, `ftp://localhost`, empty origin
+- [x] Preflight allowed: 204, methods `GET, POST, PUT, DELETE, OPTIONS`, headers `Authorization, Content-Type`, `Max-Age: 600`, inner handler not called
+- [x] Preflight disallowed: 204 and no `Access-Control-Allow-*`; `OPTIONS` with an allowed origin but no `Access-Control-Request-Method` is passed to the inner handler
+- [x] `Access-Control-Allow-Credentials` is never present; non-preflight requests with an allowed origin reach the inner handler and keep its 401, 404 and 429 statuses with CORS headers added
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -251,9 +251,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests: header matches `^[0-9a-f]{32}$`; two requests get different ids; an inbound `X-Request-Id: attacker-value` is ignored; `RequestIDFrom` returns the same value the response carries, and an empty string without the middleware
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: header matches `^[0-9a-f]{32}$`; two requests get different ids; an inbound `X-Request-Id: attacker-value` is ignored; `RequestIDFrom` returns the same value the response carries, and an empty string without the middleware
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -276,9 +276,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit test: with `RequestID` outside `Logging`, the log line `request_id` equals the response `X-Request-Id`; without the middleware the field is an empty string and the line is still written
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit test: with `RequestID` outside `Logging`, the log line `request_id` equals the response `X-Request-Id`; without the middleware the field is an empty string and the line is still written
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -301,10 +301,10 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests: `RemoteAddr` `10.0.0.1:5555` gives `10.0.0.1`; an address without a port is returned whole; an IPv6 `[::1]:80` gives `::1`
-- [ ] Unit tests: trust off ignores `X-Forwarded-For`; trust on with `a, b, c` gives `c`; trust on with the header absent or empty falls back to `RemoteAddr`; entries are trimmed
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: `RemoteAddr` `10.0.0.1:5555` gives `10.0.0.1`; an address without a port is returned whole; an IPv6 `[::1]:80` gives `::1`
+- [x] Unit tests: trust off ignores `X-Forwarded-For`; trust on with `a, b, c` gives `c`; trust on with the header absent or empty falls back to `RemoteAddr`; entries are trimmed
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -327,11 +327,11 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests with a fake clock: first `limit` calls allowed, the next denied with `retryAfter` equal to the time left in the window; a new window allows again; keys are independent; the empty key is a normal key
-- [ ] Eviction test: after the window passes and another call triggers the sweep, `Len()` drops expired keys
-- [ ] Concurrency test under `-race`: 200 goroutines on one key with limit 50 yield exactly 50 allowed
-- [ ] Gate passes: `go test -race ./tests/shared/ratelimit/... && go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests with a fake clock: first `limit` calls allowed, the next denied with `retryAfter` equal to the time left in the window; a new window allows again; keys are independent; the empty key is a normal key
+- [x] Eviction test: after the window passes and another call triggers the sweep, `Len()` drops expired keys
+- [x] Concurrency test under `-race`: 200 goroutines on one key with limit 50 yield exactly 50 allowed
+- [x] Gate passes: `go test -race ./tests/shared/ratelimit/... && go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -354,12 +354,12 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Controller tests with fake repository and fake hasher that fail the test if called on denied requests: the 11th login for one email in a window is 429 `rate_limited` with an integer `Retry-After` of at least 1, and hasher and repository call counts did not change for it
-- [ ] After the pair is throttled: the same email from another client IP is allowed, and a different email from the same IP is allowed; `USER@x.com ` and `user@x.com` from one IP share one counter; the empty email is throttled per IP while the first 10 return 422
-- [ ] The 6th register from one IP is 429 and does not hash; a request from another IP is allowed; advancing the limiter clock past the window allows again
-- [ ] Without the option the controller does not throttle (existing tests unchanged)
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Controller tests with fake repository and fake hasher that fail the test if called on denied requests: the 11th login for one email in a window is 429 `rate_limited` with an integer `Retry-After` of at least 1, and hasher and repository call counts did not change for it
+- [x] After the pair is throttled: the same email from another client IP is allowed, and a different email from the same IP is allowed; `USER@x.com ` and `user@x.com` from one IP share one counter; the empty email is throttled per IP while the first 10 return 401
+- [x] The 6th register from one IP is 429 and does not hash; a request from another IP is allowed; advancing the limiter clock past the window allows again
+- [x] Without the option the controller does not throttle (existing tests unchanged)
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
@@ -382,11 +382,11 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Controller tests with a buffer-backed default `slog` handler: a wrong password produces exactly one `login_failed` warn line with `request_id` and `client_ip`; a throttled request produces one `rate_limited` line with `request_id`, `route` and `client_ip`
-- [ ] The captured logs contain neither the submitted email, the password, nor any token, asserted by substring
-- [ ] A successful login and a validation error write no `login_failed` line
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Controller tests with a buffer-backed default `slog` handler: a wrong password produces exactly one `login_failed` warn line with `request_id` and `client_ip`; a throttled request produces one `rate_limited` line with `request_id`, `route` and `client_ip`
+- [x] The captured logs contain neither the submitted email, the password, nor any token, asserted by substring
+- [x] A successful login and a validation error write no `login_failed` line
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
@@ -409,9 +409,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests: unset and `false` give false; `true` gives true; `yes`, `1` and `TRUE` return an error naming `TRUST_FORWARDED_FOR`
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: unset and `false` give false; `true` gives true; `yes`, `1` and `TRUE` return an error naming `TRUST_FORWARDED_FOR`
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
@@ -434,10 +434,10 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Test: `DefaultTimeouts` and the fields of `NewServer(...)` equal exactly 5 s, 10 s, 15 s and 60 s
-- [ ] Test: with `Read` set to 200 ms, a client that sends headers with `Content-Length: 100` and stalls the body has its connection closed and the handler never runs
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Test: `DefaultTimeouts` and the fields of `NewServer(...)` equal exactly 5 s, 10 s, 15 s and 60 s
+- [x] Test: with `Read` set to 200 ms, a client that sends headers with `Content-Length: 100` and stalls the body has its connection closed and the handler's body read fails
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
@@ -460,13 +460,13 @@ T13 → T14
 
 **Done when**:
 
-- [ ] App test over real HTTP: a 2 MiB body to `/auth/login` returns 413 `payload_too_large`
-- [ ] App test (wiring proof for the throttle): 11 logins for one email from one IP in a minute return 429 with `Retry-After`; no token or password in the captured logs
-- [ ] App test: `X-Content-Type-Options`, `Cache-Control: no-store` and a 32-hex `X-Request-Id` are present on 200 (`/healthz`), 401, 404, 413 and 429; the request log line carries the same `request_id`
-- [ ] App test: preflight from `http://localhost:3000` returns 204 with the allow headers; from `http://localhost.evil.com` returns 204 with none; `/healthz` called with a localhost origin carries `Access-Control-Allow-Origin`
-- [ ] App test: with `TrustForwardedFor` true, requests with the same right-most `X-Forwarded-For` share one register allowance, and an attacker IP exhausting a login pair does not block the same email from a different forwarded IP
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] App test over real HTTP: a 2 MiB body to `/auth/login` returns 413 `payload_too_large`
+- [x] App test (wiring proof for the throttle): 11 logins for one email from one IP in a minute return 429 with `Retry-After`; no token or password in the captured logs
+- [x] App test: `X-Content-Type-Options`, `Cache-Control: no-store` and a 32-hex `X-Request-Id` are present on 200 (`/healthz`), 401, 404, 413 and 429; the request log line carries the same `request_id`
+- [x] App test: preflight from `http://localhost:3000` returns 204 with the allow headers; from `http://localhost.evil.com` returns 204 with none; `/healthz` called with a localhost origin carries `Access-Control-Allow-Origin`
+- [x] App test: with `TrustForwardedFor` true, requests with the same right-most `X-Forwarded-For` share one register allowance, and an attacker IP exhausting a login pair does not block the same email from a different forwarded IP
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full

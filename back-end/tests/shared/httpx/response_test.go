@@ -40,6 +40,8 @@ func TestWriteErrorMapsEveryKind(t *testing.T) {
 		{"unauthorized", apperr.ErrUnauthorized, http.StatusUnauthorized},
 		{"not found", apperr.ErrPostNotFound, http.StatusNotFound},
 		{"bad request", apperr.ErrBadRequest, http.StatusBadRequest},
+		{"payload too large", apperr.ErrPayloadTooLarge, http.StatusRequestEntityTooLarge},
+		{"rate limited", apperr.ErrRateLimited, http.StatusTooManyRequests},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -151,4 +153,54 @@ func TestDecodeJSON(t *testing.T) {
 			}
 		})
 	}
+}
+
+func decodeThroughMaxBody(t *testing.T, body string) error {
+	t.Helper()
+	type payload struct {
+		Name string `json:"name"`
+	}
+	var got error
+	handler := httpx.MaxBody(httpx.MaxBodyBytes)(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		var p payload
+		got = httpx.DecodeJSON(r, &p)
+	}))
+	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body)))
+	return got
+}
+
+func TestDecodeJSONWithBodyLimit(t *testing.T) {
+	over := strings.Repeat("a", 2<<20)
+
+	t.Run("valid JSON of 2 MiB is payload too large", func(t *testing.T) {
+		err := decodeThroughMaxBody(t, `{"name":"`+over+`"}`)
+		if !errors.Is(err, apperr.ErrPayloadTooLarge) {
+			t.Errorf("error = %v, want ErrPayloadTooLarge", err)
+		}
+	})
+
+	t.Run("invalid JSON followed by more than 1 MiB is payload too large", func(t *testing.T) {
+		err := decodeThroughMaxBody(t, `{"name":`+" "+over)
+		if !errors.Is(err, apperr.ErrPayloadTooLarge) {
+			t.Errorf("error = %v, want ErrPayloadTooLarge", err)
+		}
+	})
+
+	t.Run("invalid small JSON is still bad request", func(t *testing.T) {
+		err := decodeThroughMaxBody(t, `{"name":`)
+		if !errors.Is(err, apperr.ErrBadRequest) {
+			t.Errorf("error = %v, want ErrBadRequest", err)
+		}
+	})
+
+	t.Run("valid body of exactly the limit still decodes", func(t *testing.T) {
+		prefix, suffix := `{"name":"`, `"}`
+		body := prefix + strings.Repeat("a", httpx.MaxBodyBytes-len(prefix)-len(suffix)) + suffix
+		if len(body) != httpx.MaxBodyBytes {
+			t.Fatalf("test body is %d bytes, want %d", len(body), httpx.MaxBodyBytes)
+		}
+		if err := decodeThroughMaxBody(t, body); err != nil {
+			t.Errorf("error = %v, want nil", err)
+		}
+	})
 }

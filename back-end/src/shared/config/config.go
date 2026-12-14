@@ -14,9 +14,10 @@ const (
 
 // Config holds the settings the API needs to start.
 type Config struct {
-	DatabaseURL string
-	JWTSecret   string
-	Port        string
+	DatabaseURL       string
+	JWTSecret         string
+	Port              string
+	TrustForwardedFor bool
 }
 
 // Load reads settings through getenv so callers and tests control the source.
@@ -38,6 +39,13 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	if n, err := strconv.Atoi(cfg.Port); err != nil || n < 1 || n > 65535 {
 		return Config{}, fmt.Errorf("config: PORT %q is not a valid port", cfg.Port)
+	}
+	switch v := getenv("TRUST_FORWARDED_FOR"); v {
+	case "", "false":
+	case "true":
+		cfg.TrustForwardedFor = true
+	default:
+		return Config{}, fmt.Errorf("config: TRUST_FORWARDED_FOR %q must be \"true\" or \"false\"", v)
 	}
 	return cfg, nil
 }
