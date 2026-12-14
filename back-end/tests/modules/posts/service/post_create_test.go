@@ -131,7 +131,7 @@ func TestCreateRejectsInvalidText(t *testing.T) {
 	}
 }
 
-// INP-01, INP-02, INP-03: text the database cannot store or that spoofs
+// INP-01, INP-02: text the database cannot store or that spoofs
 // display is a 422 and nothing is stored.
 func TestCreateRejectsUnsafeCharacters(t *testing.T) {
 	cases := map[string]string{
@@ -162,7 +162,7 @@ func TestCreateRejectsUnsafeCharacters(t *testing.T) {
 	}
 }
 
-// INP-02: tab, LF and CRLF are the only controls allowed, stored unchanged.
+// INP-03: tab, LF and CRLF are the only controls allowed, stored unchanged.
 func TestCreateAcceptsTabAndNewlines(t *testing.T) {
 	svc, _, author := newPostService(t)
 	text := "line1\tcol\nline2\r\nline3"
@@ -177,7 +177,7 @@ func TestCreateAcceptsTabAndNewlines(t *testing.T) {
 	}
 }
 
-// INP-03: ZWJ and variation selectors are never inspected, so emoji pass.
+// INP-02: ZWJ and variation selectors are never inspected, so emoji pass.
 func TestCreateAcceptsEmojiSequences(t *testing.T) {
 	svc, _, author := newPostService(t)
 	text := "👨‍👩‍👧 ❤️"
