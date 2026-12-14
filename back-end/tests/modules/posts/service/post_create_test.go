@@ -130,3 +130,64 @@ func TestCreateRejectsInvalidText(t *testing.T) {
 		})
 	}
 }
+
+// INP-01, INP-02, INP-03: text the database cannot store or that spoofs
+// display is a 422 and nothing is stored.
+func TestCreateRejectsUnsafeCharacters(t *testing.T) {
+	cases := map[string]string{
+		"NUL":                 "a\x00b",
+		"U+0001":              "a\u0001b",
+		"U+007F":              "a\u007fb",
+		"U+0085":              "a\u0085b",
+		"whitespace plus NUL": "  \x00  ",
+		"U+202A":              "a‪b",
+		"U+202B":              "a‫b",
+		"U+202C":              "a‬b",
+		"U+202D":              "a‭b",
+		"U+202E":              "a‮b",
+		"U+2066":              "a⁦b",
+		"U+2067":              "a⁧b",
+		"U+2068":              "a⁨b",
+		"U+2069":              "a⁩b",
+	}
+	for name, text := range cases {
+		t.Run(name, func(t *testing.T) {
+			svc, repo, author := newPostService(t)
+
+			_, err := svc.Create(context.Background(), author, text)
+
+			assertValidationFailed(t, err)
+			assertNothingCreated(t, repo, author)
+		})
+	}
+}
+
+// INP-02: tab, LF and CRLF are the only controls allowed, stored unchanged.
+func TestCreateAcceptsTabAndNewlines(t *testing.T) {
+	svc, _, author := newPostService(t)
+	text := "line1\tcol\nline2\r\nline3"
+
+	view, err := svc.Create(context.Background(), author, text)
+
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if view.Text != text {
+		t.Fatalf("text = %q, want %q", view.Text, text)
+	}
+}
+
+// INP-03: ZWJ and variation selectors are never inspected, so emoji pass.
+func TestCreateAcceptsEmojiSequences(t *testing.T) {
+	svc, _, author := newPostService(t)
+	text := "👨‍👩‍👧 ❤️"
+
+	view, err := svc.Create(context.Background(), author, text)
+
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if view.Text != text {
+		t.Fatalf("text = %q, want %q", view.Text, text)
+	}
+}

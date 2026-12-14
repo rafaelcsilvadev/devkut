@@ -81,11 +81,11 @@ T4
 
 **Done when**:
 
-- [ ] **Red first**: `tests/app/input_hardening_test.go` POSTs `{"text":"a\u0000b"}` through the real app and PostgreSQL; run before any production change; the observed status is recorded in the commit body (hypothesis: 500; any status other than 422 is red)
-- [ ] Service unit tests: NUL, `U+0001`, `U+007F`, `U+0085` rejected; `\t`, `\n`, `\r\n` inside the text accepted unchanged; each of `U+202A`-`U+202E` and `U+2066`-`U+2069` rejected; family emoji with `U+200D` and `U+FE0F` accepted and stored unchanged; whitespace plus NUL rejected with the same 422
-- [ ] Every rejection is 422 `validation_failed` and the fake repository records zero stored posts
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] **Red first**: `tests/app/input_hardening_test.go` POSTs `{"text":"a\u0000b"}` through the real app and PostgreSQL; run before any production change; the observed status is recorded in the commit body (hypothesis: 500; any status other than 422 is red)
+- [x] Service unit tests: NUL, `U+0001`, `U+007F`, `U+0085` rejected; `\t`, `\n`, `\r\n` inside the text accepted unchanged; each of `U+202A`-`U+202E` and `U+2066`-`U+2069` rejected; family emoji with `U+200D` and `U+FE0F` accepted and stored unchanged; whitespace plus NUL rejected with the same 422
+- [x] Every rejection is 422 `validation_failed` and the fake repository records zero stored posts
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full
