@@ -1,6 +1,7 @@
 package app_test
 
 import (
+	"bufio"
 	"io"
 	"net"
 	"net/http"
@@ -97,6 +98,47 @@ func TestServerCapsHeaderSize(t *testing.T) {
 		if routed.Load() != before {
 			t.Errorf("%s: oversized request reached the handler", path)
 		}
+	}
+}
+
+// QAH-07 edge case: the effective cutoff for request line plus headers is
+// 16 KiB + 4 KiB of Go read slop = 20480 bytes: at the cutoff the request is
+// served, one byte above it answers 431.
+func TestServerHeaderCutoffIs20480Bytes(t *testing.T) {
+	srv := app.NewServer("", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}), app.DefaultTimeouts)
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go srv.Serve(ln)
+	t.Cleanup(func() { srv.Close() })
+
+	status := func(total int) int {
+		const head = "GET /healthz HTTP/1.1\r\nHost: x\r\nX-Pad: "
+		const tail = "\r\n\r\n"
+		raw := head + strings.Repeat("a", total-len(head)-len(tail)) + tail
+		conn, err := net.Dial("tcp", ln.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer conn.Close()
+		conn.SetDeadline(time.Now().Add(3 * time.Second))
+		if _, err := conn.Write([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+		resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
+		if err != nil {
+			t.Fatalf("%d bytes: %v", total, err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+
+	if got := status(20480); got != http.StatusOK {
+		t.Errorf("20480-byte header block = %d, want 200", got)
+	}
+	if got := status(20481); got != http.StatusRequestHeaderFieldsTooLarge {
+		t.Errorf("20481-byte header block = %d, want 431", got)
 	}
 }
 
