@@ -131,7 +131,7 @@ The two suspected 500s are unverified. Each must first fail as a red test before
 | INP-04 | P1: Bounded cursor (AC 1, 3) | - | Implemented |
 | INP-05 | P1: Bounded cursor (AC 2) | - | Implemented |
 | INP-06 | P2: Bounded email (AC 1-3) | - | Implemented |
-| INP-07 | P3: Long login password | - | Pending |
+| INP-07 | P3: Long login password | - | Implemented |
 
 **Coverage:** 7 total, 0 mapped to tasks, 7 unmapped ⚠️
 

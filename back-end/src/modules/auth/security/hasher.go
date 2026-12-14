@@ -6,7 +6,7 @@ import "golang.org/x/crypto/bcrypt"
 // Hasher hashes passwords and checks them against stored hashes.
 type Hasher interface {
 	Hash(password string) (string, error)
-	// Compare reports whether password matches hash. A malformed hash never matches.
+	// Compare reports whether password matches hash. A malformed hash never matches, and neither does a password over 72 bytes.
 	Compare(hash, password string) bool
 }
 
@@ -27,6 +27,12 @@ func (h bcryptHasher) Hash(password string) (string, error) {
 	return string(hash), nil
 }
 
+// maxPasswordBytes is bcrypt's input limit; it silently ignores anything past it.
+const maxPasswordBytes = 72
+
 func (h bcryptHasher) Compare(hash, password string) bool {
+	if len(password) > maxPasswordBytes {
+		return false
+	}
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) == nil
 }

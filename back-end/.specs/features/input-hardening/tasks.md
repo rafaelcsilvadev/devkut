@@ -161,11 +161,11 @@ T4
 
 **Done when**:
 
-- [ ] **Characterize first**: controller test logs in with a 100-byte password for a known and an unknown email; both must be 401 `invalid_credentials` with identical bodies and never 5xx; run before any production change and record the result
-- [ ] If green before the change: commit the test alone as `test(back-end): ...` and leave `hasher.go` untouched; if red: add the guard and commit as `fix`
-- [ ] Hasher unit test: `Compare` returns false for a 73-byte password against a valid hash of a 72-byte prefix
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/modules/auth/service/... ./tests/modules/auth/security/... ./tests/modules/auth/controller/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] **Characterize first**: controller test logs in with a 100-byte password for a known and an unknown email; both must be 401 `invalid_credentials` with identical bodies and never 5xx; run before any production change and record the result
+- [x] If green before the change: commit the test alone as `test(back-end): ...` and leave `hasher.go` untouched; if red: add the guard and commit as `fix`
+- [x] Hasher unit test: `Compare` returns false for a 73-byte password against a valid hash of a 72-byte prefix
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/modules/auth/service/... ./tests/modules/auth/security/... ./tests/modules/auth/controller/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
