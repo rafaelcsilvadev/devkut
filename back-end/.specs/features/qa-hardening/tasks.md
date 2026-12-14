@@ -217,12 +217,12 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Red first: the app test fails before the wiring (31st login still 401)
-- [ ] App test over real HTTP: 31 logins with 31 different emails from one IP return 429 on the 31st with `Retry-After`
-- [ ] App test: with `TrustForwardedFor` true, two different right-most `X-Forwarded-For` values have separate per-IP allowances
-- [ ] App test: `POST /posts` with `text/plain` returns 415 through the full chain
-- [ ] Gate passes: `go test ./...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Red first: the app test fails before the wiring (31st login still 401)
+- [x] App test over real HTTP: 31 logins with 31 different emails from one IP return 429 on the 31st with `Retry-After`
+- [x] App test: with `TrustForwardedFor` true, two different right-most `X-Forwarded-For` values have separate per-IP allowances
+- [x] App test: `POST /posts` with `text/plain` returns 415 through the full chain
+- [x] Gate passes: `go test ./...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: full

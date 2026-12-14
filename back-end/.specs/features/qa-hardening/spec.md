@@ -154,7 +154,7 @@ A black-box QA sweep (about 200 requests across every endpoint, 2026-12-14, agai
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| QAH-01 | P1: Per-IP login cap (AC 1-4, 6) | T4, T5, T9 | Pending |
+| QAH-01 | P1: Per-IP login cap (AC 1-4, 6) | T4, T5, T9 | In progress |
 | QAH-02 | P1: Per-IP login cap (AC 5) | T4 | Pending |
 | QAH-03 | P2: JSON-only bodies (AC 1-2, 5) | T1, T3, T9 | Pending |
 | QAH-04 | P2: JSON-only bodies (AC 3-4) | T2, T3 | Pending |
