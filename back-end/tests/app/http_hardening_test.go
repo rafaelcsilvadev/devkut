@@ -2,12 +2,17 @@ package app_test
 
 import (
 	"encoding/json"
+	"errors"
+	"io"
+	"net"
 	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
+	"devkurt/back-end/src/app"
 	"devkurt/back-end/src/shared/config"
 )
 
@@ -216,5 +221,31 @@ func TestRunKeysThrottlesOnRightMostForwardedIP(t *testing.T) {
 	}
 	if resp := send(t, "POST", base+"/auth/login", loginBody(email, "guess"), xff("6.6.6.6")); resp.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("login from another IP = %d, want 401 (not throttled)", resp.StatusCode)
+	}
+}
+
+// HTTP-02: app.Run serves with DefaultTimeouts, so a client that stalls the body
+// has its connection closed by the server.
+func TestRunClosesConnectionOfClientThatStallsTheBody(t *testing.T) {
+	prev := app.DefaultTimeouts
+	app.DefaultTimeouts.Read = 200 * time.Millisecond
+	t.Cleanup(func() { app.DefaultTimeouts = prev })
+	base := startApp(t)
+
+	conn, err := net.Dial("tcp", strings.TrimPrefix(base, "http://"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	if _, err := conn.Write([]byte("POST /auth/login HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\n")); err != nil {
+		t.Fatal(err)
+	}
+
+	// The body never arrives: the server must close the connection on its own.
+	conn.SetReadDeadline(time.Now().Add(3 * time.Second))
+	_, err = io.Copy(io.Discard, conn)
+	var ne net.Error
+	if errors.As(err, &ne) && ne.Timeout() {
+		t.Fatal("connection still open after the Read timeout")
 	}
 }
