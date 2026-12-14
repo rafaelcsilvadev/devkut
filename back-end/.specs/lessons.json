@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 2,
+  "next_id": 3,
   "lessons": [
     {
       "id": "L-001",
@@ -22,6 +22,24 @@
       ],
       "created": "2026-12-12T00:49:43Z",
       "last_seen": "2026-12-12T00:49:43Z"
+    },
+    {
+      "id": "L-002",
+      "key": "surviving_mutant::test a length limit with accepted and rejected inputs on both sides of the exact boundary not far above it",
+      "text": "Test a length limit with accepted and rejected inputs on both sides of the exact boundary, not far above it",
+      "signal": "surviving_mutant",
+      "scope": "validation",
+      "status": "candidate",
+      "features": [
+        "input-hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md mutant M6 cursor.go maxCursorLength 256->258 (validation)"
+      ],
+      "created": "2026-12-14T20:58:38Z",
+      "last_seen": "2026-12-14T20:58:38Z"
     }
   ]
 }

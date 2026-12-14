@@ -20,6 +20,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md M10 (src/app/app.go:43) (app-wiring)
 - last seen: 2026-12-12T00:49:43Z
 
+### L-002 - Test a length limit with accepted and rejected inputs on both sides of the exact boundary, not far above it
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `validation` · harmful: 0
+- features: input-hardening
+- evidence: validation.md mutant M6 cursor.go maxCursorLength 256->258 (validation)
+- last seen: 2026-12-14T20:58:38Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
