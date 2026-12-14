@@ -26,6 +26,9 @@ var statusByKind = map[apperr.Kind]int{
 	apperr.KindUnauthorized: http.StatusUnauthorized,
 	apperr.KindNotFound:     http.StatusNotFound,
 	apperr.KindBadRequest:   http.StatusBadRequest,
+
+	apperr.KindPayloadTooLarge: http.StatusRequestEntityTooLarge,
+	apperr.KindTooManyRequests: http.StatusTooManyRequests,
 }
 
 // WriteJSON writes v as a JSON response with the given status.
@@ -38,16 +41,27 @@ func WriteJSON(w http.ResponseWriter, status int, v any) {
 }
 
 // DecodeJSON reads exactly one JSON value from the request body into v.
-// Malformed JSON or trailing data returns apperr.ErrBadRequest.
+// Malformed JSON or trailing data returns apperr.ErrBadRequest. When the
+// body crosses the MaxBody limit it returns apperr.ErrPayloadTooLarge, even
+// if the JSON is also malformed: after a failure the rest of the body is
+// drained (bounded by the limit) to find out.
 func DecodeJSON(r *http.Request, v any) error {
 	dec := json.NewDecoder(r.Body)
-	if err := dec.Decode(v); err != nil {
-		return apperr.ErrBadRequest
+	err := dec.Decode(v)
+	if err == nil {
+		if _, err = dec.Token(); errors.Is(err, io.EOF) {
+			return nil
+		}
 	}
-	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
-		return apperr.ErrBadRequest
+	if _, drainErr := io.Copy(io.Discard, r.Body); isTooLarge(err) || isTooLarge(drainErr) {
+		return apperr.ErrPayloadTooLarge
 	}
-	return nil
+	return apperr.ErrBadRequest
+}
+
+func isTooLarge(err error) bool {
+	var tooLarge *http.MaxBytesError
+	return errors.As(err, &tooLarge)
 }
 
 // WriteError maps err to the standard error body. Errors that are not

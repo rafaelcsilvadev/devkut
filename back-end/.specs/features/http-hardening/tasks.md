@@ -171,10 +171,10 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests with real `MaxBody`: valid JSON of 2 MiB gives 413 `payload_too_large`; invalid JSON followed by more than 1 MiB gives 413 (edge case); invalid small JSON still gives 400 `bad_request`; valid body at exactly the limit still decodes
-- [ ] `WriteError` writes 413 and 429 bodies with the standard shape
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests with real `MaxBody`: valid JSON of 2 MiB gives 413 `payload_too_large`; invalid JSON followed by more than 1 MiB gives 413 (edge case); invalid small JSON still gives 400 `bad_request`; valid body at exactly the limit still decodes
+- [x] `WriteError` writes 413 and 429 bodies with the standard shape
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
