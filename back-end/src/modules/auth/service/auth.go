@@ -23,6 +23,8 @@ const (
 	minPasswordLength = 8
 	// maxPasswordBytes is bcrypt's input limit; longer passwords are rejected up front.
 	maxPasswordBytes = 72
+	// maxEmailBytes is the RFC 5321 limit for an address.
+	maxEmailBytes = 254
 )
 
 var usernamePattern = regexp.MustCompile(`^[a-zA-Z0-9_]{3,30}$`)
@@ -123,9 +125,16 @@ func (s *AuthService) Login(ctx context.Context, email, password string) (string
 	return tok, nil
 }
 
-// validEmail accepts only a bare address: net/mail must parse it back to itself,
-// which rejects display-name forms such as "Name <a@b.co>".
+// validEmail accepts only a bare address of at most maxEmailBytes whose domain
+// has a dot: net/mail must parse it back to itself, which rejects display-name
+// forms such as "Name <a@b.co>".
 func validEmail(email string) bool {
+	if len(email) > maxEmailBytes {
+		return false
+	}
 	addr, err := mail.ParseAddress(email)
-	return err == nil && addr.Address == email
+	if err != nil || addr.Address != email {
+		return false
+	}
+	return strings.Contains(email[strings.LastIndex(email, "@")+1:], ".")
 }

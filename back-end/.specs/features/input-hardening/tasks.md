@@ -135,10 +135,10 @@ T4
 
 **Done when**:
 
-- [ ] Unit tests: `a@b` and `user@localhost` rejected; 255-byte address rejected; 254-byte address accepted; `USER@Example.COM` lowercased then accepted; normal address accepted as before
-- [ ] Rejections are 422 `validation_failed`
-- [ ] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/modules/auth/service/... ./tests/modules/auth/security/... ./tests/modules/auth/controller/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: `a@b` and `user@localhost` rejected; 255-byte address rejected; 254-byte address accepted; `USER@Example.COM` lowercased then accepted; normal address accepted as before
+- [x] Rejections are 422 `validation_failed`
+- [x] Gate passes: `go test ./tests/modules/posts/service/... ./tests/modules/posts/controller/... ./tests/modules/auth/service/... ./tests/modules/auth/security/... ./tests/modules/auth/controller/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
