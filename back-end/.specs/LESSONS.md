@@ -26,6 +26,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md mutant M6 cursor.go maxCursorLength 256->258 (validation)
 - last seen: 2026-12-14T20:58:38Z
 
+### L-003 - When a server setting is tested on a constructor, also assert through the composed app that the setting is applied
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `app-wiring` · harmful: 0
+- features: http-hardening
+- evidence: validation.md M7 (src/app/app.go:90) (app-wiring)
+- last seen: 2026-12-14T22:19:41Z
+
+### L-004 - With a frozen clock, assert the exact computed header value, not just a lower bound
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: http-hardening
+- evidence: validation.md M13 (src/modules/auth/controller/auth.go:70) (routes)
+- last seen: 2026-12-14T22:19:41Z
+
+### L-005 - When the spec defines a computed response value, the test must assert that value exactly
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: http-hardening
+- evidence: HTTP-03/HTTP-04 Retry-After value (routes)
+- last seen: 2026-12-14T22:19:41Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

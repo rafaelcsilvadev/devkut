@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 3,
+  "next_id": 6,
   "lessons": [
     {
       "id": "L-001",
@@ -40,6 +40,60 @@
       ],
       "created": "2026-12-14T20:58:38Z",
       "last_seen": "2026-12-14T20:58:38Z"
+    },
+    {
+      "id": "L-003",
+      "key": "surviving_mutant::when a server setting is tested on a constructor also assert through the composed app that the setting is applied",
+      "text": "When a server setting is tested on a constructor, also assert through the composed app that the setting is applied",
+      "signal": "surviving_mutant",
+      "scope": "app-wiring",
+      "status": "candidate",
+      "features": [
+        "http-hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M7 (src/app/app.go:90) (app-wiring)"
+      ],
+      "created": "2026-12-14T22:19:41Z",
+      "last_seen": "2026-12-14T22:19:41Z"
+    },
+    {
+      "id": "L-004",
+      "key": "surviving_mutant::with a frozen clock assert the exact computed header value not just a lower bound",
+      "text": "With a frozen clock, assert the exact computed header value, not just a lower bound",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "http-hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M13 (src/modules/auth/controller/auth.go:70) (routes)"
+      ],
+      "created": "2026-12-14T22:19:41Z",
+      "last_seen": "2026-12-14T22:19:41Z"
+    },
+    {
+      "id": "L-005",
+      "key": "spec_precision_gap::when the spec defines a computed response value the test must assert that value exactly",
+      "text": "When the spec defines a computed response value, the test must assert that value exactly",
+      "signal": "spec_precision_gap",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "http-hardening"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "HTTP-03/HTTP-04 Retry-After value (routes)"
+      ],
+      "created": "2026-12-14T22:19:41Z",
+      "last_seen": "2026-12-14T22:19:41Z"
     }
   ]
 }
