@@ -161,7 +161,7 @@ The API reads request bodies without a size limit, has no read, write or idle ti
 | HTTP-07 | P1: Throttle (AC 8, concurrency edge) | - | Pending |
 | HTTP-08 | P2: Security headers | - | Pending |
 | HTTP-09 | P3: Request id | - | Pending |
-| HTTP-10 | P3: Audit log | - | Pending |
+| HTTP-10 | P3: Audit log | T11 | Done |
 | HTTP-11 | P2: Localhost CORS | - | Pending |
 
 **Coverage:** 11 total, 0 mapped to tasks, 11 unmapped ⚠️

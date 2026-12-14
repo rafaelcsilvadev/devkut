@@ -2,6 +2,8 @@
 package controller
 
 import (
+	"errors"
+	"log/slog"
 	"math"
 	"net/http"
 	"strconv"
@@ -46,13 +48,25 @@ func NewAuthController(svc *service.AuthService, opts ...Option) *AuthController
 	return c
 }
 
+// clientIP resolves the caller address the same way the limiters do.
+func (c *AuthController) clientIP(r *http.Request) string {
+	if c.limits != nil {
+		return c.limits.ClientIP(r)
+	}
+	return httpx.ClientIP(r, false)
+}
+
 // throttle counts one request on limiter under key. When denied it writes the
 // 429 response and returns false.
-func (c *AuthController) throttle(w http.ResponseWriter, limiter *ratelimit.Limiter, key string) bool {
+func (c *AuthController) throttle(w http.ResponseWriter, r *http.Request, limiter *ratelimit.Limiter, key string) bool {
 	ok, retryAfter := limiter.Allow(key)
 	if ok {
 		return true
 	}
+	slog.Warn("rate_limited",
+		"request_id", httpx.RequestIDFrom(r.Context()),
+		"route", r.URL.Path,
+		"client_ip", c.clientIP(r))
 	secs := max(int(math.Ceil(retryAfter.Seconds())), 1)
 	w.Header().Set("Retry-After", strconv.Itoa(secs))
 	httpx.WriteError(w, apperr.ErrRateLimited)
@@ -82,7 +96,7 @@ type loginResponse struct {
 
 // Register handles POST /auth/register: 201 with the created user.
 func (c *AuthController) Register(w http.ResponseWriter, r *http.Request) {
-	if c.limits != nil && !c.throttle(w, c.limits.Register, c.limits.ClientIP(r)) {
+	if c.limits != nil && !c.throttle(w, r, c.limits.Register, c.limits.ClientIP(r)) {
 		return
 	}
 	var req registerRequest
@@ -111,12 +125,17 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 	}
 	if c.limits != nil {
 		key := strings.ToLower(strings.TrimSpace(req.Email)) + "|" + c.limits.ClientIP(r)
-		if !c.throttle(w, c.limits.Login, key) {
+		if !c.throttle(w, r, c.limits.Login, key) {
 			return
 		}
 	}
 	tok, err := c.svc.Login(r.Context(), req.Email, req.Password)
 	if err != nil {
+		if errors.Is(err, apperr.ErrInvalidCredentials) {
+			slog.Warn("login_failed",
+				"request_id", httpx.RequestIDFrom(r.Context()),
+				"client_ip", c.clientIP(r))
+		}
 		httpx.WriteError(w, err)
 		return
 	}

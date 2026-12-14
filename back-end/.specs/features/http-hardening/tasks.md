@@ -382,11 +382,11 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Controller tests with a buffer-backed default `slog` handler: a wrong password produces exactly one `login_failed` warn line with `request_id` and `client_ip`; a throttled request produces one `rate_limited` line with `request_id`, `route` and `client_ip`
-- [ ] The captured logs contain neither the submitted email, the password, nor any token, asserted by substring
-- [ ] A successful login and a validation error write no `login_failed` line
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Controller tests with a buffer-backed default `slog` handler: a wrong password produces exactly one `login_failed` warn line with `request_id` and `client_ip`; a throttled request produces one `rate_limited` line with `request_id`, `route` and `client_ip`
+- [x] The captured logs contain neither the submitted email, the password, nor any token, asserted by substring
+- [x] A successful login and a validation error write no `login_failed` line
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
