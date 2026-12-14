@@ -251,9 +251,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests: header matches `^[0-9a-f]{32}$`; two requests get different ids; an inbound `X-Request-Id: attacker-value` is ignored; `RequestIDFrom` returns the same value the response carries, and an empty string without the middleware
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: header matches `^[0-9a-f]{32}$`; two requests get different ids; an inbound `X-Request-Id: attacker-value` is ignored; `RequestIDFrom` returns the same value the response carries, and an empty string without the middleware
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
