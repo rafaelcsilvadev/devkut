@@ -109,10 +109,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Red first: unit test fails before the change (symbol missing)
-- [ ] Unit test: the sentinel exposes the exact kind, code and message from the design
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Red first: unit test fails before the change (symbol missing)
+- [x] Unit test: the sentinel exposes the exact kind, code and message from the design
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick

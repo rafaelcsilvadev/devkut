@@ -112,3 +112,17 @@ func TestHTTPHardeningSentinels(t *testing.T) {
 		t.Error("KindPayloadTooLarge and KindTooManyRequests must be distinct")
 	}
 }
+
+func TestErrUnsupportedMediaTypeFields(t *testing.T) {
+	err := apperr.ErrUnsupportedMediaType
+
+	if err.Kind != apperr.KindUnsupportedMediaType {
+		t.Errorf("Kind = %v, want %v", err.Kind, apperr.KindUnsupportedMediaType)
+	}
+	if err.Code != "unsupported_media_type" {
+		t.Errorf("Code = %q, want %q", err.Code, "unsupported_media_type")
+	}
+	if err.Message != "content type must be application/json" {
+		t.Errorf("Message = %q, want %q", err.Message, "content type must be application/json")
+	}
+}
