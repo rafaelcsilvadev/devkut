@@ -117,3 +117,102 @@ func TestLoadTrustForwardedForInvalid(t *testing.T) {
 		})
 	}
 }
+
+const devSecret = "dev-only-secret-change-me-0123456789abcdef"
+
+func devSecretEnv(appEnv, secret string) map[string]string {
+	m := map[string]string{"DATABASE_URL": "x", "JWT_SECRET": secret}
+	if appEnv != "" {
+		m["APP_ENV"] = appEnv
+	}
+	return m
+}
+
+func TestLoadRejectsDevSecretOutsideDevelopment(t *testing.T) {
+	tests := []struct {
+		name   string
+		appEnv string
+		secret string
+	}{
+		{"unset env", "", devSecret},
+		{"production", "production", devSecret},
+		{"mixed case marker dev-only", "production", "Dev-Only-Secret-0123456789abcdef012345"},
+		{"mixed case marker change-me", "", "Prod-CHANGE-ME-0123456789abcdef012345"},
+		{"marker change-me only", "production", "change-me-0123456789abcdef0123456789"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := config.Load(env(devSecretEnv(tt.appEnv, tt.secret)))
+			if err == nil {
+				t.Fatal("Load() error = nil, want error")
+			}
+			if !strings.Contains(err.Error(), "JWT_SECRET") {
+				t.Errorf("error %q does not mention JWT_SECRET", err)
+			}
+			if strings.Contains(err.Error(), tt.secret) {
+				t.Errorf("error %q leaks the secret value", err)
+			}
+		})
+	}
+}
+
+func TestLoadAcceptsDevSecretInDevelopment(t *testing.T) {
+	cfg, err := config.Load(env(devSecretEnv("development", devSecret)))
+	if err != nil {
+		t.Fatalf("Load() error = %v", err)
+	}
+	if cfg.AppEnv != "development" {
+		t.Errorf("AppEnv = %q, want development", cfg.AppEnv)
+	}
+}
+
+func TestLoadAppEnvDefaultsToProduction(t *testing.T) {
+	cfg, err := config.Load(env(devSecretEnv("", validSecret)))
+	if err != nil {
+		t.Fatalf("Load() error = %v", err)
+	}
+	if cfg.AppEnv != "production" {
+		t.Errorf("AppEnv = %q, want production", cfg.AppEnv)
+	}
+}
+
+func TestLoadRejectsInvalidAppEnv(t *testing.T) {
+	for _, value := range []string{"staging", "Production", "Development", "prod"} {
+		t.Run(value, func(t *testing.T) {
+			_, err := config.Load(env(devSecretEnv(value, validSecret)))
+			if err == nil {
+				t.Fatal("Load() error = nil, want error")
+			}
+			if !strings.Contains(err.Error(), "APP_ENV") {
+				t.Errorf("error %q does not mention APP_ENV", err)
+			}
+		})
+	}
+}
+
+func TestLoadKeepsMinimumSecretLengthInEveryEnvironment(t *testing.T) {
+	for _, appEnv := range []string{"", "production", "development"} {
+		t.Run("env "+appEnv, func(t *testing.T) {
+			_, err := config.Load(env(devSecretEnv(appEnv, validSecret[:31])))
+			if err == nil {
+				t.Fatal("Load() error = nil, want error")
+			}
+			if !strings.Contains(err.Error(), "JWT_SECRET") {
+				t.Errorf("error %q does not mention JWT_SECRET", err)
+			}
+			if strings.Contains(err.Error(), validSecret[:31]) {
+				t.Errorf("error %q leaks the secret value", err)
+			}
+		})
+	}
+}
+
+func TestLoadShortDevSecretNeverStartsInProduction(t *testing.T) {
+	_, err := config.Load(env(devSecretEnv("production", "dev-only")))
+	if err == nil {
+		t.Fatal("Load() error = nil, want error")
+	}
+	if !strings.Contains(err.Error(), "JWT_SECRET") {
+		t.Errorf("error %q does not mention JWT_SECRET", err)
+	}
+}

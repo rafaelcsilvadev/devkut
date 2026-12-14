@@ -104,12 +104,12 @@ T3
 
 **Done when**:
 
-- [ ] Unit tests: unset `APP_ENV` plus `dev-only-secret-change-me-0123456789abcdef` returns an error naming `JWT_SECRET`; same with `production`; the same secret loads with `APP_ENV=development`; `Dev-Only-...` in mixed case is also rejected in production
-- [ ] Unit tests: `APP_ENV=staging` and `APP_ENV=Production` return an error naming `APP_ENV`; a 31-byte secret still fails the length check in every environment
-- [ ] No returned error string contains the secret value, asserted by substring
-- [ ] `Config.AppEnv` is `production` when unset
-- [ ] Gate passes: `go test ./tests/shared/config/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: unset `APP_ENV` plus `dev-only-secret-change-me-0123456789abcdef` returns an error naming `JWT_SECRET`; same with `production`; the same secret loads with `APP_ENV=development`; `Dev-Only-...` in mixed case is also rejected in production
+- [x] Unit tests: `APP_ENV=staging` and `APP_ENV=Production` return an error naming `APP_ENV`; a 31-byte secret still fails the length check in every environment
+- [x] No returned error string contains the secret value, asserted by substring
+- [x] `Config.AppEnv` is `production` when unset
+- [x] Gate passes: `go test ./tests/shared/config/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
