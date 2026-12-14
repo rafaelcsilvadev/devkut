@@ -188,13 +188,13 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Red first: the 31-email test fails before the change (31st returns 401)
-- [ ] Controller tests with a fake clock: 31 logins from one IP with 31 different emails give 30 `invalid_credentials` and then 429 `rate_limited` with `Retry-After`, and the fake hasher and repository are not called for the 31st
-- [ ] Controller tests: a new window accepts the IP again; a second IP is unaffected; one email from one IP still hits 429 on the 11th request (pair limit kept); the pair limiter is not consulted once the IP limiter rejects
-- [ ] Controller test: a wrong `Content-Type` login over the IP limit still answers 415 and uses no slot
-- [ ] Controller test: the rejection logs one `rate_limited` line with `request_id`, route and client IP, and no email, password or token
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Red first: the 31-email test fails before the change (31st returns 401)
+- [x] Controller tests with a fake clock: 31 logins from one IP with 31 different emails give 30 `invalid_credentials` and then 429 `rate_limited` with `Retry-After`, and the fake hasher and repository are not called for the 31st
+- [x] Controller tests: a new window accepts the IP again; a second IP is unaffected; one email from one IP still hits 429 on the 11th request (pair limit kept); the pair limiter is not consulted once the IP limiter rejects
+- [x] Controller test: a wrong `Content-Type` login over the IP limit still answers 415 and uses no slot
+- [x] Controller test: the rejection logs one `rate_limited` line with `request_id`, route and client IP, and no email, password or token
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick

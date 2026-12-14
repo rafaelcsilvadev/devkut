@@ -23,9 +23,11 @@ type AuthController struct {
 	limits *RateLimits
 }
 
-// RateLimits throttles the public routes. Register is keyed by client IP and
-// Login by the pair of normalized email and client IP.
+// RateLimits throttles the public routes. Register is keyed by client IP,
+// LoginIP by client IP alone and Login by the pair of normalized email and
+// client IP.
 type RateLimits struct {
+	LoginIP  *ratelimit.Limiter
 	Login    *ratelimit.Limiter
 	Register *ratelimit.Limiter
 	ClientIP func(*http.Request) string
@@ -124,7 +126,11 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if c.limits != nil {
-		key := strings.ToLower(strings.TrimSpace(req.Email)) + "|" + c.limits.ClientIP(r)
+		ip := c.limits.ClientIP(r)
+		if c.limits.LoginIP != nil && !c.throttle(w, r, c.limits.LoginIP, ip) {
+			return
+		}
+		key := strings.ToLower(strings.TrimSpace(req.Email)) + "|" + ip
 		if !c.throttle(w, r, c.limits.Login, key) {
 			return
 		}

@@ -77,6 +77,7 @@ func newThrottledMux(t *testing.T, withLimits bool) throttleEnv {
 	var c *controller.AuthController
 	if withLimits {
 		c = controller.NewAuthController(svc, controller.WithRateLimits(controller.RateLimits{
+			LoginIP:  ratelimit.New(30, time.Minute, nowFn),
 			Login:    ratelimit.New(10, time.Minute, nowFn),
 			Register: ratelimit.New(5, time.Minute, nowFn),
 			ClientIP: func(r *http.Request) string { return httpx.ClientIP(r, false) },
