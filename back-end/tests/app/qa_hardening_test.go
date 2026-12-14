@@ -74,3 +74,22 @@ func TestRunRejectsNonJSONPostBodyWith415(t *testing.T) {
 		t.Fatalf("error code = %q, want unsupported_media_type", got)
 	}
 }
+
+// QAH-01 edge case: without TrustForwardedFor a spoofed X-Forwarded-For cannot
+// change the per-IP key, so rotating it does not escape the cap.
+func TestRunIgnoresSpoofedForwardedIPWhenUntrusted(t *testing.T) {
+	base := startApp(t)
+	xff := func(v string) map[string]string { return map[string]string{"X-Forwarded-For": v} }
+
+	// startApp's readiness probe already spent one login slot of this IP.
+	for i := 0; i < 29; i++ {
+		resp := send(t, "POST", base+"/auth/login", loginBody("spoof"+strconv.Itoa(i)+"@example.com", "guess"), xff("7.7.7."+strconv.Itoa(i)))
+		if resp.StatusCode != http.StatusUnauthorized {
+			t.Fatalf("login #%d = %d, want 401", i+1, resp.StatusCode)
+		}
+	}
+	resp := send(t, "POST", base+"/auth/login", loginBody("spoof29@example.com", "guess"), xff("8.8.8.8"))
+	if resp.StatusCode != http.StatusTooManyRequests {
+		t.Fatalf("31st login with a fresh spoofed IP = %d, want 429", resp.StatusCode)
+	}
+}
