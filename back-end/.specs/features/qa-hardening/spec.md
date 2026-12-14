@@ -146,7 +146,6 @@ A black-box QA sweep (about 200 requests across every endpoint, 2026-12-14, agai
 - IF `X-Forwarded-For` is untrusted (`TRUST_FORWARDED_FOR` unset) THEN the system SHALL key the per-IP limit on the `RemoteAddr` host, so spoofed headers cannot change the key.
 - IF a login request has a wrong Content-Type and the IP is already over the per-IP limit THEN the system SHALL answer 415 first, because the content-type check runs before throttling and costs no limiter slot.
 - IF a post text is exactly one visible character followed by 279 zero-width characters THEN the system SHALL accept it (280 characters, one visible).
-- IF the header cap is exceeded on a connection THEN the system SHALL close that connection after the 431.
 
 ---
 
