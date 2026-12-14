@@ -222,13 +222,13 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Table unit tests, allowed: `http://localhost:3000`, `https://localhost`, `http://127.0.0.1:5173`
-- [ ] Table unit tests, rejected (no `Access-Control-Allow-*`): `http://localhost.evil.com`, `http://evil.com`, `null`, `http://localhost@evil.com`, `ftp://localhost`, empty origin
-- [ ] Preflight allowed: 204, methods `GET, POST, PUT, DELETE, OPTIONS`, headers `Authorization, Content-Type`, `Max-Age: 600`, inner handler not called
-- [ ] Preflight disallowed: 204 and no `Access-Control-Allow-*`; `OPTIONS` with an allowed origin but no `Access-Control-Request-Method` is passed to the inner handler
-- [ ] `Access-Control-Allow-Credentials` is never present; non-preflight requests with an allowed origin reach the inner handler and keep its 401, 404 and 429 statuses with CORS headers added
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Table unit tests, allowed: `http://localhost:3000`, `https://localhost`, `http://127.0.0.1:5173`
+- [x] Table unit tests, rejected (no `Access-Control-Allow-*`): `http://localhost.evil.com`, `http://evil.com`, `null`, `http://localhost@evil.com`, `ftp://localhost`, empty origin
+- [x] Preflight allowed: 204, methods `GET, POST, PUT, DELETE, OPTIONS`, headers `Authorization, Content-Type`, `Max-Age: 600`, inner handler not called
+- [x] Preflight disallowed: 204 and no `Access-Control-Allow-*`; `OPTIONS` with an allowed origin but no `Access-Control-Request-Method` is passed to the inner handler
+- [x] `Access-Control-Allow-Credentials` is never present; non-preflight requests with an allowed origin reach the inner handler and keep its 401, 404 and 429 statuses with CORS headers added
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
