@@ -146,9 +146,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests: a body of exactly 1,048,576 bytes is fully readable; one byte more returns `*http.MaxBytesError` on read
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: a body of exactly 1,048,576 bytes is fully readable; one byte more returns `*http.MaxBytesError` on read
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
