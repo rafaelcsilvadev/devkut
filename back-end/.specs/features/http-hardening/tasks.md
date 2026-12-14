@@ -301,10 +301,10 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests: `RemoteAddr` `10.0.0.1:5555` gives `10.0.0.1`; an address without a port is returned whole; an IPv6 `[::1]:80` gives `::1`
-- [ ] Unit tests: trust off ignores `X-Forwarded-For`; trust on with `a, b, c` gives `c`; trust on with the header absent or empty falls back to `RemoteAddr`; entries are trimmed
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: `RemoteAddr` `10.0.0.1:5555` gives `10.0.0.1`; an address without a port is returned whole; an IPv6 `[::1]:80` gives `::1`
+- [x] Unit tests: trust off ignores `X-Forwarded-For`; trust on with `a, b, c` gives `c`; trust on with the header absent or empty falls back to `RemoteAddr`; entries are trimmed
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
