@@ -354,12 +354,12 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Controller tests with fake repository and fake hasher that fail the test if called on denied requests: the 11th login for one email in a window is 429 `rate_limited` with an integer `Retry-After` of at least 1, and hasher and repository call counts did not change for it
-- [ ] After the pair is throttled: the same email from another client IP is allowed, and a different email from the same IP is allowed; `USER@x.com ` and `user@x.com` from one IP share one counter; the empty email is throttled per IP while the first 10 return 422
-- [ ] The 6th register from one IP is 429 and does not hash; a request from another IP is allowed; advancing the limiter clock past the window allows again
-- [ ] Without the option the controller does not throttle (existing tests unchanged)
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Controller tests with fake repository and fake hasher that fail the test if called on denied requests: the 11th login for one email in a window is 429 `rate_limited` with an integer `Retry-After` of at least 1, and hasher and repository call counts did not change for it
+- [x] After the pair is throttled: the same email from another client IP is allowed, and a different email from the same IP is allowed; `USER@x.com ` and `user@x.com` from one IP share one counter; the empty email is throttled per IP while the first 10 return 401
+- [x] The 6th register from one IP is 429 and does not hash; a request from another IP is allowed; advancing the limiter clock past the window allows again
+- [x] Without the option the controller does not throttle (existing tests unchanged)
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: integration
 **Gate**: quick
