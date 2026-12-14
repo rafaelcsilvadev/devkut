@@ -274,3 +274,26 @@ func TestAuthRoutesRejectNonJSONContentTypeWithoutReachingService(t *testing.T) 
 		})
 	}
 }
+
+// QAH-03 AC2: a request with no Content-Type is refused with 415 before the service is reached.
+func TestAuthRoutesRejectMissingContentTypeWithoutReachingService(t *testing.T) {
+	for _, path := range []string{"/auth/register", "/auth/login"} {
+		t.Run(path, func(t *testing.T) {
+			env := newThrottledMux(t, false)
+			req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(registerBody(1)))
+			rec := httptest.NewRecorder()
+
+			env.mux.ServeHTTP(rec, req)
+
+			if rec.Code != http.StatusUnsupportedMediaType {
+				t.Fatalf("status = %d, want 415", rec.Code)
+			}
+			if got := errorCode(t, rec); got != "unsupported_media_type" {
+				t.Errorf("code = %q, want unsupported_media_type", got)
+			}
+			if calls := env.service.Load(); calls != 0 {
+				t.Errorf("hasher/repository calls = %d, want 0", calls)
+			}
+		})
+	}
+}
