@@ -197,9 +197,9 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Unit tests: both headers present when the inner handler returns 200, 401, 404, 413, 429 and 500, and when it writes nothing
-- [ ] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
-- [ ] No existing test deleted, skipped or weakened
+- [x] Unit tests: both headers present when the inner handler returns 200, 401, 404, 413, 429 and 500, and when it writes nothing
+- [x] Gate passes: `go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] No existing test deleted, skipped or weakened
 
 **Tests**: unit
 **Gate**: quick
