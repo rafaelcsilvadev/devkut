@@ -584,12 +584,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] `make test` runs `go tool templ generate` then `go test ./...` and exits non-zero when a test fails (checked once by temporarily breaking a test and reverting)
-- [ ] README lists every target and both env vars
-- [ ] Build gate passes on a clean checkout (`git stash -u` not used; verify with a fresh `git worktree`)
+- [x] `make test` runs `go tool templ generate` then `go test ./...` and exits non-zero when a test fails (checked once by temporarily breaking a test and reverting)
+- [x] README lists every target and both env vars
+- [x] Build gate passes on a clean checkout (`git stash -u` not used; verify with a fresh `git worktree`)
 
 **Tests**: none
 **Gate**: build
+
+**Status**: ✅ Done
 
 **Commit**: `docs(front-end): add makefile and readme`
 
