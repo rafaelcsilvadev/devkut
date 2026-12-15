@@ -212,3 +212,53 @@ func TestDefaultTimeoutIsFiveSeconds(t *testing.T) {
 		t.Errorf("DefaultTimeout = %v, want 5s", apiclient.DefaultTimeout)
 	}
 }
+
+func TestDoForwardsContextClientIP(t *testing.T) {
+	var got string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("X-Forwarded-For")
+	}))
+	defer srv.Close()
+
+	ctx := apiclient.WithClientIP(context.Background(), "203.0.113.7")
+	err := apiclient.New(srv.URL, testTimeout).Do(ctx, http.MethodGet, "/x", "", nil, nil)
+	if err != nil {
+		t.Fatalf("Do() error = %v", err)
+	}
+	if got != "203.0.113.7" {
+		t.Errorf("X-Forwarded-For = %q, want %q", got, "203.0.113.7")
+	}
+}
+
+func TestDoOmitsForwardedForWithoutContextIP(t *testing.T) {
+	var present bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, present = r.Header["X-Forwarded-For"]
+	}))
+	defer srv.Close()
+
+	err := apiclient.New(srv.URL, testTimeout).Do(context.Background(), http.MethodGet, "/x", "", nil, nil)
+	if err != nil {
+		t.Fatalf("Do() error = %v", err)
+	}
+	if present {
+		t.Error("X-Forwarded-For sent although the context has no IP")
+	}
+}
+
+func TestDoWithTokenAndBodyOnlyOmitsForwardedFor(t *testing.T) {
+	var present bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, present = r.Header["X-Forwarded-For"]
+	}))
+	defer srv.Close()
+
+	in := map[string]string{"email": "a@b.co"}
+	err := apiclient.New(srv.URL, testTimeout).Do(context.Background(), http.MethodPost, "/users", "abc", in, nil)
+	if err != nil {
+		t.Fatalf("Do() error = %v", err)
+	}
+	if present {
+		t.Error("X-Forwarded-For sent for a caller that passed only a token and body")
+	}
+}

@@ -168,14 +168,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Unit tests against an `httptest` API: header equals the context IP; header absent when the context has no IP; a caller that passes only a token and body gets no `X-Forwarded-For`
-- [ ] Existing F1 client tests still pass unchanged
-- [ ] Quick gate passes
+- [x] Unit tests against an `httptest` API: header equals the context IP; header absent when the context has no IP; a caller that passes only a token and body gets no `X-Forwarded-For`
+- [x] Existing F1 client tests still pass unchanged
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): forward the browser IP to the API`
 
 ---
