@@ -555,13 +555,15 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing; the test builds the binary into a temp dir and runs it
-- [ ] `API_URL=ftp://x` exits 1, stderr mentions `API_URL`, nothing listens
-- [ ] A valid start answers `/healthz`; `SIGTERM` makes it exit 0 within 10 s
-- [ ] Full gate passes; at least 3 tests pass
+- [x] Tests first and failing, then passing; the test builds the binary into a temp dir and runs it
+- [x] `API_URL=ftp://x` exits 1, stderr mentions `API_URL`, nothing listens
+- [x] A valid start answers `/healthz`; `SIGTERM` makes it exit 0 within 10 s
+- [x] Full gate passes; at least 3 tests pass
 
 **Tests**: e2e
 **Gate**: full
+
+**Status**: ✅ Done
 
 **Commit**: `feat(front-end): add web entry point`
 
