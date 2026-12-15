@@ -12,4 +12,7 @@ type PageVM struct {
 	TitleKey string
 	// Actions renders inside the topbar, after the logo. It may be nil.
 	Actions templ.Component
+	// ToastKey is the catalog key of a message shown in the toast on load.
+	// Empty keeps the toast empty and hidden.
+	ToastKey string
 }

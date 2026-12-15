@@ -222,14 +222,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Unit tests: with a key, `#toast` has `role="status"`, class `is-visible` and the catalog text; without a key, no `is-visible` and no text
-- [ ] F1 layout tests still pass
-- [ ] Quick gate passes
+- [x] Unit tests: with a key, `#toast` has `role="status"`, class `is-visible` and the catalog text; without a key, no `is-visible` and no text
+- [x] F1 layout tests still pass
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): let a page show a toast message`
 
 ---

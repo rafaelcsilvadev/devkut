@@ -238,3 +238,14 @@ func AccessibleName(n *html.Node) string {
 	collect(n)
 	return strings.TrimSpace(b.String())
 }
+
+// TextContent returns the concatenated text of n and its descendants.
+func TextContent(n *html.Node) string {
+	var b strings.Builder
+	Walk(n, func(c *html.Node) {
+		if c.Type == html.TextNode {
+			b.WriteString(c.Data)
+		}
+	})
+	return b.String()
+}
