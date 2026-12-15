@@ -472,13 +472,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] Status, body and content type asserted; the handler constructor takes no dependencies
-- [ ] Full gate passes; at least 2 tests pass
+- [x] Tests first and failing, then passing
+- [x] Status, body and content type asserted; the handler constructor takes no dependencies
+- [x] Full gate passes; at least 2 tests pass
 
 **Tests**: integration
 **Gate**: full
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): add health endpoint`
 
 ---
