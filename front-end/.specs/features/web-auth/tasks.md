@@ -195,14 +195,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Unit test asserts status `413`, the page `<h1>` text, the message text and the base layout markup (not only the status)
-- [ ] The F1 literal-text test still passes
-- [ ] Quick gate passes
+- [x] Unit test asserts status `413`, the page `<h1>` text, the message text and the base layout markup (not only the status)
+- [x] The F1 literal-text test still passes
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): add the 413 error page`
 
 ---

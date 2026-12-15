@@ -5,6 +5,8 @@
   "error.back_home": "Voltar ao início",
   "error.404.title": "Página não encontrada",
   "error.404.message": "Não encontramos a página que você procura.",
+  "error.413.title": "Conteúdo muito grande",
+  "error.413.message": "O envio ultrapassou o tamanho permitido. Reduza o conteúdo e tente novamente.",
   "error.500.title": "Algo deu errado",
   "error.500.message": "Tivemos um problema inesperado. Tente novamente em instantes.",
   "error.503.title": "Serviço indisponível",
