@@ -21,6 +21,14 @@
   outline-offset: 2px;
 }
 
+/* styles.css drops the outline on .input:focus and .textarea:focus (0,2,0),
+   which outranks the rule above; restore it for keyboard focus. */
+.input:focus-visible,
+.textarea:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
 .btn,
 .like,
 .topbar a {

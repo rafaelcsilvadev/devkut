@@ -111,17 +111,39 @@ func TestInteractiveElementsHave24pxMinimumHitArea(t *testing.T) {
 	}
 }
 
+func removesOutline(r rule) bool {
+	outline := declarations(r.body)["outline"]
+	return outline == "none" || outline == "0" || strings.HasPrefix(outline, "0 ")
+}
+
+// A rule on `X:focus` that drops the outline also hides the ring on keyboard
+// focus, and beats a plain `:focus-visible` rule on specificity. a11y.css must
+// restore the ring on `X:focus-visible`, which matches it and wins by order.
 func TestNoStylesheetRemovesTheFocusRing(t *testing.T) {
-	for _, path := range []string{a11yPath, stylesPath} {
-		for _, r := range parseRules(t, path) {
-			for _, s := range r.selectors {
-				if !strings.Contains(s, ":focus-visible") {
-					continue
-				}
-				outline := declarations(r.body)["outline"]
-				if outline == "none" || outline == "0" || strings.HasPrefix(outline, "0 ") {
-					t.Errorf("%s: %q sets outline: %s", path, s, outline)
-				}
+	a11y := parseRules(t, a11yPath)
+
+	for _, r := range a11y {
+		for _, s := range r.selectors {
+			if strings.Contains(s, ":focus") && removesOutline(r) {
+				t.Errorf("%s: %q removes the outline", a11yPath, s)
+			}
+		}
+	}
+
+	for _, r := range parseRules(t, stylesPath) {
+		for _, s := range r.selectors {
+			if !strings.Contains(s, ":focus") || !removesOutline(r) {
+				continue
+			}
+			if !strings.HasSuffix(s, ":focus") {
+				t.Errorf("%s: %q removes the outline", stylesPath, s)
+				continue
+			}
+			restore := strings.TrimSuffix(s, ":focus") + ":focus-visible"
+			found := rulesFor(a11y, restore)
+			if len(found) == 0 || found[len(found)-1]["outline"] != "3px solid var(--brand)" {
+				t.Errorf("%s: %q removes the outline and %s does not restore it with %q",
+					stylesPath, s, a11yPath, restore)
 			}
 		}
 	}
