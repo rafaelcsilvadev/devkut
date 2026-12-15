@@ -361,17 +361,17 @@ T17 → T18
 
 **Done when**:
 
-- [ ] `409 already_exists` → `409`; `422 validation_failed` → `422`; `401 invalid_credentials` → `401`; `429` → `429` with `RetryAfter` carried; each with its own alert key
-- [ ] `429` with `RetryAfter` 0 maps to the no-seconds alert key
-- [ ] Not handled (`handled=false`): `ErrUnavailable`, `500`, `409` with another code, `401` with code `unauthorized`, a plain `error`, and an `APIError` with `Code: "unknown"` (partial shape, L-007)
-- [ ] The API `Message` never appears in any returned value
-- [ ] Alert keys exist in `pt-BR.json`
-- [ ] Quick gate passes
+- [x] `409 already_exists` → `409`; `422 validation_failed` → `422`; `401 invalid_credentials` → `401`; `429` → `429` with `RetryAfter` carried; each with its own alert key
+- [x] `429` with `RetryAfter` 0 maps to the no-seconds alert key
+- [x] Not handled (`handled=false`): `ErrUnavailable`, `500`, `409` with another code, `401` with code `unauthorized`, a plain `error`, and an `APIError` with `Code: "unknown"` (partial shape, L-007)
+- [x] The API `Message` never appears in any returned value
+- [x] Alert keys exist in `pt-BR.json`
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): map API errors to form alerts`
 
 ---

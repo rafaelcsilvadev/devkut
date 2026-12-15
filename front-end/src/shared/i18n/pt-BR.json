@@ -15,5 +15,10 @@
   "auth.error.email_invalid": "Informe um e-mail válido.",
   "auth.error.email_required": "Informe seu e-mail.",
   "auth.error.password_length": "A senha deve ter pelo menos 8 caracteres e no máximo 72 bytes.",
-  "auth.error.password_required": "Informe sua senha."
+  "auth.error.password_required": "Informe sua senha.",
+  "auth.alert.taken": "Usuário ou e-mail já em uso.",
+  "auth.alert.invalid": "Confira os dados e tente de novo.",
+  "auth.alert.credentials": "E-mail ou senha inválidos.",
+  "auth.alert.rate_limited": "Muitas tentativas. Tente de novo em %d s.",
+  "auth.alert.rate_limited_no_seconds": "Muitas tentativas. Tente de novo em instantes."
 }
