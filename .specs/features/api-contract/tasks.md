@@ -15,7 +15,7 @@ Each task is one commit. Every commit builds and passes tests.
 - Commit: `docs(specs): add design and tasks for the API contract`
 - Depends on: T1
 
-## T3. Extract the route list from `Run` (refactor)
+## T3. Extract the route list from `Run` (refactor) (done)
 
 - Files: `back-end/src/app/app.go`
 - Commit: `refactor(back-end): extract API route patterns from Run`

@@ -38,6 +38,22 @@ const (
 	registerLimit   = 5  // per client IP, per minute
 )
 
+// APIRoutes returns the ServeMux handlers served besides the auth routes,
+// keyed by pattern. Run uses it, and tests read its keys to compare the router
+// with openapi.yaml; handlers are method values, so nil controllers are safe
+// as long as nothing is served.
+func APIRoutes(health *opscontroller.HealthController, posts *postcontroller.PostController, likes *likecontroller.LikeController) map[string]http.Handler {
+	return map[string]http.Handler{
+		"GET /healthz": http.HandlerFunc(health.Health),
+
+		"POST /posts": http.HandlerFunc(posts.Create),
+		"GET /feed":   http.HandlerFunc(posts.Feed),
+
+		"PUT /posts/{id}/like":    http.HandlerFunc(likes.Like),
+		"DELETE /posts/{id}/like": http.HandlerFunc(likes.Unlike),
+	}
+}
+
 // Run connects to the database, applies migrations, serves HTTP on cfg.Port
 // and shuts down gracefully when ctx is cancelled. It returns nil after a
 // clean shutdown.
@@ -70,15 +86,7 @@ func Run(ctx context.Context, cfg config.Config) error {
 		})),
 		Verifier: token.NewVerifier(secret, time.Now),
 		Users:    users,
-		Routes: map[string]http.Handler{
-			"GET /healthz": http.HandlerFunc(health.Health),
-
-			"POST /posts": http.HandlerFunc(posts.Create),
-			"GET /feed":   http.HandlerFunc(posts.Feed),
-
-			"PUT /posts/{id}/like":    http.HandlerFunc(likes.Like),
-			"DELETE /posts/{id}/like": http.HandlerFunc(likes.Unlike),
-		},
+		Routes:   APIRoutes(health, posts, likes),
 	})
 
 	// RequestID is outermost so every log line and response carries the id;
