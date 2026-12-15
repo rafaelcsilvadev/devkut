@@ -249,13 +249,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] Cases: `422` with the error shape; `500` with plain text; `502` with empty body; `429` with `Retry-After: 30`; `429` with a date `Retry-After` (RetryAfter 0); JSON of another shape
-- [ ] Quick gate passes; at least 6 tests pass
+- [x] Tests first and failing, then passing
+- [x] Cases: `422` with the error shape; `500` with plain text; `502` with empty body; `429` with `Retry-After: 30`; `429` with a date `Retry-After` (RetryAfter 0); JSON of another shape
+- [x] Quick gate passes; at least 6 tests pass
 
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): add typed api errors`
 
 ---
