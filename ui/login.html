@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ED2590">
+  <title>Entrar · devkut</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="auth">
+    <div class="auth__box">
+      <p class="logo" style="text-align:center;font-size:2rem">devkut</p>
+      <form class="card stack" id="login-form" novalidate data-page="login">
+        <div>
+          <h1 class="auth__title">Entrar</h1>
+          <p class="auth__sub">Bem-vindo de volta.</p>
+        </div>
+        <div class="alert" id="form-error" role="alert" hidden></div>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+          <span class="error" data-error-for="email"></span>
+        </div>
+        <div class="field">
+          <label for="password">Senha</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+          <span class="error" data-error-for="password"></span>
+        </div>
+        <button class="btn btn--block" type="submit">Entrar</button>
+      </form>
+      <p class="auth__alt">Não tem conta? <a href="register.html">Criar conta</a></p>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>

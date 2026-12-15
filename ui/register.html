@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ED2590">
+  <title>Criar conta · devkut</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="auth">
+    <div class="auth__box">
+      <p class="logo" style="text-align:center;font-size:2rem">devkut</p>
+      <form class="card stack" id="register-form" novalidate data-page="register">
+        <div>
+          <h1 class="auth__title">Criar conta</h1>
+          <p class="auth__sub">Leva menos de um minuto.</p>
+        </div>
+        <div class="alert" id="form-error" role="alert" hidden></div>
+        <div class="field">
+          <label for="username">Usuário</label>
+          <input class="input" id="username" name="username" autocomplete="username" required minlength="3" maxlength="30">
+          <span class="hint">3 a 30 caracteres: letras, números ou _</span>
+          <span class="error" data-error-for="username"></span>
+        </div>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+          <span class="error" data-error-for="email"></span>
+        </div>
+        <div class="field">
+          <label for="password">Senha</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
+          <span class="hint">Mínimo de 8 caracteres (máximo 72 bytes)</span>
+          <span class="error" data-error-for="password"></span>
+        </div>
+        <button class="btn btn--block" type="submit">Criar conta</button>
+      </form>
+      <p class="auth__alt">Já tem conta? <a href="login.html">Entrar</a></p>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
