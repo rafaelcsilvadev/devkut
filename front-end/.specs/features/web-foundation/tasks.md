@@ -529,9 +529,9 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] Serves on the configured port (free port picked by the test); cancelling ctx returns nil; an in-flight slow request finishes before `Run` returns; a busy port makes `Run` return an error
-- [ ] Full gate passes; at least 4 tests pass
+- [x] Tests first and failing, then passing
+- [x] Serves on the configured port (free port picked by the test); cancelling ctx returns nil; an in-flight slow request finishes before `Run` returns; a busy port makes `Run` return an error
+- [x] Full gate passes; at least 4 tests pass
 
 **Tests**: integration
 **Gate**: full
