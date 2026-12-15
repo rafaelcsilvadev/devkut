@@ -142,13 +142,13 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Unit tests: `203.0.113.7:5123` → `203.0.113.7`; IPv6 `[2001:db8::1]:5123` → `2001:db8::1`; address without a port returns it unchanged; a request carrying `X-Forwarded-For: 1.2.3.4` still returns the peer host
-- [ ] Quick gate passes: `go tool templ generate && go test ./tests/shared/... ./tests/modules/auth/...`
+- [x] Unit tests: `203.0.113.7:5123` → `203.0.113.7`; IPv6 `[2001:db8::1]:5123` → `2001:db8::1`; address without a port returns it unchanged; a request carrying `X-Forwarded-For: 1.2.3.4` still returns the peer host
+- [x] Quick gate passes: `go tool templ generate && go test ./tests/shared/... ./tests/modules/auth/...`
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): derive the browser IP and carry it in the context`
 
 ---
