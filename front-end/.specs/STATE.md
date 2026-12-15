@@ -50,13 +50,29 @@
 - **Date**: 2026-12-15
 - **Status**: active
 
+### AD-008
+- **Decision**: The web session is one cookie named `session` holding the raw API JWT: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age=86400`, plus `Secure` when `COOKIE_SECURE=true`. Only `src/shared/session/` reads or writes it. State changes are POST-only; there is no CSRF token.
+- **Reason**: The API token lasts 24 h with no refresh, so the cookie expires with it; one owner keeps modules away from cookie details.
+- **Trade-off**: `SameSite=Lax` does not stop same-site subdomain attacks; `Secure` is opt-in so plain `http://localhost` works.
+- **Scope**: front-end/
+- **Date**: 2026-12-15
+- **Status**: active
+
+### AD-009
+- **Decision**: Modules pass the session token explicitly as the `token` argument of `apiclient.Do` (read with `session.TokenFrom(ctx)`). The browser IP rides the request context (`apiclient.WithClientIP`) and `Do` sends it as `X-Forwarded-For`. Only browser-facing handlers set it, from the TCP peer of the request; a browser-sent `X-Forwarded-For` is never forwarded.
+- **Reason**: Keeps the F1 `Do` signature (FND-20) and makes the login rate limit see the real visitor.
+- **Trade-off**: A context value is implicit; behind a reverse proxy the peer IP is the proxy until a trusted-proxy setting exists.
+- **Scope**: front-end/
+- **Date**: 2026-12-15
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: web-foundation (F1)
-- **Phase / Task**: Execute done (T1-T18); Verifier PASS at iteration 3 of 3 (29/29 ACs, 20/20 mutants killed)
-- **Completed**: all tasks, fix tasks for FND-04, 08, 16, 21, 22, 23, spec amendments for FND-15, 17, 23, `validation.md`
-- **Next step**: commit the pending changes in small commits, ask before push and PR, then Specify F2 `web-auth`
+- **Feature**: web-auth (F2)
+- **Phase / Task**: Spec confirmed, Design approved (option A), Tasks drafted (T1-T18); waiting for tasks approval
+- **Completed**: `spec.md` (31 ACs, 4 assumptions confirmed), `design.md`, AD-008, AD-009
+- **Next step**: user approves `tasks.md`, then Execute on a new branch; ask before push and PR
 - **Blockers**: none
-- **Carry-forward**: F2 spec needs an AC and a test that its API client is built with `apiclient.DefaultTimeout` (FND-23 wiring)
-- **Open items for the user**: manual UAT in a browser (FND-15 DOM order = visual order; Tab/Enter/Space on the 404 page); brand text contrast about 4.0:1 on white
-- **Uncommitted files**: fixes from validation iterations 1-3 under front-end/, `.specs/LESSONS.md`, `.specs/lessons.json`, `validation.md`
+- **Carry-forward**: AUTH-27 asserts FND-23 wiring; F3 places `LogoutAction` and wraps routes with `session.Protect`; F6 sets `TRUST_FORWARDED_FOR=true` on the back-end and `COOKIE_SECURE` on the web
+- **Open items for the user**: manual UAT in a browser (toast visibility after register, keyboard path on login and register); brand text contrast about 4.0:1 on white
+- **Uncommitted files**: `front-end/.specs/features/web-auth/*`, `front-end/.specs/STATE.md`
