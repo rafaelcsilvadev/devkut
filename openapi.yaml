@@ -2,6 +2,9 @@ openapi: 3.1.0
 info:
   title: devkurt API
   version: 1.0.0
+  license:
+    name: MIT
+    identifier: MIT
   description: |
     HTTP contract between the devkurt back-end and the front-end.
 
@@ -22,14 +25,22 @@ info:
       without credentials. Send the token in the header, not in cookies.
       Allowed methods: GET, POST, PUT, DELETE, OPTIONS. Allowed headers: Authorization, Content-Type.
 servers:
-  - url: http://localhost:8080
+  - url: "{scheme}://{host}:{port}"
     description: Local development (docker compose)
+    variables:
+      scheme: { default: http }
+      host: { default: localhost }
+      port: { default: "8080" }
 
 tags:
   - name: Auth
+    description: Account registration and login.
   - name: Posts
+    description: Create, read and delete posts, and the feed.
   - name: Likes
+    description: Like and unlike posts.
   - name: Ops
+    description: Operational endpoints such as the liveness check.
 
 security:
   - bearerAuth: []
