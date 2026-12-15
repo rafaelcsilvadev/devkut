@@ -599,17 +599,17 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Unit test: `newAuthClient(cfg)` uses `apiclient.DefaultTimeout` and `cfg.APIURL`
-- [ ] Integration test through `Run`: a fake API that sleeps past 5 s makes `POST /login` and `POST /register` answer `503` with the Portuguese page (no reduced timeout injected)
-- [ ] Through the real stack: register → login → a protected stub route returns its body with the token → logout → the stub redirects to `/login`; the `Set-Cookie` of login is the only place the token appears
-- [ ] Captured logs and response bodies of failed and successful logins and registers never contain the password or the token
-- [ ] `COOKIE_SECURE=true` in the config yields a `Secure` login cookie; unset yields none
-- [ ] Build gate passes: `go tool templ generate && gofmt -l . | (! grep .) && go vet ./... && go build ./... && go test ./... && git diff --quiet HEAD -- ui`
+- [x] Unit test: `newAuthClient(cfg)` uses `apiclient.DefaultTimeout` and `cfg.APIURL`
+- [x] Integration test through `Run`: a fake API that sleeps past 5 s makes `POST /login` and `POST /register` answer `503` with the Portuguese page (no reduced timeout injected)
+- [x] Through the real stack: register → login → a protected stub route returns its body with the token → logout → the stub redirects to `/login`; the `Set-Cookie` of login is the only place the token appears
+- [x] Captured logs and response bodies of failed and successful logins and registers never contain the password or the token
+- [x] `COOKIE_SECURE=true` in the config yields a `Secure` login cookie; unset yields none
+- [x] Build gate passes: `go tool templ generate && gofmt -l . | (! grep .) && go vet ./... && go build ./... && go test ./... && git diff --quiet HEAD -- ui`
 
 **Tests**: integration
 **Gate**: build
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): wire auth routes and API client`
 
 ---
