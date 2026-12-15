@@ -1,0 +1,10 @@
+package auth
+
+import "devkurt/front-end/src/shared/i18n"
+
+// LogoutAction renders the sign-out control: a POST form with one button.
+templ LogoutAction() {
+	<form method="post" action="/logout">
+		<button class="btn btn--ghost" type="submit">{ i18n.T(ctx, "layout.logout") }</button>
+	</form>
+}

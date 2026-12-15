@@ -480,14 +480,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Test: form `method="post"` `action="/logout"` holds one `<button type="submit">` whose accessible name is the catalog text; no literal text with the sentinel catalog
-- [ ] Button hit area rule (24 × 24) comes from the shared class already covered by F1
-- [ ] Quick gate passes
+- [x] Test: form `method="post"` `action="/logout"` holds one `<button type="submit">` whose accessible name is the catalog text; no literal text with the sentinel catalog
+- [x] Button hit area rule (24 × 24) comes from the shared class already covered by F1
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): add logout action component`
 
 ---
