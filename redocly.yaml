@@ -1,0 +1,5 @@
+extends:
+  - recommended
+rules:
+  # GET /healthz is public and takes no input, so it has no real 4XX to document.
+  operation-4xx-response: off

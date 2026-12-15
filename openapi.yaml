@@ -1,0 +1,373 @@
+openapi: 3.1.0
+info:
+  title: devkurt API
+  version: 1.0.0
+  license:
+    name: MIT
+    identifier: MIT
+  description: |
+    HTTP contract between the devkurt back-end and the front-end.
+
+    **Conventions**
+    - All bodies are JSON. Requests with a body MUST send `Content-Type: application/json`
+      (parameters such as `; charset=utf-8` are fine). Anything else answers `415`.
+    - Every route is protected by default and needs `Authorization: Bearer <token>`.
+      Only `POST /auth/register`, `POST /auth/login` and `GET /healthz` are public.
+      Unknown paths also answer `401` without a token.
+    - Tokens are JWTs valid for 24 hours. There is no refresh: on `401`, send the user to login.
+    - Every response carries `X-Request-Id` (server generated; useful in bug reports).
+    - Every response carries `Cache-Control: no-store`.
+    - Request bodies are capped at 1 MiB (`413 payload_too_large`).
+    - All errors use the same shape: `{"error": {"code": "...", "message": "..."}}`.
+      Branch on `code`, never on `message`. `message` is English and not meant for end users.
+    - Timestamps are RFC 3339 UTC. IDs are UUIDs.
+    - CORS: browser calls are allowed only from `localhost` / `127.0.0.1` origins (any port),
+      without credentials. Send the token in the header, not in cookies.
+      Allowed methods: GET, POST, PUT, DELETE, OPTIONS. Allowed headers: Authorization, Content-Type.
+servers:
+  - url: "{scheme}://{host}:{port}"
+    description: Local development (docker compose)
+    variables:
+      scheme: { default: http }
+      host: { default: localhost }
+      port: { default: "8080" }
+
+tags:
+  - name: Auth
+    description: Account registration and login.
+  - name: Posts
+    description: Create, read and delete posts, and the feed.
+  - name: Likes
+    description: Like and unlike posts.
+  - name: Ops
+    description: Operational endpoints such as the liveness check.
+
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      summary: Create an account
+      description: Limited to 5 requests per minute per client IP.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201":
+          description: Account created. Registering does not log the user in; call `/auth/login` next.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RegisterResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409":
+          description: Username or email already taken.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: { code: already_exists, message: resource already exists } }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Exchange credentials for an access token
+      description: |
+        Limited to 10 requests per minute per email+IP and 30 per minute per IP.
+        Wrong email and wrong password are indistinguishable on purpose.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: Authenticated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoginResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401":
+          description: Invalid email or password.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: { code: invalid_credentials, message: invalid email or password } }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /posts:
+    post:
+      tags: [Posts]
+      operationId: createPost
+      summary: Publish a post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreatePostRequest" }
+      responses:
+        "201":
+          description: Post created. `liked_by_me` is false and `like_count` is 0.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PostView" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+
+  /feed:
+    get:
+      tags: [Posts]
+      operationId: getFeed
+      summary: Read one page of the feed, newest first
+      description: |
+        Pages have up to 20 posts. To load the next page, pass the previous
+        response's `next_cursor` as `cursor`. When `next_cursor` is `null` there
+        are no more pages. Treat the cursor as opaque: never build or parse it.
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+          description: Value of `next_cursor` from the previous page. Omit for the first page.
+      responses:
+        "200":
+          description: One page of posts. `posts` is always an array, never null.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedPage" }
+        "400":
+          description: Malformed query string (`bad_request`) or invalid cursor (`invalid_cursor`).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: { code: invalid_cursor, message: invalid cursor } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /posts/{id}/like:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      tags: [Likes]
+      operationId: likePost
+      summary: Like a post
+      description: Idempotent. Liking an already liked post returns the current state.
+      responses:
+        "200":
+          description: Current like state of the post.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LikeState" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/PostNotFound" }
+    delete:
+      tags: [Likes]
+      operationId: unlikePost
+      summary: Remove the like from a post
+      description: Idempotent. Also answers 200 when the user had not liked the post.
+      responses:
+        "200":
+          description: Current like state of the post.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LikeState" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/PostNotFound" }
+
+  /healthz:
+    get:
+      tags: [Ops]
+      operationId: health
+      summary: Liveness check (does not touch the database)
+      security: []
+      responses:
+        "200":
+          description: Alive.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ok }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - validation_failed
+                - already_exists
+                - invalid_credentials
+                - unauthorized
+                - user_not_found
+                - post_not_found
+                - invalid_cursor
+                - bad_request
+                - payload_too_large
+                - rate_limited
+                - unsupported_media_type
+                - internal_error
+            message: { type: string }
+
+    RegisterRequest:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+          pattern: "^[a-zA-Z0-9_]{3,30}$"
+          description: 3 to 30 characters. Letters, digits or underscore. Surrounding spaces are trimmed.
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Case-insensitive. Stored lowercase. Must have a dot in the domain.
+        password:
+          type: string
+          minLength: 8
+          description: At least 8 characters and at most 72 bytes (UTF-8).
+    RegisterResponse:
+      type: object
+      required: [id, username, email]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        email: { type: string }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+    LoginResponse:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, description: JWT. Valid for 24 hours. }
+
+    CreatePostRequest:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          description: |
+            1 to 280 characters (counted in Unicode code points, after trimming).
+            Must contain at least one visible character. Control characters
+            (except tab, newline, carriage return) and bidi override characters
+            are rejected.
+
+    Author:
+      type: object
+      required: [id, username]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+    PostView:
+      type: object
+      required: [id, text, author, created_at, like_count, liked_by_me]
+      properties:
+        id: { type: string, format: uuid }
+        text: { type: string }
+        author: { $ref: "#/components/schemas/Author" }
+        created_at: { type: string, format: date-time }
+        like_count: { type: integer, minimum: 0 }
+        liked_by_me: { type: boolean, description: Whether the authenticated user liked this post. }
+    FeedPage:
+      type: object
+      required: [posts, next_cursor]
+      properties:
+        posts:
+          type: array
+          maxItems: 20
+          items: { $ref: "#/components/schemas/PostView" }
+        next_cursor:
+          type: [string, "null"]
+          description: Opaque. `null` on the last page.
+    LikeState:
+      type: object
+      required: [like_count, liked_by_me]
+      properties:
+        like_count: { type: integer, minimum: 0 }
+        liked_by_me: { type: boolean }
+
+  responses:
+    BadRequest:
+      description: Malformed JSON or trailing data in the body.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: bad_request, message: malformed request body } }
+    Unauthorized:
+      description: Missing, invalid or expired token, or the user no longer exists.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: unauthorized, message: missing or invalid token } }
+    PostNotFound:
+      description: Post does not exist, or the id is not a valid UUID.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: post_not_found, message: post not found } }
+    PayloadTooLarge:
+      description: Body larger than 1 MiB.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: payload_too_large, message: request body too large } }
+    UnsupportedMediaType:
+      description: Missing or non-JSON `Content-Type`.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: unsupported_media_type, message: content type must be application/json } }
+    ValidationFailed:
+      description: Body is valid JSON but breaks a field rule. `message` says which one.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: validation_failed, message: password must have at least 8 characters } }
+    RateLimited:
+      description: Too many requests. Wait `Retry-After` seconds before retrying.
+      headers:
+        Retry-After:
+          description: Seconds until the next attempt is allowed.
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: rate_limited, message: too many requests } }
