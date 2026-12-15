@@ -20,7 +20,7 @@ templ LoginPage(vm LoginVM) {
 				<h1 class="auth__title">{ i18n.T(ctx, "auth.login.title") }</h1>
 				<p class="auth__sub">{ i18n.T(ctx, "auth.login.subtitle") }</p>
 			</div>
-			@formAlert(vm.AlertKey)
+			@formAlert(vm.AlertKey, vm.AlertSeconds)
 			@field(fieldVM{
 				Name: "email", LabelKey: "auth.field.email",
 				ErrorKey: vm.Errors["email"], Value: vm.Email,

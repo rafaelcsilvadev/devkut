@@ -31,6 +31,8 @@ func (h *Handler) Routes() map[string]http.Handler {
 	return map[string]http.Handler{
 		"GET /register":  http.HandlerFunc(h.registerPage),
 		"POST /register": http.HandlerFunc(h.register),
+		"GET /login":     http.HandlerFunc(h.loginPage),
+		"POST /login":    http.HandlerFunc(h.login),
 	}
 }
 
@@ -90,6 +92,7 @@ func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		vm.AlertKey = alert.Key
+		vm.AlertSeconds = alert.RetryAfter
 		httpx.Render(w, r, alert.Status, RegisterPage(vm))
 		return
 	}

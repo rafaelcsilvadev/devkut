@@ -74,6 +74,8 @@ type RegisterVM struct {
 	Errors   FieldErrors
 	// AlertKey is the catalog key of the form-level alert; empty shows none.
 	AlertKey string
+	// AlertSeconds fills the %d of a rate-limit alert.
+	AlertSeconds int
 }
 
 // LoginVM is what the login page renders. Like RegisterVM it has no password
@@ -83,6 +85,8 @@ type LoginVM struct {
 	Errors FieldErrors
 	// AlertKey is the catalog key of the form-level alert; empty shows none.
 	AlertKey string
+	// AlertSeconds fills the %d of a rate-limit alert.
+	AlertSeconds int
 	// Registered shows the "account created" toast after a successful register.
 	Registered bool
 }

@@ -540,19 +540,19 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Integration tests with a fake API: valid post → `303` `/`, `Set-Cookie` with the token and `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age=86400`; with `Secure: true` the cookie also has `Secure`
-- [ ] Empty email, empty password and both empty → `422`, field errors in the body, API hit zero times
-- [ ] `401 invalid_credentials` → `401`, one alert, no `Set-Cookie`, email kept, the same alert for an unknown email and a wrong password
-- [ ] `429` with `Retry-After: 30` → `429`, alert body contains `30`; `429` without the header → the no-seconds alert (same for register)
-- [ ] `ErrUnavailable` → `503` page body asserted; other API errors → `500` page
-- [ ] `GET /login?registered=1` → toast text present; `GET /login` → empty toast; with a `session` cookie `GET /login` → `303` `/`
-- [ ] Body 64 KiB + 1 → `413`; the API receives the peer IP as `X-Forwarded-For`
-- [ ] Full gate passes
+- [x] Integration tests with a fake API: valid post → `303` `/`, `Set-Cookie` with the token and `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age=86400`; with `Secure: true` the cookie also has `Secure`
+- [x] Empty email, empty password and both empty → `422`, field errors in the body, API hit zero times
+- [x] `401 invalid_credentials` → `401`, one alert, no `Set-Cookie`, email kept, the same alert for an unknown email and a wrong password
+- [x] `429` with `Retry-After: 30` → `429`, alert body contains `30`; `429` without the header → the no-seconds alert (same for register)
+- [x] `ErrUnavailable` → `503` page body asserted; other API errors → `500` page
+- [x] `GET /login?registered=1` → toast text present; `GET /login` → empty toast; with a `session` cookie `GET /login` → `303` `/`
+- [x] Body 64 KiB + 1 → `413`; the API receives the peer IP as `X-Forwarded-For`
+- [x] Full gate passes
 
 **Tests**: integration
 **Gate**: full
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): serve the login page`
 
 ---
