@@ -572,14 +572,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Integration tests: `POST /logout` with and without a cookie → `303` `/login` and an expiring `session` cookie; fake API hit zero times
-- [ ] `GET /logout` → `405`, no `Set-Cookie`; `PUT` and `DELETE` → `405`
-- [ ] Full gate passes
+- [x] Integration tests: `POST /logout` with and without a cookie → `303` `/login` and an expiring `session` cookie; fake API hit zero times
+- [x] `GET /logout` → `405`, no `Set-Cookie`; `PUT` and `DELETE` → `405`
+- [x] Full gate passes
 
 **Tests**: integration
 **Gate**: full
 
-**Status**: ⬜ Pending
+**Status**: ✅ Done
 **Commit**: `feat(front-end): serve logout`
 
 ---

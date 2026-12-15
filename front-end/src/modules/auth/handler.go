@@ -33,6 +33,7 @@ func (h *Handler) Routes() map[string]http.Handler {
 		"POST /register": http.HandlerFunc(h.register),
 		"GET /login":     http.HandlerFunc(h.loginPage),
 		"POST /login":    http.HandlerFunc(h.login),
+		"POST /logout":   http.HandlerFunc(h.logout),
 	}
 }
 
