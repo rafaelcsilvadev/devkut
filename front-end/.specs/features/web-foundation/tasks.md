@@ -331,10 +331,10 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] `/styles.css` body equals `ui/css/styles.css` byte for byte, content type `text/css`; `/a11y.css` served; unknown file `404`; `ui/js/app.js` not reachable
-- [ ] `git diff --quiet HEAD -- ui` passes
-- [ ] Quick gate passes; at least 4 tests pass
+- [x] Tests first and failing, then passing
+- [x] `/styles.css` body equals `ui/css/styles.css` byte for byte, content type `text/css`; `/a11y.css` served; unknown file `404`; `ui/js/app.js` not reachable
+- [x] `git diff --quiet HEAD -- ui` passes
+- [x] Quick gate passes; at least 4 tests pass
 
 **Tests**: unit
 **Gate**: quick
