@@ -109,9 +109,9 @@ The front-end has no code yet, only a static mock in `front-end/ui/`. Every late
 
 1. WHEN a page renders THEN the web SHALL place a "skip to content" link as the first focusable element, hidden until focused, that moves focus to `<main id="main">`. <!-- FND-13 -->
 2. WHEN a page renders THEN the web SHALL expose a `main` landmark and, on pages with the topbar, a `header` landmark; each page template SHALL hold exactly one `<h1>`. <!-- FND-14 -->
-3. The web SHALL keep DOM order equal to visual order and SHALL NOT use a positive `tabindex`. <!-- FND-15 -->
+3. The web SHALL NOT use a positive `tabindex`. DOM order equal to visual order is a manual UAT check (needs a browser). <!-- FND-15 -->
 4. WHILE an interactive element has keyboard focus THE web SHALL draw a solid 3 px outline in the brand color (`a11y.css` overrides the translucent ring of `styles.css`, which is about 1.4:1 on white), and no stylesheet SHALL remove it. <!-- FND-16 -->
-5. WHEN a keyboard user presses Enter or Space on a link or a button THEN the web SHALL activate it. <!-- FND-17 -->
+5. WHEN a keyboard user presses Enter on a link, or Enter or Space on a button, THEN the web SHALL activate it. <!-- FND-17 -->
 6. The web SHALL give every interactive element an accessible name and a hit area of at least 24 × 24 CSS pixels. <!-- FND-18 -->
 7. WHEN the toast shows a message THEN the web SHALL announce it through the existing `role="status"` live region without moving focus. <!-- FND-19 -->
 
@@ -130,7 +130,7 @@ The front-end has no code yet, only a static mock in `front-end/ui/`. Every late
 1. WHEN a module calls the client with a token THEN the client SHALL send `Authorization: Bearer <token>`, and WHEN it sends a body THEN it SHALL send `Content-Type: application/json`. <!-- FND-20 -->
 2. WHEN the API answers with status ≥ 400 and a body `{"error":{"code","message"}}` THEN the client SHALL return an `APIError` holding the HTTP status, the `code` and the `message`. <!-- FND-21 -->
 3. IF the API answers with status ≥ 400 and a body that is not that shape THEN the client SHALL return an `APIError` with the status and the code `unknown`. <!-- FND-22 -->
-4. IF the API is unreachable or does not answer within 5 seconds THEN the client SHALL return `ErrUnavailable`. <!-- FND-23 -->
+4. IF the API is unreachable or does not answer within 5 seconds THEN the client SHALL return `ErrUnavailable`. Callers SHALL build the client with `apiclient.DefaultTimeout` (5 s); the wiring is asserted by the first feature that creates a client. <!-- FND-23 -->
 5. WHEN a handler receives `ErrUnavailable` THEN the web SHALL answer `503` with a Portuguese page in the base layout. <!-- FND-24 -->
 6. WHEN the API answers `429` THEN the client SHALL expose the `Retry-After` value in seconds on the `APIError`. <!-- FND-25 -->
 

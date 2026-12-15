@@ -339,6 +339,8 @@ T17 → T18
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
+
 **Commit**: `feat(front-end): serve embedded static files`
 
 ---
@@ -535,6 +537,8 @@ T17 → T18
 
 **Tests**: integration
 **Gate**: full
+
+**Status**: ✅ Done
 
 **Commit**: `feat(front-end): serve with graceful shutdown`
 
