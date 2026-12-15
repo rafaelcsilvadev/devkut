@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Design**: skipped (one workflow file, no architectural decisions)
 **Spec**: `.specs/features/ci/spec.md`
-**Status**: In Progress (T1 done)
+**Status**: In Progress (T1, T2 done)
 
 ---
 
@@ -95,14 +95,16 @@ T1 → T2 → T3
 
 **Done when**:
 
-- [ ] `openapi` job runs `npx @redocly/cli@2.92.0 lint openapi.yaml` from the repo root
-- [ ] Lint exits 0 locally on the current `openapi.yaml`, and exits non-zero when a `$ref` is broken in a scratch copy
-- [ ] Build gate passes
+- [x] `openapi` job runs `npx @redocly/cli@2.92.0 lint openapi.yaml` from the repo root
+- [x] Lint exits 0 locally on the current `openapi.yaml`, and exits non-zero when a `$ref` is broken in a scratch copy
+- [x] Build gate passes
 
 **Tests**: none
 **Gate**: build
 
 **Commit**: `ci: lint the OpenAPI contract`
+
+**Status**: ✅ Done
 
 ---
 

@@ -44,3 +44,16 @@ jobs:
       # the Docker daemon that ubuntu-latest already provides.
       - name: Test
         run: go test -race ./...
+
+  openapi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Lint openapi.yaml
+        run: npx --yes @redocly/cli@2.92.0 lint openapi.yaml
