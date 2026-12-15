@@ -222,13 +222,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] The three headers have the exact values on a 200 and on a 404 from the wrapped handler
-- [ ] Quick gate passes; at least 2 tests pass
+- [x] Tests first and failing, then passing
+- [x] The three headers have the exact values on a 200 and on a 404 from the wrapped handler
+- [x] Quick gate passes; at least 2 tests pass
 
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): send security headers on every response`
 
 ---
