@@ -249,16 +249,16 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Unit tests on the parsed `Set-Cookie`: name `session`, value is the token, `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age=86400`, no `Secure` by default
-- [ ] With `Secure: true` the cookie has `Secure`
-- [ ] `Clear` writes name `session`, `Path=/`, `HttpOnly`, `Max-Age=0` (header text `Max-Age=0`)
-- [ ] `Token` returns `("", false)` for no cookie and for an empty value, and the value for a set cookie
-- [ ] Quick gate passes
+- [x] Unit tests on the parsed `Set-Cookie`: name `session`, value is the token, `HttpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age=86400`, no `Secure` by default
+- [x] With `Secure: true` the cookie has `Secure`
+- [x] `Clear` writes name `session`, `Path=/`, `HttpOnly`, `Max-Age=0` (header text `Max-Age=0`)
+- [x] `Token` returns `("", false)` for no cookie and for an empty value, and the value for a set cookie
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): add session cookie manager`
 
 ---
