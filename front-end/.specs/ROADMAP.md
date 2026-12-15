@@ -35,7 +35,7 @@ front-end/
 | # | Feature (`.specs/features/…`) | Delivers | Spec IDs | Depends on |
 |---|-------------------------------|----------|----------|------------|
 | F1 | `web-foundation` | Go module, templ + tooling, config, server/router, static assets, base layout from `ui/`, error pages, `apiclient` base with `error.code` mapping, `GET /healthz` of the web | `FND-*` | none |
-| F2 | `web-auth` | Register, login, logout, HttpOnly cookie session, auth middleware (redirect to login on missing/expired token or `401`), forward client IP in `X-Forwarded-For` | `AUTH-*` | F1 |
+| F2 | `web-auth` | Register, login, logout, HttpOnly cookie session, auth middleware (redirect to login on missing/expired token or `401`), forward client IP in `X-Forwarded-For`; builds its API client with `apiclient.DefaultTimeout` (carry-forward of FND-23, needs its own AC and test) | `AUTH-*` | F1 |
 | F3 | `web-feed` | Feed page, newest first, "load more" with opaque `next_cursor` via htmx, empty state | `FEED-*` | F2 |
 | F4 | `web-posts` | Post form, validation errors (`422`) inline, new post shows at the top without reload | `POST-*` | F3 |
 | F5 | `web-likes` | Like/unlike toggle per post via htmx fragment swap, count and `liked_by_me` from the server | `LIKE-*` | F3 |

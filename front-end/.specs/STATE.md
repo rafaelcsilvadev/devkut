@@ -53,9 +53,10 @@
 ## Handoff
 
 - **Feature**: web-foundation (F1)
-- **Phase / Task**: Design and Tasks written (18 tasks, 5 phases); awaiting approval before Execute
-- **Completed**: spec confirmed, design.md, tasks.md (validate_spec 0 errors; validate_tasks 0 errors, 2 expected `Tests: none` warnings)
-- **Next step**: user approves tasks and the open brand-contrast item, then Execute T1 (offer batch sub-agents: 18 tasks > 8)
+- **Phase / Task**: Execute done (T1-T18); Verifier PASS at iteration 3 of 3 (29/29 ACs, 20/20 mutants killed)
+- **Completed**: all tasks, fix tasks for FND-04, 08, 16, 21, 22, 23, spec amendments for FND-15, 17, 23, `validation.md`
+- **Next step**: commit the pending changes in small commits, ask before push and PR, then Specify F2 `web-auth`
 - **Blockers**: none
-- **Uncommitted files**: front-end/ui (moved), front-end/.specs/*
-- **Branch**: feat/ui-base-layout
+- **Carry-forward**: F2 spec needs an AC and a test that its API client is built with `apiclient.DefaultTimeout` (FND-23 wiring)
+- **Open items for the user**: manual UAT in a browser (FND-15 DOM order = visual order; Tab/Enter/Space on the 404 page); brand text contrast about 4.0:1 on white
+- **Uncommitted files**: fixes from validation iterations 1-3 under front-end/, `.specs/LESSONS.md`, `.specs/lessons.json`, `validation.md`
