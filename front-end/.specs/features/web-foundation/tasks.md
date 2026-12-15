@@ -417,14 +417,15 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] 404, 500, 503 each: right status, exactly one `<h1>`, link to `/`, sentinel-catalog check and structural a11y audit pass
-- [ ] `Fail` with `ErrUnavailable` answers 503; with another error answers 500 and the error text is not in the body
-- [ ] Quick gate passes; at least 7 tests pass
+- [x] Tests first and failing, then passing
+- [x] 404, 500, 503 each: right status, exactly one `<h1>`, link to `/`, sentinel-catalog check and structural a11y audit pass
+- [x] `Fail` with `ErrUnavailable` answers 503; with another error answers 500 and the error text is not in the body
+- [x] Quick gate passes; at least 7 tests pass
 
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): add 404, 500 and 503 pages`
 
 ---
