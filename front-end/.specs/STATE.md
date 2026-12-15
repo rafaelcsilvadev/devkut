@@ -16,7 +16,7 @@
 - **Trade-off**: Server-side rendering limits rich client interactions.
 - **Scope**: front-end/
 - **Date**: 2026-12-11
-- **Status**: active
+- **Status**: superseded by AD-006
 
 ### AD-004
 - **Decision**: PostgreSQL via docker-compose; auth is email+password (bcrypt) with JWT; web keeps the token in an HttpOnly cookie.
@@ -34,12 +34,28 @@
 - **Date**: 2026-12-11
 - **Status**: active
 
+### AD-006
+- **Decision**: Front-end is Go web with templ (type-checked components) + htmx, organized as modular MVVM: one folder per module under `src/modules/` with model, viewmodel, view and handler; shared client, session and layout under `src/shared/`. Tests in `front-end/tests/`.
+- **Reason**: templ is the market choice for Go web; modules mirror the back-end layout and keep each feature isolated.
+- **Trade-off**: templ adds a code-generation step (`templ generate`) vs. stdlib `html/template`.
+- **Scope**: front-end/
+- **Date**: 2026-12-15
+- **Status**: active
+
+### AD-007
+- **Decision**: The web is Portuguese-only for now. Text still goes through a single `pt-BR.json` catalog via `T(key)`; no language switcher, no `Accept-Language`, no `POST /language`.
+- **Reason**: User wants the web simple; the catalog keeps English a cheap later add-on.
+- **Trade-off**: Adding English later needs a second catalog and a locale resolver.
+- **Scope**: front-end/
+- **Date**: 2026-12-15
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: front-end (spec not written yet)
-- **Phase / Task**: Specify (awaiting spec confirmation)
-- **Completed**: none
-- **Next step**: user confirms specs, then Design
+- **Feature**: web-foundation (F1)
+- **Phase / Task**: Design and Tasks written (18 tasks, 5 phases); awaiting approval before Execute
+- **Completed**: spec confirmed, design.md, tasks.md (validate_spec 0 errors; validate_tasks 0 errors, 2 expected `Tests: none` warnings)
+- **Next step**: user approves tasks and the open brand-contrast item, then Execute T1 (offer batch sub-agents: 18 tasks > 8)
 - **Blockers**: none
-- **Uncommitted files**: all
-- **Branch**: HEAD
+- **Uncommitted files**: front-end/ui (moved), front-end/.specs/*
+- **Branch**: feat/ui-base-layout
