@@ -114,7 +114,14 @@ func TestValidStartAnswersHealthz(t *testing.T) {
 	}
 }
 
-func TestSIGTERMExitsZeroWithinTenSeconds(t *testing.T) {
+func TestShutdownSignalExitsZeroWithinTenSeconds(t *testing.T) {
+	for _, sig := range []os.Signal{syscall.SIGTERM, os.Interrupt} {
+		t.Run(sig.String(), func(t *testing.T) { shutdownOn(t, sig) })
+	}
+}
+
+func shutdownOn(t *testing.T, sig os.Signal) {
+	t.Helper()
 	port := freePort(t)
 	cmd, _ := startBinary(t, "PORT="+port, "API_URL=http://localhost:8080")
 
@@ -127,13 +134,13 @@ func TestSIGTERMExitsZeroWithinTenSeconds(t *testing.T) {
 		time.Sleep(20 * time.Millisecond)
 	}
 
-	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
+	if err := cmd.Process.Signal(sig); err != nil {
 		t.Fatal(err)
 	}
 	code, exited := wait(cmd, 10*time.Second)
 	if !exited {
 		cmd.Process.Kill()
-		t.Fatal("binary did not exit within 10s of SIGTERM")
+		t.Fatalf("binary did not exit within 10s of %v", sig)
 	}
 	if code != 0 {
 		t.Errorf("exit code = %d, want 0", code)
