@@ -63,6 +63,21 @@ func TestNewAPIErrorOtherJSONShapeIsUnknown(t *testing.T) {
 	}
 }
 
+func TestNewAPIErrorPartialErrorShapeIsUnknown(t *testing.T) {
+	for name, body := range map[string]string{
+		"message only": `{"error":{"message":"x"}}`,
+		"empty object": `{"error":{}}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := apiclient.NewAPIError(response(400, body, nil))
+
+			if got.Status != 400 || got.Code != "unknown" {
+				t.Errorf("got status %d code %q, want 400 unknown", got.Status, got.Code)
+			}
+		})
+	}
+}
+
 func TestNewAPIErrorReadsRetryAfterSeconds(t *testing.T) {
 	body := `{"error":{"code":"rate_limited","message":"slow down"}}`
 	got := apiclient.NewAPIError(response(429, body, map[string]string{"Retry-After": "30"}))
