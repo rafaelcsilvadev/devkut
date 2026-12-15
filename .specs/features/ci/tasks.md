@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Design**: skipped (one workflow file, no architectural decisions)
 **Spec**: `.specs/features/ci/spec.md`
-**Status**: In Progress
+**Status**: In Progress (T1 done)
 
 ---
 
@@ -64,17 +64,19 @@ T1 → T2 → T3
 
 **Done when**:
 
-- [ ] Triggers are `pull_request` on `main` and `push` on `main`, with no path filters
-- [ ] Top-level `permissions` is exactly `contents: read`; no `secrets.` reference in the file
-- [ ] `concurrency` cancels in-progress runs of the same ref
-- [ ] `back-end` job uses `actions/setup-go` with `go-version-file: back-end/go.mod`
-- [ ] `back-end` job fails when `gofmt -l back-end` prints anything, then runs `go vet ./...` and `go test -race ./...` in `back-end/`
-- [ ] Build gate passes
+- [x] Triggers are `pull_request` on `main` and `push` on `main`, with no path filters
+- [x] Top-level `permissions` is exactly `contents: read`; no `secrets.` reference in the file
+- [x] `concurrency` cancels in-progress runs of the same ref
+- [x] `back-end` job uses `actions/setup-go` with `go-version-file: back-end/go.mod`
+- [x] `back-end` job fails when `gofmt -l back-end` prints anything, then runs `go vet ./...` and `go test -race ./...` in `back-end/`
+- [x] Build gate passes
 
 **Tests**: none
 **Gate**: build
 
 **Commit**: `ci: add workflow with back-end checks`
+
+**Status**: ✅ Done
 
 ---
 
