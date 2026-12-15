@@ -111,14 +111,15 @@ T17 → T18
 
 **Done when**:
 
-- [ ] `go tool templ version` prints a version
-- [ ] `go build ./...` succeeds on the empty module
-- [ ] `git check-ignore front-end/src/x_templ.go` reports the file ignored
-- [ ] Build gate passes
+- [x] `go tool templ version` prints a version
+- [x] `go build ./...` succeeds on the empty module
+- [x] `git check-ignore front-end/src/x_templ.go` reports the file ignored
+- [x] Build gate passes
 
 **Tests**: none
 **Gate**: build
 
+**Status**: ✅ Done
 **Commit**: `chore(front-end): bootstrap go module with templ tool`
 
 ---
