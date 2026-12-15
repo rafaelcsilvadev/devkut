@@ -445,13 +445,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] Panic with a string and with an error both call `onPanic` once and log once; no panic: `onPanic` not called; `http.ErrAbortHandler` is re-panicked
-- [ ] Quick gate passes; at least 4 tests pass
+- [x] Tests first and failing, then passing
+- [x] Panic with a string and with an error both call `onPanic` once and log once; no panic: `onPanic` not called; `http.ErrAbortHandler` is re-panicked
+- [x] Quick gate passes; at least 4 tests pass
 
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): recover from handler panics`
 
 ---
