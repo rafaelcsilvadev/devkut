@@ -331,17 +331,17 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Username: trimmed; lengths 2 (error), 3 (ok), 30 (ok), 31 (error); a space, `-` and an accented letter inside → error; underscore and digits ok
-- [ ] E-mail: empty, only spaces, 254 chars ok, 255 chars error, no `@`, `a@b` (no dot in domain), `@b.co` (empty local part) → error; `a@b.co` ok
-- [ ] Password: 7 chars error, 8 ok; 72 bytes ok, 73 bytes error; 40 two-byte runes (80 bytes) error; empty error
-- [ ] Login: empty email and empty password each give their own field error; both empty gives two
-- [ ] Every error value is a key that exists in `pt-BR.json`
-- [ ] Quick gate passes
+- [x] Username: trimmed; lengths 2 (error), 3 (ok), 30 (ok), 31 (error); a space, `-` and an accented letter inside → error; underscore and digits ok
+- [x] E-mail: empty, only spaces, 254 chars ok, 255 chars error, no `@`, `a@b` (no dot in domain), `@b.co` (empty local part) → error; `a@b.co` ok
+- [x] Password: 7 chars error, 8 ok; 72 bytes ok, 73 bytes error; 40 two-byte runes (80 bytes) error; empty error
+- [x] Login: empty email and empty password each give their own field error; both empty gives two
+- [x] Every error value is a key that exists in `pt-BR.json`
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): validate auth form fields`
 
 ---
