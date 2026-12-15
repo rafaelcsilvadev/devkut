@@ -507,20 +507,20 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Integration tests with a fake API: valid post → `303` `/login?registered=1`, no `Set-Cookie`, API hit once with the JSON body
-- [ ] Each invalid field (username, email, password) → `422`, body holds the Portuguese field error, API hit zero times
-- [ ] `409 already_exists` → `409` and the taken alert; `422 validation_failed` → `422`, generic alert, the API message text absent from the body; `409` with `{"error":{}}` or plain text → `500` page (L-007)
-- [ ] `ErrUnavailable` → `503` page body asserted
-- [ ] Re-render keeps username and email, never the password
-- [ ] Body of exactly 64 KiB is read; 64 KiB + 1 byte → `413` page body asserted and API hit zero times
-- [ ] `GET /register` → `200` form; with a `session` cookie → `303` `/`
-- [ ] Browser `X-Forwarded-For: 9.9.9.9` is not what the API receives; the API receives the peer host
-- [ ] Full gate passes
+- [x] Integration tests with a fake API: valid post → `303` `/login?registered=1`, no `Set-Cookie`, API hit once with the JSON body
+- [x] Each invalid field (username, email, password) → `422`, body holds the Portuguese field error, API hit zero times
+- [x] `409 already_exists` → `409` and the taken alert; `422 validation_failed` → `422`, generic alert, the API message text absent from the body; `409` with `{"error":{}}` or plain text → `500` page (L-007)
+- [x] `ErrUnavailable` → `503` page body asserted
+- [x] Re-render keeps username and email, never the password
+- [x] Body of exactly 64 KiB is read; 64 KiB + 1 byte → `413` page body asserted and API hit zero times
+- [x] `GET /register` → `200` form; with a `session` cookie → `303` `/`
+- [x] Browser `X-Forwarded-For: 9.9.9.9` is not what the API receives; the API receives the peer host
+- [x] Full gate passes
 
 **Tests**: integration
 **Gate**: full
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): serve the register page`
 
 ---
