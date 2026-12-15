@@ -115,14 +115,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Unit tests: unset, `false`, `true` load; `maybe`, `1`, `TRUE` and ` true` return an error naming `COOKIE_SECURE`
-- [ ] E2E test: the built binary started with `COOKIE_SECURE=maybe` exits 1 and prints the reason, without listening
-- [ ] Full gate passes: `go tool templ generate && go test ./...`
+- [x] Unit tests: unset, `false`, `true` load; `maybe`, `1`, `TRUE` and ` true` return an error naming `COOKIE_SECURE`
+- [x] E2E test: the built binary started with `COOKIE_SECURE=maybe` exits 1 and prints the reason, without listening
+- [x] Full gate passes: `go tool templ generate && go test ./...`
 
 **Tests**: e2e
 **Gate**: full
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): read COOKIE_SECURE from the environment`
 
 ---

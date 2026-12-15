@@ -13,8 +13,9 @@ const (
 
 // Config holds the settings the web needs to start.
 type Config struct {
-	Port   string
-	APIURL *url.URL
+	Port         string
+	APIURL       *url.URL
+	CookieSecure bool
 }
 
 // Load reads settings through getenv so callers and tests control the source.
@@ -33,7 +34,22 @@ func Load(getenv func(string) string) (Config, error) {
 		return Config{}, err
 	}
 
-	return Config{Port: port, APIURL: apiURL}, nil
+	secure, err := parseCookieSecure(getenv("COOKIE_SECURE"))
+	if err != nil {
+		return Config{}, err
+	}
+
+	return Config{Port: port, APIURL: apiURL, CookieSecure: secure}, nil
+}
+
+func parseCookieSecure(raw string) (bool, error) {
+	switch raw {
+	case "", "false":
+		return false, nil
+	case "true":
+		return true, nil
+	}
+	return false, fmt.Errorf("config: COOKIE_SECURE %q must be true or false", raw)
 }
 
 func parseAPIURL(raw string) (*url.URL, error) {

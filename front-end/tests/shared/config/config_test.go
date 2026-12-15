@@ -73,3 +73,40 @@ func TestLoad_InvalidAPIURL(t *testing.T) {
 		})
 	}
 }
+
+func TestLoad_CookieSecureValid(t *testing.T) {
+	tests := map[string]struct {
+		vars map[string]string
+		want bool
+	}{
+		"unset": {nil, false},
+		"empty": {map[string]string{"COOKIE_SECURE": ""}, false},
+		"false": {map[string]string{"COOKIE_SECURE": "false"}, false},
+		"true":  {map[string]string{"COOKIE_SECURE": "true"}, true},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			cfg, err := config.Load(env(tc.vars))
+			if err != nil {
+				t.Fatalf("Load() error = %v, want nil", err)
+			}
+			if cfg.CookieSecure != tc.want {
+				t.Errorf("CookieSecure = %v, want %v", cfg.CookieSecure, tc.want)
+			}
+		})
+	}
+}
+
+func TestLoad_CookieSecureInvalid(t *testing.T) {
+	for _, value := range []string{"maybe", "1", "TRUE", " true"} {
+		t.Run(value, func(t *testing.T) {
+			_, err := config.Load(env(map[string]string{"COOKIE_SECURE": value}))
+			if err == nil {
+				t.Fatalf("Load(COOKIE_SECURE=%q) error = nil, want error", value)
+			}
+			if !strings.Contains(err.Error(), "COOKIE_SECURE") {
+				t.Errorf("error %q does not name COOKIE_SECURE", err.Error())
+			}
+		})
+	}
+}

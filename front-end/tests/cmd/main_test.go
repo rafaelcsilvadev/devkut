@@ -93,6 +93,27 @@ func TestInvalidAPIURLExitsOneAndNothingListens(t *testing.T) {
 	}
 }
 
+func TestInvalidCookieSecureExitsOneAndNothingListens(t *testing.T) {
+	port := freePort(t)
+	cmd, stderr := startBinary(t, "PORT="+port, "API_URL=http://localhost:8080", "COOKIE_SECURE=maybe")
+
+	code, exited := wait(cmd, 10*time.Second)
+	if !exited {
+		cmd.Process.Kill()
+		t.Fatal("binary did not exit on invalid COOKIE_SECURE")
+	}
+	if code != 1 {
+		t.Errorf("exit code = %d, want 1", code)
+	}
+	if !strings.Contains(stderr.String(), "COOKIE_SECURE") {
+		t.Errorf("stderr = %q, want it to mention COOKIE_SECURE", stderr.String())
+	}
+	if conn, err := net.DialTimeout("tcp", net.JoinHostPort("127.0.0.1", port), 200*time.Millisecond); err == nil {
+		conn.Close()
+		t.Error("something is listening on the port after a config error")
+	}
+}
+
 func TestValidStartAnswersHealthz(t *testing.T) {
 	port := freePort(t)
 	cmd, _ := startBinary(t, "PORT="+port, "API_URL=http://localhost:8080")
