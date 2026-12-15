@@ -303,14 +303,15 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] Test asserts: `.skip-link` rule hides it off-screen and a `.skip-link:focus` rule shows it; `:focus-visible` rule uses `outline` with `var(--brand)` and no `outline: none`/`0`; min-size rules for the three selectors
-- [ ] Test asserts `ui/css/styles.css` still has no `outline: none` on `:focus-visible`
-- [ ] Quick gate passes; at least 4 tests pass
+- [x] Tests first and failing, then passing
+- [x] Test asserts: `.skip-link` rule hides it off-screen and a `.skip-link:focus` rule shows it; `:focus-visible` rule uses `outline` with `var(--brand)` and no `outline: none`/`0`; min-size rules for the three selectors
+- [x] Test asserts `ui/css/styles.css` still has no `outline: none` on `:focus-visible`
+- [x] Quick gate passes; at least 4 tests pass
 
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): add accessibility stylesheet`
 
 ---
