@@ -197,6 +197,14 @@ func TestPanickingRouteAnswers500WithoutPanicText(t *testing.T) {
 		t.Error("panic text leaked into the body")
 	}
 	assertSecurityHeaders(t, resp)
+	if got := resp.Header.Get("Content-Type"); !strings.HasPrefix(got, "text/html") {
+		t.Errorf("Content-Type = %q, want text/html", got)
+	}
+	doc, err := html.Parse(strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("parse html: %v", err)
+	}
+	testutil.AuditStructure(t, doc, 1)
 	if !strings.Contains(f.logs.String(), "secret-panic-text") {
 		t.Error("panic was not logged")
 	}
