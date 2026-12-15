@@ -121,7 +121,7 @@ Nothing runs the back-end tests, the OpenAPI lint or the Docker build when code 
 | CI-01 | P1: Back-end checks (triggers, AC 1-2) | Tasks | Implementing |
 | CI-02 | P1: Back-end checks (vet, test, gofmt, Go version, AC 3-6) | Tasks | Implementing |
 | CI-03 | P1: OpenAPI contract (AC 1-2) | Tasks | Implementing |
-| CI-04 | P2: Docker image (AC 1-2) | Tasks | Pending |
+| CI-04 | P2: Docker image (AC 1-2) | Tasks | Implementing |
 | CI-05 | P2: Safe and cheap runs (AC 1-3) | Tasks | Implementing |
 
 **Coverage:** 5 total, 0 mapped to tasks, 5 unmapped ⚠️

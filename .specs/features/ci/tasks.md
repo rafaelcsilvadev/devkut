@@ -10,7 +10,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Design**: skipped (one workflow file, no architectural decisions)
 **Spec**: `.specs/features/ci/spec.md`
-**Status**: In Progress (T1, T2 done)
+**Status**: Done
 
 ---
 
@@ -123,14 +123,16 @@ T1 → T2 → T3
 
 **Done when**:
 
-- [ ] `docker` job builds `back-end/Dockerfile` with context `back-end` and `push: false`
-- [ ] Local `docker build back-end` exits 0
-- [ ] Build gate passes
+- [x] `docker` job builds `back-end/Dockerfile` with context `back-end` and `push: false`
+- [x] Local `docker build back-end` exits 0
+- [x] Build gate passes
 
 **Tests**: none
 **Gate**: build
 
 **Commit**: `ci: build the back-end image`
+
+**Status**: ✅ Done
 
 ---
 
