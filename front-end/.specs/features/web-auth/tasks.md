@@ -305,13 +305,13 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Unit tests: plain request → `303` to `/login` plus an expiring `session` cookie; `HX-Request: true` → `200` + `HX-Redirect: /login` plus the expiring cookie
-- [ ] Quick gate passes
+- [x] Unit tests: plain request → `303` to `/login` plus an expiring `session` cookie; `HX-Request: true` → `200` + `HX-Redirect: /login` plus the expiring cookie
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): clear the session on API 401`
 
 ---
