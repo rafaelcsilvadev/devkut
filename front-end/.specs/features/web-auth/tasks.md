@@ -391,15 +391,15 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Unit tests against `httptest`: request path, method, JSON body keys (`username`, `email`, `password` and `email`, `password`) and no `Authorization` header
-- [ ] `201` returns nil; `200 {"token":"t"}` returns `t`; `200` with no `token` field returns an error
-- [ ] An `APIError` and `ErrUnavailable` from the client come back unchanged for `errors.As` / `errors.Is`
-- [ ] Quick gate passes
+- [x] Unit tests against `httptest`: request path, method, JSON body keys (`username`, `email`, `password` and `email`, `password`) and no `Authorization` header
+- [x] `201` returns nil; `200 {"token":"t"}` returns `t`; `200` with no `token` field returns an error
+- [x] An `APIError` and `ErrUnavailable` from the client come back unchanged for `errors.As` / `errors.Is`
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): add auth API model`
 
 ---
