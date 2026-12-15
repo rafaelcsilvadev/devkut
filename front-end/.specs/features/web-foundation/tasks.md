@@ -499,16 +499,17 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing, through the full router with `httptest`
-- [ ] `/healthz` returns the JSON and calls no API; `/nope` returns the 404 page with security headers, `Cache-Control: no-store` and `X-Request-Id`; one log line per request
-- [ ] `/static/styles.css` equals `ui/css/styles.css`; `/static/../go.mod` is never served (followed redirect ends in 404)
-- [ ] An injected route that panics answers 500 with no panic text; an injected route that returns `ErrUnavailable` answers 503
-- [ ] The 404 page passes the structural a11y audit
-- [ ] Full gate passes; at least 9 tests pass
+- [x] Tests first and failing, then passing, through the full router with `httptest`
+- [x] `/healthz` returns the JSON and calls no API; `/nope` returns the 404 page with security headers, `Cache-Control: no-store` and `X-Request-Id`; one log line per request
+- [x] `/static/styles.css` equals `ui/css/styles.css`; `/static/../go.mod` is never served (followed redirect ends in 404)
+- [x] An injected route that panics answers 500 with no panic text; an injected route that returns `ErrUnavailable` answers 503
+- [x] The 404 page passes the structural a11y audit
+- [x] Full gate passes; at least 9 tests pass
 
 **Tests**: integration
 **Gate**: full
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): add router with middleware chain`
 
 ---
