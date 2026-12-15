@@ -278,14 +278,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Unit tests: no cookie → `303` `Location: /login`, handler not run; empty cookie → same; `HX-Request: true` → `200` + `HX-Redirect: /login`, no `Location`, handler not run; `HX-Request: false` → `303`
-- [ ] With a cookie, the handler runs and `TokenFrom(ctx)` equals the cookie value; no outbound API call is made (fake API records zero hits)
-- [ ] Quick gate passes
+- [x] Unit tests: no cookie → `303` `Location: /login`, handler not run; empty cookie → same; `HX-Request: true` → `200` + `HX-Redirect: /login`, no `Location`, handler not run; `HX-Request: false` → `303`
+- [x] With a cookie, the handler runs and `TokenFrom(ctx)` equals the cookie value; no outbound API call is made (fake API records zero hits)
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): add protect wrapper for session routes`
 
 ---
