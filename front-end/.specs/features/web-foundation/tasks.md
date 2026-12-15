@@ -385,18 +385,19 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] Every class used by the mock shells (`topbar`, `topbar__inner`, `logo`, `container`, `stack`, `auth`, `auth__box`, `toast`) is present with the same nesting
-- [ ] `html[lang=pt-BR]`, theme-color `#ED2590`, both stylesheets linked
-- [ ] Skip link is the first focusable element and points to `#main`; `main#main` has `tabindex="-1"`; no positive `tabindex`; layout emits no `<h1>`
-- [ ] Toast has `role="status"` and `aria-live="polite"`
-- [ ] With a sentinel catalog every visible text node and every `aria-label`, `placeholder`, `title`, `alt` carries the sentinel (brand name excluded)
-- [ ] Interactive elements are only `a[href]` and `button`, each with an accessible name
-- [ ] Quick gate passes; at least 10 tests pass
+- [x] Tests first and failing, then passing
+- [x] Every class used by the mock shells (`topbar`, `topbar__inner`, `logo`, `container`, `stack`, `auth`, `auth__box`, `toast`) is present with the same nesting
+- [x] `html[lang=pt-BR]`, theme-color `#ED2590`, both stylesheets linked
+- [x] Skip link is the first focusable element and points to `#main`; `main#main` has `tabindex="-1"`; no positive `tabindex`; layout emits no `<h1>`
+- [x] Toast has `role="status"` and `aria-live="polite"`
+- [x] With a sentinel catalog every visible text node and every `aria-label`, `placeholder`, `title`, `alt` carries the sentinel (brand name excluded)
+- [x] Interactive elements are only `a[href]` and `button`, each with an accessible name
+- [x] Quick gate passes; at least 10 tests pass
 
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): add base layout with accessibility additions`
 
 ---
