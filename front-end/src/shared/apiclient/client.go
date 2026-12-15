@@ -17,6 +17,9 @@ type Client struct {
 	http    *http.Client
 }
 
+// DefaultTimeout is the budget for one API call; callers pass it to New.
+const DefaultTimeout = 5 * time.Second
+
 // New returns a Client for baseURL. timeout bounds each whole request.
 func New(baseURL string, timeout time.Duration) *Client {
 	return &Client{

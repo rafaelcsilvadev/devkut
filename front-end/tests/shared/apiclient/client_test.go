@@ -206,3 +206,9 @@ func TestDoReturnsContextCanceledWhenCallerCancels(t *testing.T) {
 		t.Error("cancelled context must not map to ErrUnavailable")
 	}
 }
+
+func TestDefaultTimeoutIsFiveSeconds(t *testing.T) {
+	if apiclient.DefaultTimeout != 5*time.Second {
+		t.Errorf("DefaultTimeout = %v, want 5s", apiclient.DefaultTimeout)
+	}
+}
