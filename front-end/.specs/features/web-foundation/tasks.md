@@ -139,14 +139,15 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests written first and seen failing, then passing
-- [ ] Defaults, custom `PORT`, `API_URL=ftp://x`, `API_URL=localhost:8080`, empty-string `API_URL`, `API_URL=https://api.example.com` covered
-- [ ] The error message names `API_URL`
-- [ ] Quick gate passes; at least 6 tests pass
+- [x] Tests written first and seen failing, then passing
+- [x] Defaults, custom `PORT`, `API_URL=ftp://x`, `API_URL=localhost:8080`, empty-string `API_URL`, `API_URL=https://api.example.com` covered
+- [x] The error message names `API_URL`
+- [x] Quick gate passes; at least 6 tests pass
 
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): load port and api url from the environment`
 
 ---
