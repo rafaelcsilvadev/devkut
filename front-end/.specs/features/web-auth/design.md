@@ -145,7 +145,7 @@ Token stays an explicit `Do` argument (F1 contract, FND-20). Only the client IP 
 
 - **Purpose**: Build the one API client with `DefaultTimeout` and mount the auth routes.
 - **Location**: `src/app/app.go`, `src/app/router.go`
-- **Interfaces**: `Run` creates `apiclient.New(cfg.APIURL.String(), apiclient.DefaultTimeout)` and passes `auth.NewHandler(...).Routes()` through `WithRoutes`. A small `newAuthClient(cfg)` function holds the construction so a test can assert the timeout (AUTH-27).
+- **Interfaces**: `Run` creates `apiclient.New(cfg.APIURL.String(), apiclient.DefaultTimeout)` and passes `auth.NewHandler(...).Routes()` through `WithRoutes`. A small exported `NewAuthClient(cfg)` function holds the construction so a test can assert the timeout (AUTH-27). It is exported because tests live in `tests/`, outside the `app` package.
 - **Dependencies**: `config`, `apiclient`, `auth`, `session`.
 - **Reuses**: `WithRoutes`.
 
@@ -192,7 +192,7 @@ No persistence in the web. The only state is the `session` cookie holding the ra
 |---------|----------------------|--------|------------|
 | `errorpage.Write` silently renders any unknown status as 500, so a missing 413 entry would hide behind a 500 page | `src/shared/errorpage/errorpage.go:29` | AUTH-28 passes the status check by luck or fails with the wrong page | Add the 413 entry; the test asserts status and body text, not only status (lesson L-002) |
 | `Client.Do` never closes over a header source; adding the IP to context risks a stale or spoofed value if a later feature passes a context that carries it from the wrong request | `src/shared/apiclient/client.go:35` | Wrong IP reaches the login limiter | `WithClientIP` is called only in `auth.Handler` from `r.RemoteAddr`; test asserts the browser's own `X-Forwarded-For` never reaches the API (AUTH-26) |
-| `DefaultTimeout` was unused in production in F1 (lessons L-005, L-008) | `src/shared/apiclient/client.go:21` | AUTH-27 could pass with an unused constant | `newAuthClient` is the only constructor `Run` uses; the test calls the real `app` wiring against a fake API that sleeps past 5 s |
+| `DefaultTimeout` was unused in production in F1 (lessons L-005, L-008) | `src/shared/apiclient/client.go:21` | AUTH-27 could pass with an unused constant | `NewAuthClient` is the only constructor `Run` uses; the test calls the real `app` wiring against a fake API that sleeps past 5 s |
 | Toast text relies on `is-visible` set server-side and never hidden again (the mock hides it with JS after a delay) | `ui/css/styles.css:154-160`, `ui/js/app.js:18` | Success message stays on screen until the next navigation | Accepted: the page is a fresh navigation; the message is one line and `role="status"`. Reported as open item for UAT |
 | Brand-color text contrast about 4.0:1 on white (open since F1) | `ui/css/styles.css` | Links on the auth pages | Unchanged; `ui/` must not change |
 | No CSRF token; defense is `SameSite=Lax` plus POST-only (confirmed assumption) | `src/modules/auth/handler.go` | A cross-site top-level `POST` is blocked by `Lax`; same-site subdomain attacks are not | Accepted for scope; tests assert no mutation by `GET /logout` (AUTH-18) |
@@ -206,7 +206,7 @@ No persistence in the web. The only state is the `session` cookie holding the ra
 | Token and IP transport | Token explicit argument to `Do`, client IP via context | See approaches table; keeps F1's `Do` signature and FND-20 intact |
 | Session package location | `src/shared/session/`, not inside `auth` | Roadmap puts it in `shared/`; F3-F5 import `Protect` without importing `auth` |
 | Unauthorized handling | A helper handlers call (`Unauthorized`), not response inspection in the middleware | The middleware never sees the API answer; the handler does |
-| AUTH-27 test | Black-box: real `app` wiring plus a fake API that sleeps past 5 s, asserting `503`; one extra unit test asserts `newAuthClient` uses `DefaultTimeout` | The outcome test proves the behavior, the unit test keeps it fast to run in the mutation sensor |
+| AUTH-27 test | Black-box: real `app` wiring plus a fake API that sleeps past 5 s, asserting `503`; one extra unit test asserts `NewAuthClient` uses `DefaultTimeout` | The outcome test proves the behavior, the unit test keeps it fast to run in the mutation sensor |
 | Email format check | `@` present, non-empty local part, dotted domain; no RFC 5322 parser | Matches the API's "must have a dot in the domain"; the API stays the authority |
 | Password length | `utf8.RuneCountInString >= 8` and `len([]byte) <= 72` | Spec: at least 8 characters, at most 72 bytes |
 

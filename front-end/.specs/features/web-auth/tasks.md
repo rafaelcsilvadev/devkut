@@ -586,7 +586,7 @@ T17 → T18
 
 ### T18: Wire auth into the app
 
-**What**: `newAuthClient(cfg)` builds the API client with `apiclient.DefaultTimeout`; `Run` mounts the auth routes with a `session.Manager` using `cfg.CookieSecure`.
+**What**: `NewAuthClient(cfg)` builds the API client with `apiclient.DefaultTimeout`; `Run` mounts the auth routes with a `session.Manager` using `cfg.CookieSecure`.
 **Where**: `front-end/src/app/app.go`
 **Depends on**: T1, T3, T15, T16, T17
 **Reuses**: `WithRoutes`, `NewRouter`
@@ -599,7 +599,7 @@ T17 → T18
 
 **Done when**:
 
-- [x] Unit test: `newAuthClient(cfg)` uses `apiclient.DefaultTimeout` and `cfg.APIURL`
+- [x] Unit test: `NewAuthClient(cfg)` uses `apiclient.DefaultTimeout` and `cfg.APIURL`
 - [x] Integration test through `Run`: a fake API that sleeps past 5 s makes `POST /login` and `POST /register` answer `503` with the Portuguese page (no reduced timeout injected)
 - [x] Through the real stack: register → login → a protected stub route returns its body with the token → logout → the stub redirects to `/login`; the `Set-Cookie` of login is the only place the token appears
 - [x] Captured logs and response bodies of failed and successful logins and registers never contain the password or the token
