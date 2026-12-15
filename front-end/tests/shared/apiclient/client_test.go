@@ -126,6 +126,7 @@ func TestDoMapsErrorStatusesToAPIError(t *testing.T) {
 		wantCode   string
 		wantRetry  int
 	}{
+		{"400 boundary", 400, `{"error":{"code":"bad_request","message":"bad"}}`, "", "bad_request", 0},
 		{"422 error shape", 422, `{"error":{"code":"validation_failed","message":"bad"}}`, "", "validation_failed", 0},
 		{"429 retry after", 429, `{"error":{"code":"rate_limited","message":"slow"}}`, "30", "rate_limited", 30},
 		{"500 plain text", 500, "boom", "", "unknown", 0},
