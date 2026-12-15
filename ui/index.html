@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ED2590">
+  <title>Feed · devkut</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="feed">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="logo" href="index.html">devkut</a>
+      <a class="btn btn--ghost" href="login.html">Sair</a>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <form class="card composer" id="post-form" novalidate>
+      <label class="sr-only" for="post-text">Novo post</label>
+      <textarea class="textarea" id="post-text" name="text" placeholder="O que está acontecendo?" aria-describedby="post-counter"></textarea>
+      <span class="error field" style="color:var(--danger);font-size:.8rem" data-error-for="text"></span>
+      <div class="composer__footer">
+        <span class="counter" id="post-counter">280</span>
+        <button class="btn" type="submit" id="post-submit" disabled>Publicar</button>
+      </div>
+    </form>
+
+    <section id="feed" class="stack" aria-label="Feed"></section>
+    <div style="text-align:center">
+      <button class="btn btn--ghost" id="load-more" type="button">Carregar mais</button>
+    </div>
+  </main>
+
+  <template id="post-template">
+    <article class="card post">
+      <div class="avatar" aria-hidden="true"></div>
+      <div>
+        <div class="post__head">
+          <span class="post__author"></span>
+          <time class="post__time"></time>
+        </div>
+        <p class="post__text"></p>
+        <button class="like" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9C1.2 8.9 3 5.5 6.3 5.5c2 0 3.5 1.1 4.2 2.5.4.8 1.6.8 2 0 .7-1.4 2.2-2.5 4.2-2.5 3.3 0 5.1 3.4 3.6 6.5C19 16.6 12 21 12 21z"/></svg>
+          <span class="like__count">0</span>
+          <span class="sr-only">curtidas</span>
+        </button>
+      </div>
+    </article>
+  </template>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
