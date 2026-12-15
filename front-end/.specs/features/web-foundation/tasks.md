@@ -195,13 +195,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] Header present and unique per request; log line has all five fields and the real status (200 and 404 cases); handler that writes no status logs 200
-- [ ] Quick gate passes; at least 4 tests pass
+- [x] Tests first and failing, then passing
+- [x] Header present and unique per request; log line has all five fields and the real status (200 and 404 cases); handler that writes no status logs 200
+- [x] Quick gate passes; at least 4 tests pass
 
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): add request id and request logging`
 
 ---
