@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 9,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "ac_gap::when an additive stylesheet must guarantee a focus ring test every focus rule in all loaded sheets including higher specificity focus rules that set outline none",
+      "text": "When an additive stylesheet must guarantee a focus ring, test every focus rule in all loaded sheets, including higher-specificity :focus rules that set outline none",
+      "signal": "ac_gap",
+      "scope": "css-a11y",
+      "status": "candidate",
+      "features": [
+        "web-foundation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FND-16 ui/css/styles.css:105, mutant M17 (css-a11y)"
+      ],
+      "created": "2026-12-15T22:14:01Z",
+      "last_seen": "2026-12-15T22:14:01Z"
+    },
+    {
+      "id": "L-002",
+      "key": "surviving_mutant::assert the rendered error page body and layout on every error path not only the status code and the absence of leaked text",
+      "text": "Assert the rendered error page body and layout on every error path, not only the status code and the absence of leaked text",
+      "signal": "surviving_mutant",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "web-foundation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FND-08 mutant M5 src/app/router.go:42 (routes)"
+      ],
+      "created": "2026-12-15T22:14:01Z",
+      "last_seen": "2026-12-15T22:14:01Z"
+    },
+    {
+      "id": "L-003",
+      "key": "surviving_mutant::when a spec lists several triggers for one behavior test each trigger not just one",
+      "text": "When a spec lists several triggers for one behavior, test each trigger, not just one",
+      "signal": "surviving_mutant",
+      "scope": "cmd-e2e",
+      "status": "candidate",
+      "features": [
+        "web-foundation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FND-04 mutant M9 src/cmd/web/main.go:26 (cmd-e2e)"
+      ],
+      "created": "2026-12-15T22:14:01Z",
+      "last_seen": "2026-12-15T22:14:01Z"
+    },
+    {
+      "id": "L-004",
+      "key": "surviving_mutant::test the exact boundary value of every threshold the spec states such as status 400 for a status 400 rule",
+      "text": "Test the exact boundary value of every threshold the spec states, such as status 400 for a status >= 400 rule",
+      "signal": "surviving_mutant",
+      "scope": "apiclient",
+      "status": "candidate",
+      "features": [
+        "web-foundation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FND-21 mutant M12 src/shared/apiclient/client.go:62 (apiclient)"
+      ],
+      "created": "2026-12-15T22:14:01Z",
+      "last_seen": "2026-12-15T22:14:01Z"
+    },
+    {
+      "id": "L-005",
+      "key": "spec_precision_gap::pin every numeric budget the spec states in a production constant and assert it instead of leaving the value to a caller parameter",
+      "text": "Pin every numeric budget the spec states in a production constant and assert it, instead of leaving the value to a caller parameter",
+      "signal": "spec_precision_gap",
+      "scope": "apiclient",
+      "status": "candidate",
+      "features": [
+        "web-foundation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FND-23 src/shared/apiclient/client.go:21 (apiclient)"
+      ],
+      "created": "2026-12-15T22:14:01Z",
+      "last_seen": "2026-12-15T22:14:01Z"
+    },
+    {
+      "id": "L-006",
+      "key": "spec_precision_gap::write keyboard and visual order criteria as outcomes a test can check matching native browser behavior",
+      "text": "Write keyboard and visual-order criteria as outcomes a test can check, matching native browser behavior",
+      "signal": "spec_precision_gap",
+      "scope": "a11y",
+      "status": "candidate",
+      "features": [
+        "web-foundation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FND-17, FND-15 (a11y)"
+      ],
+      "created": "2026-12-15T22:14:01Z",
+      "last_seen": "2026-12-15T22:14:01Z"
+    },
+    {
+      "id": "L-007",
+      "key": "surviving_mutant::test partial versions of a required response shape such as an error object without its code not only wholly different bodies",
+      "text": "Test partial versions of a required response shape, such as an error object without its code, not only wholly different bodies",
+      "signal": "surviving_mutant",
+      "scope": "apiclient",
+      "status": "candidate",
+      "features": [
+        "web-foundation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FND-22 mutant N10 src/shared/apiclient/errors.go:43 (apiclient)"
+      ],
+      "created": "2026-12-15T22:27:30Z",
+      "last_seen": "2026-12-15T22:27:30Z"
+    },
+    {
+      "id": "L-008",
+      "key": "spec_precision_gap::a spec stated budget is pinned only when the production code path that enforces it uses the value not by an unused constant",
+      "text": "A spec-stated budget is pinned only when the production code path that enforces it uses the value, not by an unused constant",
+      "signal": "spec_precision_gap",
+      "scope": "apiclient",
+      "status": "candidate",
+      "features": [
+        "web-foundation"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "FND-23 src/shared/apiclient/client.go:21 DefaultTimeout unused in production (apiclient)"
+      ],
+      "created": "2026-12-15T22:27:30Z",
+      "last_seen": "2026-12-15T22:27:30Z"
+    }
+  ]
+}

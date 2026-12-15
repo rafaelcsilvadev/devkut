@@ -16,7 +16,7 @@
 - **Trade-off**: Server-side rendering limits rich client interactions.
 - **Scope**: front-end/
 - **Date**: 2026-12-11
-- **Status**: active
+- **Status**: superseded by AD-006
 
 ### AD-004
 - **Decision**: PostgreSQL via docker-compose; auth is email+password (bcrypt) with JWT; web keeps the token in an HttpOnly cookie.
@@ -34,12 +34,29 @@
 - **Date**: 2026-12-11
 - **Status**: active
 
+### AD-006
+- **Decision**: Front-end is Go web with templ (type-checked components) + htmx, organized as modular MVVM: one folder per module under `src/modules/` with model, viewmodel, view and handler; shared client, session and layout under `src/shared/`. Tests in `front-end/tests/`.
+- **Reason**: templ is the market choice for Go web; modules mirror the back-end layout and keep each feature isolated.
+- **Trade-off**: templ adds a code-generation step (`templ generate`) vs. stdlib `html/template`.
+- **Scope**: front-end/
+- **Date**: 2026-12-15
+- **Status**: active
+
+### AD-007
+- **Decision**: The web is Portuguese-only for now. Text still goes through a single `pt-BR.json` catalog via `T(key)`; no language switcher, no `Accept-Language`, no `POST /language`.
+- **Reason**: User wants the web simple; the catalog keeps English a cheap later add-on.
+- **Trade-off**: Adding English later needs a second catalog and a locale resolver.
+- **Scope**: front-end/
+- **Date**: 2026-12-15
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: front-end (spec not written yet)
-- **Phase / Task**: Specify (awaiting spec confirmation)
-- **Completed**: none
-- **Next step**: user confirms specs, then Design
+- **Feature**: web-foundation (F1)
+- **Phase / Task**: Execute done (T1-T18); Verifier PASS at iteration 3 of 3 (29/29 ACs, 20/20 mutants killed)
+- **Completed**: all tasks, fix tasks for FND-04, 08, 16, 21, 22, 23, spec amendments for FND-15, 17, 23, `validation.md`
+- **Next step**: commit the pending changes in small commits, ask before push and PR, then Specify F2 `web-auth`
 - **Blockers**: none
-- **Uncommitted files**: all
-- **Branch**: HEAD
+- **Carry-forward**: F2 spec needs an AC and a test that its API client is built with `apiclient.DefaultTimeout` (FND-23 wiring)
+- **Open items for the user**: manual UAT in a browser (FND-15 DOM order = visual order; Tab/Enter/Space on the 404 page); brand text contrast about 4.0:1 on white
+- **Uncommitted files**: fixes from validation iterations 1-3 under front-end/, `.specs/LESSONS.md`, `.specs/lessons.json`, `validation.md`

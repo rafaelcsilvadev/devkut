@@ -1,0 +1,51 @@
+package layout
+
+import "devkurt/front-end/src/shared/i18n"
+
+// App is the shell for signed-in pages: topbar, container and toast.
+templ App(vm PageVM) {
+	@document(vm) {
+		<header class="topbar">
+			<div class="topbar__inner">
+				<a class="logo" href="/">{ Brand }</a>
+				if vm.Actions != nil {
+					@vm.Actions
+				}
+			</div>
+		</header>
+		<main id="main" class="container stack" tabindex="-1">
+			{ children... }
+		</main>
+	}
+}
+
+// Auth is the shell for the login and register pages: a centered box.
+templ Auth(vm PageVM) {
+	@document(vm) {
+		<main id="main" class="auth" tabindex="-1">
+			<div class="auth__box">
+				<p class="logo" style="text-align:center;font-size:2rem">{ Brand }</p>
+				{ children... }
+			</div>
+		</main>
+	}
+}
+
+templ document(vm PageVM) {
+	<!DOCTYPE html>
+	<html lang="pt-BR">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<meta name="theme-color" content="#ED2590"/>
+			<title>{ i18n.T(ctx, vm.TitleKey) } · { Brand }</title>
+			<link rel="stylesheet" href="/static/styles.css"/>
+			<link rel="stylesheet" href="/static/a11y.css"/>
+		</head>
+		<body>
+			<a class="skip-link" href="#main">{ i18n.T(ctx, "layout.skip_link") }</a>
+			{ children... }
+			<div class="toast" id="toast" role="status" aria-live="polite" aria-label={ i18n.T(ctx, "layout.toast_label") }></div>
+		</body>
+	</html>
+}

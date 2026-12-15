@@ -1,0 +1,14 @@
+package errorpage
+
+import (
+	"devkurt/front-end/src/shared/i18n"
+	"devkurt/front-end/src/shared/layout"
+)
+
+templ page(vm ViewModel) {
+	@layout.App(layout.PageVM{TitleKey: vm.TitleKey}) {
+		<h1>{ i18n.T(ctx, vm.TitleKey) }</h1>
+		<p>{ i18n.T(ctx, vm.MessageKey) }</p>
+		<p><a class="btn" href="/">{ i18n.T(ctx, "error.back_home") }</a></p>
+	}
+}
