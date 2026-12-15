@@ -167,14 +167,15 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] Known key returns the Portuguese text; ctx catalog overrides the default; missing key returns the key and writes one warning to the logger
-- [ ] Every value in `pt-BR.json` is non-empty
-- [ ] Quick gate passes; at least 4 tests pass
+- [x] Tests first and failing, then passing
+- [x] Known key returns the Portuguese text; ctx catalog overrides the default; missing key returns the key and writes one warning to the logger
+- [x] Every value in `pt-BR.json` is non-empty
+- [x] Quick gate passes; at least 4 tests pass
 
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): add pt-BR text catalog`
 
 ---

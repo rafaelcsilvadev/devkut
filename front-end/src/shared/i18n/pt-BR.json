@@ -1,0 +1,12 @@
+{
+  "layout.skip_link": "Pular para o conteúdo",
+  "layout.logout": "Sair",
+  "layout.toast_label": "Notificações",
+  "error.back_home": "Voltar ao início",
+  "error.404.title": "Página não encontrada",
+  "error.404.message": "Não encontramos a página que você procura.",
+  "error.500.title": "Algo deu errado",
+  "error.500.message": "Tivemos um problema inesperado. Tente novamente em instantes.",
+  "error.503.title": "Serviço indisponível",
+  "error.503.message": "Não conseguimos falar com o servidor agora. Tente novamente em instantes."
+}
