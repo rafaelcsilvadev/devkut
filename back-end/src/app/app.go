@@ -34,6 +34,7 @@ import (
 const (
 	shutdownTimeout = 10 * time.Second
 	loginLimit      = 10 // per email and client IP, per minute
+	loginIPLimit    = 30 // per client IP across all emails, per minute
 	registerLimit   = 5  // per client IP, per minute
 )
 
@@ -62,6 +63,7 @@ func Run(ctx context.Context, cfg config.Config) error {
 	health := opscontroller.NewHealthController()
 	router := NewRouter(Deps{
 		Auth: controller.NewAuthController(authSvc, controller.WithRateLimits(controller.RateLimits{
+			LoginIP:  ratelimit.New(loginIPLimit, time.Minute, time.Now),
 			Login:    ratelimit.New(loginLimit, time.Minute, time.Now),
 			Register: ratelimit.New(registerLimit, time.Minute, time.Now),
 			ClientIP: func(r *http.Request) string { return httpx.ClientIP(r, cfg.TrustForwardedFor) },

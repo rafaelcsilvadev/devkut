@@ -42,6 +42,7 @@ func TestWriteErrorMapsEveryKind(t *testing.T) {
 		{"bad request", apperr.ErrBadRequest, http.StatusBadRequest},
 		{"payload too large", apperr.ErrPayloadTooLarge, http.StatusRequestEntityTooLarge},
 		{"rate limited", apperr.ErrRateLimited, http.StatusTooManyRequests},
+		{"unsupported media type", apperr.ErrUnsupportedMediaType, http.StatusUnsupportedMediaType},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -126,6 +127,7 @@ func TestDecodeJSON(t *testing.T) {
 
 	t.Run("valid body fills the value", func(t *testing.T) {
 		r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"name":"ana"}`))
+		r.Header.Set("Content-Type", "application/json")
 		var p payload
 
 		if err := httpx.DecodeJSON(r, &p); err != nil {
@@ -144,6 +146,7 @@ func TestDecodeJSON(t *testing.T) {
 	for name, body := range rejected {
 		t.Run(name, func(t *testing.T) {
 			r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
+			r.Header.Set("Content-Type", "application/json")
 			var p payload
 
 			err := httpx.DecodeJSON(r, &p)
@@ -165,7 +168,9 @@ func decodeThroughMaxBody(t *testing.T, body string) error {
 		var p payload
 		got = httpx.DecodeJSON(r, &p)
 	}))
-	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body)))
+	req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	handler.ServeHTTP(httptest.NewRecorder(), req)
 	return got
 }
 
@@ -201,6 +206,76 @@ func TestDecodeJSONWithBodyLimit(t *testing.T) {
 		}
 		if err := decodeThroughMaxBody(t, body); err != nil {
 			t.Errorf("error = %v, want nil", err)
+		}
+	})
+}
+
+// QAH-03: the body is only read when Content-Type is application/json.
+func TestDecodeJSONContentType(t *testing.T) {
+	type payload struct {
+		Name string `json:"name"`
+	}
+	const body = `{"name":"ana"}`
+
+	rejected := map[string]string{
+		"text/plain":                        "text/plain",
+		"application/x-www-form-urlencoded": "application/x-www-form-urlencoded",
+		"missing header":                    "",
+		"malformed value":                   "application/json; charset",
+		"not a media type":                  "///",
+	}
+	for name, contentType := range rejected {
+		t.Run("rejects "+name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
+			if contentType != "" {
+				r.Header.Set("Content-Type", contentType)
+			}
+			p := payload{Name: "untouched"}
+
+			err := httpx.DecodeJSON(r, &p)
+
+			if !errors.Is(err, apperr.ErrUnsupportedMediaType) {
+				t.Errorf("error = %v, want ErrUnsupportedMediaType", err)
+			}
+			if p.Name != "untouched" {
+				t.Errorf("Name = %q, want the target left untouched", p.Name)
+			}
+		})
+	}
+
+	accepted := map[string]string{
+		"mixed case":   "Application/JSON",
+		"with charset": "application/json; charset=utf-8",
+		"exact":        "application/json",
+	}
+	for name, contentType := range accepted {
+		t.Run("accepts "+name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
+			r.Header.Set("Content-Type", contentType)
+			var p payload
+
+			if err := httpx.DecodeJSON(r, &p); err != nil {
+				t.Fatalf("error = %v, want nil", err)
+			}
+			if p.Name != "ana" {
+				t.Errorf("Name = %q, want %q", p.Name, "ana")
+			}
+		})
+	}
+
+	t.Run("wrong type with a body over the limit is payload too large", func(t *testing.T) {
+		var got error
+		handler := httpx.MaxBody(httpx.MaxBodyBytes)(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+			var p payload
+			got = httpx.DecodeJSON(r, &p)
+		}))
+		req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(strings.Repeat("a", 2<<20)))
+		req.Header.Set("Content-Type", "text/plain")
+
+		handler.ServeHTTP(httptest.NewRecorder(), req)
+
+		if !errors.Is(got, apperr.ErrPayloadTooLarge) {
+			t.Errorf("error = %v, want ErrPayloadTooLarge", got)
 		}
 	})
 }

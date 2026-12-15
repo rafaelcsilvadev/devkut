@@ -76,11 +76,20 @@
 - **Date**: 2026-12-13
 - **Status**: active
 
+### AD-011
+- **Decision**: Every route that reads a JSON body requires `Content-Type: application/json` (parameters and letter case ignored) and answers 415 `unsupported_media_type` otherwise. The check lives in `httpx.DecodeJSON`, so new JSON routes get it by calling the shared decoder.
+- **Reason**: A `text/plain` or form request is a cross-site "simple" request that needs no CORS preflight; refusing it closes that path for the public routes.
+- **Trade-off**: Every client, including the future front-end API client, must set the header.
+- **Scope**: back-end/
+- **Date**: 2026-12-14
+- **Status**: active
+- **Refines**: AD-008
+
 ## Handoff
 
-- **Feature**: back-end hardening (input-hardening, http-hardening, token-hardening)
-- **Phase / Task**: Specify, Design and Tasks approved for all three; Execute not started
-- **Completed**: specs confirmed 2026-12-13; design.md and tasks.md written and validated for the three features; AD-008 to AD-010 recorded
-- **Next step**: Execute `input-hardening` T1 (red test first), then `http-hardening` (14 tasks, offer batch sub-agents), then `token-hardening`
+- **Feature**: qa-hardening (back-end)
+- **Phase / Task**: Specify approved 2026-12-14; Design and Tasks written and validated (9 tasks, 4 phases); Execute not started
+- **Completed**: input-hardening, http-hardening and token-hardening executed (see their validation.md); qa-hardening spec, design and tasks; AD-011 recorded
+- **Next step**: approve design and tasks, then Execute T1 (red test first). Nine tasks pack into two batches, so offer batch sub-agents
 - **Blockers**: none
-- **Branch**: main (create a feature branch before Execute)
+- **Branch**: feat/token-hardening (create `feat/qa-hardening` from main or from it before Execute)

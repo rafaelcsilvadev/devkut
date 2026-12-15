@@ -3,11 +3,16 @@ package controller
 
 import (
 	"net/http"
+	"net/url"
 
 	"devkurt/back-end/src/modules/posts/model"
 	"devkurt/back-end/src/modules/posts/service"
+	"devkurt/back-end/src/shared/apperr"
 	"devkurt/back-end/src/shared/httpx"
 )
+
+// errBadQuery answers a query string that cannot be parsed.
+var errBadQuery = apperr.New(apperr.KindBadRequest, "bad_request", "malformed request")
 
 // PostController serves post creation and the feed.
 type PostController struct {
@@ -39,9 +44,14 @@ func (c *PostController) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 // Feed handles GET /feed?cursor=: 200 with one page of posts. The posts list
-// is always an array, never null.
+// is always an array, never null. A query string that does not parse is a 400.
 func (c *PostController) Feed(w http.ResponseWriter, r *http.Request) {
-	page, err := c.svc.Feed(r.Context(), httpx.UserID(r.Context()), r.URL.Query().Get("cursor"))
+	query, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		httpx.WriteError(w, errBadQuery)
+		return
+	}
+	page, err := c.svc.Feed(r.Context(), httpx.UserID(r.Context()), query.Get("cursor"))
 	if err != nil {
 		httpx.WriteError(w, err)
 		return

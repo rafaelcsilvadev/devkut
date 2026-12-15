@@ -85,17 +85,30 @@ func (s *PostService) Feed(ctx context.Context, viewerID uuid.UUID, cursor strin
 	return page, nil
 }
 
-// validatePostText rejects NUL and other control characters (except tab, LF
-// and CR) and the bidi override/isolate characters, which spoof display. ZWJ
-// and variation selectors are never inspected, so emoji sequences pass.
+// validatePostText rejects U+FFFD (what invalid UTF-8 decodes to), NUL and
+// other control characters (except tab, LF and CR) and the bidi
+// override/isolate characters, which spoof display. It also requires one rune
+// outside whitespace, Unicode Cf and Cc, so text of only invisible characters
+// is refused. ZWJ and variation selectors are never rejected on their own, so
+// emoji sequences pass.
 func validatePostText(text string) error {
+	visible := false
 	for _, r := range text {
+		if r == utf8.RuneError {
+			return apperr.Validation("text contains invalid characters")
+		}
 		if unicode.IsControl(r) && r != '\t' && r != '\n' && r != '\r' {
 			return apperr.Validation("text contains invalid characters")
 		}
 		if (r >= '\u202a' && r <= '\u202e') || (r >= '\u2066' && r <= '\u2069') {
 			return apperr.Validation("text contains invalid characters")
 		}
+		if !unicode.IsSpace(r) && !unicode.Is(unicode.Cf, r) && !unicode.IsControl(r) {
+			visible = true
+		}
+	}
+	if !visible {
+		return apperr.Validation("text must contain a visible character")
 	}
 	return nil
 }

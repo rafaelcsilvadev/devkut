@@ -13,6 +13,7 @@ const (
 	KindInternal
 	KindPayloadTooLarge
 	KindTooManyRequests
+	KindUnsupportedMediaType
 )
 
 // Error is an application error with a stable machine-readable Code.
@@ -35,13 +36,14 @@ func Validation(msg string) *Error {
 }
 
 var (
-	ErrAlreadyExists      = New(KindConflict, "already_exists", "resource already exists")
-	ErrInvalidCredentials = New(KindUnauthorized, "invalid_credentials", "invalid email or password")
-	ErrUnauthorized       = New(KindUnauthorized, "unauthorized", "missing or invalid token")
-	ErrUserNotFound       = New(KindNotFound, "user_not_found", "user not found")
-	ErrPostNotFound       = New(KindNotFound, "post_not_found", "post not found")
-	ErrInvalidCursor      = New(KindBadRequest, "invalid_cursor", "invalid cursor")
-	ErrBadRequest         = New(KindBadRequest, "bad_request", "malformed request body")
-	ErrPayloadTooLarge    = New(KindPayloadTooLarge, "payload_too_large", "request body too large")
-	ErrRateLimited        = New(KindTooManyRequests, "rate_limited", "too many requests")
+	ErrAlreadyExists        = New(KindConflict, "already_exists", "resource already exists")
+	ErrInvalidCredentials   = New(KindUnauthorized, "invalid_credentials", "invalid email or password")
+	ErrUnauthorized         = New(KindUnauthorized, "unauthorized", "missing or invalid token")
+	ErrUserNotFound         = New(KindNotFound, "user_not_found", "user not found")
+	ErrPostNotFound         = New(KindNotFound, "post_not_found", "post not found")
+	ErrInvalidCursor        = New(KindBadRequest, "invalid_cursor", "invalid cursor")
+	ErrBadRequest           = New(KindBadRequest, "bad_request", "malformed request body")
+	ErrPayloadTooLarge      = New(KindPayloadTooLarge, "payload_too_large", "request body too large")
+	ErrRateLimited          = New(KindTooManyRequests, "rate_limited", "too many requests")
+	ErrUnsupportedMediaType = New(KindUnsupportedMediaType, "unsupported_media_type", "content type must be application/json")
 )

@@ -22,6 +22,9 @@ func send(t *testing.T, method, url, body string, headers map[string]string) *ht
 	if err != nil {
 		t.Fatalf("new request: %v", err)
 	}
+	if body != "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}
