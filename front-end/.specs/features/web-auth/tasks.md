@@ -450,17 +450,17 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Test compares form, fields and classes with `ui/login.html`
-- [ ] With sentinel catalog, no literal text appears
-- [ ] Re-render keeps `email`; the `password` input has no `value`
-- [ ] ARIA wiring and `role="alert"` as in T12
-- [ ] With `Registered: true` the toast holds the catalog text of `auth.registered`; without it the toast is empty
-- [ ] Quick gate passes
+- [x] Test compares form, fields and classes with `ui/login.html`
+- [x] With sentinel catalog, no literal text appears
+- [x] Re-render keeps `email`; the `password` input has no `value`
+- [x] ARIA wiring and `role="alert"` as in T12
+- [x] With `Registered: true` the toast holds the catalog text of `auth.registered`; without it the toast is empty
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): add login page view`
 
 ---

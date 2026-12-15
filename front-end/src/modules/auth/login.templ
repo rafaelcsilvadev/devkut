@@ -1,0 +1,38 @@
+package auth
+
+import (
+	"devkurt/front-end/src/shared/i18n"
+	"devkurt/front-end/src/shared/layout"
+)
+
+func (vm LoginVM) toastKey() string {
+	if vm.Registered {
+		return "auth.registered"
+	}
+	return ""
+}
+
+// LoginPage renders ui/login.html in the auth shell.
+templ LoginPage(vm LoginVM) {
+	@layout.Auth(layout.PageVM{TitleKey: "auth.login.title", ToastKey: vm.toastKey()}) {
+		<form class="card stack" id="login-form" method="post" action="/login" novalidate data-page="login">
+			<div>
+				<h1 class="auth__title">{ i18n.T(ctx, "auth.login.title") }</h1>
+				<p class="auth__sub">{ i18n.T(ctx, "auth.login.subtitle") }</p>
+			</div>
+			@formAlert(vm.AlertKey)
+			@field(fieldVM{
+				Name: "email", LabelKey: "auth.field.email",
+				ErrorKey: vm.Errors["email"], Value: vm.Email,
+				Attrs: templ.Attributes{"type": "email", "autocomplete": "email", "required": true, "maxlength": "254"},
+			})
+			@field(fieldVM{
+				Name: "password", LabelKey: "auth.field.password",
+				ErrorKey: vm.Errors["password"],
+				Attrs:    templ.Attributes{"type": "password", "autocomplete": "current-password", "required": true},
+			})
+			<button class="btn btn--block" type="submit">{ i18n.T(ctx, "auth.login.submit") }</button>
+		</form>
+		<p class="auth__alt">{ i18n.T(ctx, "auth.login.no_account") } <a href="/register">{ i18n.T(ctx, "auth.login.register_link") }</a></p>
+	}
+}

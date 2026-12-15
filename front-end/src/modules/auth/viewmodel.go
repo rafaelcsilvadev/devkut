@@ -75,3 +75,14 @@ type RegisterVM struct {
 	// AlertKey is the catalog key of the form-level alert; empty shows none.
 	AlertKey string
 }
+
+// LoginVM is what the login page renders. Like RegisterVM it has no password
+// field, so a re-render can never echo the password back.
+type LoginVM struct {
+	Email  string
+	Errors FieldErrors
+	// AlertKey is the catalog key of the form-level alert; empty shows none.
+	AlertKey string
+	// Registered shows the "account created" toast after a successful register.
+	Registered bool
+}
