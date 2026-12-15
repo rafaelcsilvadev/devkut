@@ -358,13 +358,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing
-- [ ] Headers and status on success; a failing component writes no partial body and answers `500`
-- [ ] Quick gate passes; at least 3 tests pass
+- [x] Tests first and failing, then passing
+- [x] Headers and status on success; a failing component writes no partial body and answers `500`
+- [x] Quick gate passes; at least 3 tests pass
 
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): add html render helper`
 
 ---
