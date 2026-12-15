@@ -65,3 +65,13 @@ func validEmail(email string) bool {
 	local, domain, found := strings.Cut(email, "@")
 	return found && local != "" && strings.Contains(domain, ".")
 }
+
+// RegisterVM is what the register page renders. It has no password field, so
+// a re-render can never echo the password back.
+type RegisterVM struct {
+	Username string
+	Email    string
+	Errors   FieldErrors
+	// AlertKey is the catalog key of the form-level alert; empty shows none.
+	AlertKey string
+}

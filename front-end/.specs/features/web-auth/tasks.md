@@ -419,18 +419,18 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Test compares form, field names, input types, `autocomplete`, `required`, `minlength`, `maxlength` and class list with `ui/register.html`
-- [ ] With sentinel catalog, no literal text appears
-- [ ] Re-render with errors: `username` and `email` values present; the `password` input has no `value`
-- [ ] Each errored input has `aria-invalid="true"` and an `aria-describedby` that points to an existing error element id; a non-errored input has neither
-- [ ] A form alert renders with `role="alert"`; none when `AlertKey` is empty
-- [ ] Exactly one `<h1>` (audit helper)
-- [ ] Quick gate passes
+- [x] Test compares form, field names, input types, `autocomplete`, `required`, `minlength`, `maxlength` and class list with `ui/register.html`
+- [x] With sentinel catalog, no literal text appears
+- [x] Re-render with errors: `username` and `email` values present; the `password` input has no `value`
+- [x] Each errored input has `aria-invalid="true"` and an `aria-describedby` that points to an existing error element id; a non-errored input has neither
+- [x] A form alert renders with `role="alert"`; none when `AlertKey` is empty
+- [x] Exactly one `<h1>` (audit helper)
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
 
-**Status**: ⬜ Pending
+**Status**: ✅ Complete
 **Commit**: `feat(front-end): add register page view`
 
 ---
