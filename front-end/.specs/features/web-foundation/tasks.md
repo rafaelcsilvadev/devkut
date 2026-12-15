@@ -276,13 +276,14 @@ T17 → T18
 
 **Done when**:
 
-- [ ] Tests first and failing, then passing, against `httptest` servers
-- [ ] Cases: token sent and not sent; body and content type; `200` decode into `out`; `204` with `out` nil; `422`, `429` and `500` map to `APIError`; closed server and slow handler (timeout 50 ms in the test) return `ErrUnavailable`; cancelled ctx returns `context.Canceled`, not `ErrUnavailable`
-- [ ] Quick gate passes; at least 8 tests pass
+- [x] Tests first and failing, then passing, against `httptest` servers
+- [x] Cases: token sent and not sent; body and content type; `200` decode into `out`; `204` with `out` nil; `422`, `429` and `500` map to `APIError`; closed server and slow handler (timeout 50 ms in the test) return `ErrUnavailable`; cancelled ctx returns `context.Canceled`, not `ErrUnavailable`
+- [x] Quick gate passes; at least 8 tests pass
 
 **Tests**: unit
 **Gate**: quick
 
+**Status**: ✅ Done
 **Commit**: `feat(front-end): add api client with typed failures`
 
 ---
