@@ -152,10 +152,10 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Keys exist: `post.label`, `post.placeholder`, `post.submit`, `post.counter_label`, `post.error.empty`, `post.error.too_long`, `post.alert.failed`.
-- [ ] Text matches the mock labels (`Novo post`, `O que está acontecendo?`, `Publicar`).
-- [ ] The F1 literal-text test and the catalog tests still pass.
-- [ ] Build gate passes: `make check`
+- [x] Keys exist: `post.label`, `post.placeholder`, `post.submit`, `post.counter_label`, `post.error.empty`, `post.error.too_long`, `post.alert.failed`.
+- [x] Text matches the mock labels (`Novo post`, `O que está acontecendo?`, `Publicar`).
+- [x] The F1 literal-text test and the catalog tests still pass.
+- [x] Build gate passes: `make check`
 
 **Tests**: none (catalog: build gate only)
 **Gate**: build

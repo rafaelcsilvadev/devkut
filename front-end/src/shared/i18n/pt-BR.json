@@ -45,5 +45,12 @@
   "feed.time.hours": "há %d h",
   "feed.likes_label": "curtidas",
   "feed.load_more": "Carregar mais",
-  "feed.error.load_more": "Não foi possível carregar mais posts. Tente de novo."
+  "feed.error.load_more": "Não foi possível carregar mais posts. Tente de novo.",
+  "post.label": "Novo post",
+  "post.placeholder": "O que está acontecendo?",
+  "post.submit": "Publicar",
+  "post.counter_label": "Caracteres restantes",
+  "post.error.empty": "Escreva algo antes de publicar.",
+  "post.error.too_long": "O post pode ter no máximo 280 caracteres.",
+  "post.alert.failed": "Não foi possível publicar. Tente de novo."
 }
