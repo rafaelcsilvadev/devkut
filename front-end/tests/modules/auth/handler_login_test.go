@@ -302,7 +302,7 @@ func TestAuthPostWithNonFormContentTypeAnswers422WithoutCallingAPI(t *testing.T)
 		want []string
 	}{
 		{"/login", []string{"Informe seu e-mail.", "Informe sua senha."}},
-		{"/register", []string{"Use de 3 a 30 caracteres: letras sem acento, números ou _.", "Informe um e-mail válido."}},
+		{"/register", []string{"Use de 3 a 30 caracteres: letras sem acento, números ou _.", "Informe um e-mail válido.", "A senha deve ter pelo menos 8 caracteres e no máximo 72 bytes."}},
 	}
 	bodies := map[string]string{
 		"application/json": `{"email":"rafa@devkurt.io","username":"rafa_01","password":"supersecret"}`,
