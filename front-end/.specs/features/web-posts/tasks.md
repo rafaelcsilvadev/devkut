@@ -421,13 +421,13 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: the wiring test requesting `POST /posts` through the real router answers `404` or `405`.
-- [ ] Without a cookie, or with an empty one, `POST /posts` answers `303` to `/login` and the fake API sees no call.
-- [ ] With a cookie, a valid post reaches the fake API and answers as T9 says; `GET /` carries the composer.
-- [ ] Unknown paths still answer the 404 page; `GET /{$}` still answers the feed.
-- [ ] Full gate passes
-- [ ] Build gate passes: `make check`
-- [ ] Test count: existing wiring tests + 4 new pass
+- [x] Red first: not applicable. The route and `sessions.Protect` wiring already existed from T9 (`Routes()` + `Run`), so the new tests passed at once; removing `Protect` made two of them fail (checked, then restored).
+- [x] Without a cookie, or with an empty one, `POST /posts` answers `303` to `/login` and the fake API sees no call.
+- [x] With a cookie, a valid post reaches the fake API and answers as T9 says; `GET /` carries the composer.
+- [x] Unknown paths still answer the 404 page; `GET /{$}` still answers the feed.
+- [x] Full gate passes
+- [x] Build gate passes: `make check`
+- [x] Test count: existing wiring tests + 3 new tests (4 runs with subtests) pass
 
 **Tests**: integration (real mux, middleware, fake API)
 **Gate**: build
