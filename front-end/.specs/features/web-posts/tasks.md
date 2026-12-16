@@ -122,13 +122,13 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: the validator test fails because `ValidatePost` does not exist.
-- [ ] Empty text and whitespace-only text (spaces, tabs, newlines) return `post.error.empty`.
-- [ ] Boundaries: 1 code point passes, 280 pass, 281 return `post.error.too_long`; a 280-rune text made of emoji and accented letters passes (runes, not bytes).
-- [ ] A text with surrounding whitespace returns the trimmed text; inner line breaks and tabs stay untouched.
-- [ ] Near-miss: 280 code points plus trailing spaces passes (the count is after the trim).
-- [ ] Quick gate passes
-- [ ] Test count: 6 new tests pass (no silent deletions)
+- [x] Red first: the validator test fails because `ValidatePost` does not exist.
+- [x] Empty text and whitespace-only text (spaces, tabs, newlines) return `post.error.empty`.
+- [x] Boundaries: 1 code point passes, 280 pass, 281 return `post.error.too_long`; a 280-rune text made of emoji and accented letters passes (runes, not bytes).
+- [x] A text with surrounding whitespace returns the trimmed text; inner line breaks and tabs stay untouched.
+- [x] Near-miss: 280 code points plus trailing spaces passes (the count is after the trim).
+- [x] Quick gate passes
+- [x] Test count: 6 new tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
