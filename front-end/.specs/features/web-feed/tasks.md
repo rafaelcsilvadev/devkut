@@ -232,7 +232,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T6: Post card view
+### T6: Post card view ✅
 
 **What**: templ component for one post `<article>`.
 **Where**: `src/modules/feed/post.templ`
@@ -247,15 +247,15 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: render tests fail.
-- [ ] Classes and structure match the mock (`card post`, `avatar`, `post__head`, `post__author`, `post__time`, `post__text`, `like`).
-- [ ] Avatar and heart `svg` carry `aria-hidden="true"`.
-- [ ] `<time datetime="…">` holds the original timestamp and the relative text from the catalog (with `fmt.Sprintf` for the number).
-- [ ] The like count renders as plain text next to a visually hidden label from the catalog; there is no `<button>`, `<form>` or `aria-pressed` in the card.
-- [ ] `<script>` and `<b>` in username and text render escaped; a text with `\n` keeps it in the output (the CSS `white-space: pre-wrap` shows it).
-- [ ] New catalog keys (`feed.likes_label`) added; no Portuguese literal in the `.templ` (F1 literal test passes).
-- [ ] Gate check passes: quick gate command
-- [ ] Test count: >= 8 tests pass
+- [x] Red first: render tests fail.
+- [x] Classes and structure match the mock (`card post`, `avatar`, `post__head`, `post__author`, `post__time`, `post__text`, `like`).
+- [x] Avatar and heart `svg` carry `aria-hidden="true"`.
+- [x] `<time datetime="…">` holds the original timestamp and the relative text from the catalog (with `fmt.Sprintf` for the number).
+- [x] The like count renders as plain text next to a visually hidden label from the catalog; there is no `<button>`, `<form>` or `aria-pressed` in the card.
+- [x] `<script>` and `<b>` in username and text render escaped; a text with `\n` keeps it in the output (the CSS `white-space: pre-wrap` shows it).
+- [x] New catalog keys (`feed.likes_label`) added; no Portuguese literal in the `.templ` (F1 literal test passes).
+- [x] Gate check passes: quick gate command
+- [x] Test count: >= 8 tests pass
 
 **Tests**: unit (render and parse)
 **Gate**: quick

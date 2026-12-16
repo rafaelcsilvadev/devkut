@@ -1,0 +1,40 @@
+package feed
+
+import (
+	"context"
+	"fmt"
+
+	"devkurt/front-end/src/shared/i18n"
+)
+
+// timeText resolves the post time: the formatted date once it is past 24 hours,
+// else the catalog text, with the number filled in for the keys that hold one.
+func timeText(ctx context.Context, vm PostVM) string {
+	if vm.TimeDate != "" {
+		return vm.TimeDate
+	}
+	text := i18n.T(ctx, vm.TimeKey)
+	if vm.TimeN > 0 {
+		return fmt.Sprintf(text, vm.TimeN)
+	}
+	return text
+}
+
+// PostCard renders one post as an article. The like count is read-only text.
+templ PostCard(vm PostVM) {
+	<article class="card post">
+		<div class="avatar" aria-hidden="true">{ vm.Initial }</div>
+		<div>
+			<div class="post__head">
+				<span class="post__author">{ vm.Username }</span>
+				<time class="post__time" datetime={ vm.DateTime }>{ timeText(ctx, vm) }</time>
+			</div>
+			<p class="post__text">{ vm.Text }</p>
+			<span class="like">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9C1.2 8.9 3 5.5 6.3 5.5c2 0 3.5 1.1 4.2 2.5.4.8 1.6.8 2 0 .7-1.4 2.2-2.5 4.2-2.5 3.3 0 5.1 3.4 3.6 6.5C19 16.6 12 21 12 21z"></path></svg>
+				<span class="like__count">{ fmt.Sprint(vm.LikeCount) }</span>
+				<span class="sr-only">{ i18n.T(ctx, "feed.likes_label") }</span>
+			</span>
+		</div>
+	</article>
+}

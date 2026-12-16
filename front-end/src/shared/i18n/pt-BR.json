@@ -39,5 +39,6 @@
   "auth.alert.rate_limited_no_seconds": "Muitas tentativas. Tente de novo em instantes.",
   "feed.time.now": "agora",
   "feed.time.minutes": "há %d min",
-  "feed.time.hours": "há %d h"
+  "feed.time.hours": "há %d h",
+  "feed.likes_label": "curtidas"
 }
