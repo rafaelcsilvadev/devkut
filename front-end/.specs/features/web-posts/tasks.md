@@ -93,12 +93,12 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: the model test fails because `CreatePost` does not exist.
-- [ ] The fake API receives method `POST`, path `/posts`, header `Authorization: Bearer <token>`, `Content-Type: application/json` and the exact body `{"text":"<text>"}`.
-- [ ] A `201` body maps to a `Post` with id, text, username, `created_at`, `like_count` 0 and `liked_by_me` false.
-- [ ] A `422`, a `401` and a `500` come back as the `*apiclient.APIError` the client built, unchanged; a hanging server ends with a timeout error.
-- [ ] Quick gate passes
-- [ ] Test count: 4 new tests pass (no silent deletions)
+- [x] Red first: the model test fails because `CreatePost` does not exist.
+- [x] The fake API receives method `POST`, path `/posts`, header `Authorization: Bearer <token>`, `Content-Type: application/json` and the exact body `{"text":"<text>"}`.
+- [x] A `201` body maps to a `Post` with id, text, username, `created_at`, `like_count` 0 and `liked_by_me` false.
+- [x] A `422`, a `401` and a `500` come back as the `*apiclient.APIError` the client built, unchanged; a hanging server ends with a timeout error.
+- [x] Quick gate passes
+- [x] Test count: 4 new tests pass (7 runs with subtests) (no silent deletions)
 
 **Tests**: unit (Model against `httptest`)
 **Gate**: quick
