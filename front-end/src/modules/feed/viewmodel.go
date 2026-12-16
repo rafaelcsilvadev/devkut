@@ -1,0 +1,66 @@
+package feed
+
+import (
+	"net/url"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+// PostVM is one post card ready to render. Exactly one of TimeKey and
+// TimeDate is set: TimeKey (with TimeN for the keys that hold a %d verb)
+// for recent posts, TimeDate once the post is older than 24 hours.
+type PostVM struct {
+	Initial   string
+	Username  string
+	Text      string
+	DateTime  string
+	TimeKey   string
+	TimeN     int
+	TimeDate  string
+	LikeCount int
+}
+
+// ViewModel is the feed page ready to render. LoadMoreHref is empty when
+// there is no further page.
+type ViewModel struct {
+	Posts        []PostVM
+	Empty        bool
+	LoadMoreHref string
+}
+
+// NewViewModel builds the page ViewModel from a Page. now is the clock used
+// for the relative post times.
+func NewViewModel(page Page, now time.Time) ViewModel {
+	vm := ViewModel{
+		Posts: make([]PostVM, 0, len(page.Posts)),
+		Empty: len(page.Posts) == 0 && !page.HasMore,
+	}
+	for _, p := range page.Posts {
+		rel := RelativeTime(p.CreatedAt, now)
+		vm.Posts = append(vm.Posts, PostVM{
+			Initial:   initialOf(p.Username),
+			Username:  p.Username,
+			Text:      p.Text,
+			DateTime:  p.CreatedAt.Format(time.RFC3339),
+			TimeKey:   rel.Key,
+			TimeN:     rel.N,
+			TimeDate:  rel.Date,
+			LikeCount: p.LikeCount,
+		})
+	}
+	if page.HasMore {
+		vm.LoadMoreHref = "/?cursor=" + url.QueryEscape(page.NextCursor)
+	}
+	return vm
+}
+
+// initialOf returns the first rune of username, upper-cased, or "" when the
+// username is empty.
+func initialOf(username string) string {
+	r, size := utf8.DecodeRuneInString(username)
+	if size == 0 {
+		return ""
+	}
+	return strings.ToUpper(string(r))
+}

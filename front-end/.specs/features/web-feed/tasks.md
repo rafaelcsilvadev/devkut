@@ -202,7 +202,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T5: Feed ViewModel
+### T5: Feed ViewModel ✅
 
 **What**: Build the page ViewModel from a `Page`: post cards, empty flag, load-more link.
 **Where**: `src/modules/feed/viewmodel.go`
@@ -217,13 +217,13 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: ViewModel tests fail.
-- [ ] Each `PostVM` holds `Initial` (first rune of the username, upper-cased; multi-byte `é` becomes `É`; empty username gives an empty string, no panic), `Username`, `Text` unchanged, `DateTime` (the original `created_at` in RFC 3339), `TimeKey`/`TimeN`/`TimeDate`, `LikeCount`.
-- [ ] `Empty` is true only when there are no posts and no cursor; zero posts with a cursor is not empty.
-- [ ] `LoadMoreHref` is `/?cursor=` plus the URL-encoded cursor, `""` when `HasMore` is false; a cursor with `+ / = & space %` round-trips through `url.ParseQuery` to the original.
-- [ ] ViewModel imports no `net/http`.
-- [ ] Gate check passes: quick gate command
-- [ ] Test count: >= 10 tests pass
+- [x] Red first: ViewModel tests fail.
+- [x] Each `PostVM` holds `Initial` (first rune of the username, upper-cased; multi-byte `é` becomes `É`; empty username gives an empty string, no panic), `Username`, `Text` unchanged, `DateTime` (the original `created_at` in RFC 3339), `TimeKey`/`TimeN`/`TimeDate`, `LikeCount`.
+- [x] `Empty` is true only when there are no posts and no cursor; zero posts with a cursor is not empty.
+- [x] `LoadMoreHref` is `/?cursor=` plus the URL-encoded cursor, `""` when `HasMore` is false; a cursor with `+ / = & space %` round-trips through `url.ParseQuery` to the original.
+- [x] ViewModel imports no `net/http`.
+- [x] Gate check passes: quick gate command
+- [x] Test count: >= 10 tests pass
 
 **Tests**: unit (no HTTP)
 **Gate**: quick
