@@ -157,7 +157,7 @@ func TestSlowAPIAnswers503OnLoginAndRegister(t *testing.T) {
 			if resp.StatusCode != http.StatusServiceUnavailable {
 				t.Fatalf("status = %d, want 503", resp.StatusCode)
 			}
-			if !strings.Contains(body, "<h1") || !strings.Contains(body, `lang="pt-BR"`) {
+			if !strings.Contains(body, "Serviço indisponível") || !strings.Contains(body, `lang="pt-BR"`) {
 				t.Errorf("body is not the Portuguese error page: %q", body)
 			}
 		})
