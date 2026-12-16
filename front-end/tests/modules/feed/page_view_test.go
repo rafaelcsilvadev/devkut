@@ -49,8 +49,8 @@ func TestPage_TopbarHoldsOneLogoutForm(t *testing.T) {
 	if action, _ := testutil.Attr(forms[0], "action"); action != "/logout" {
 		t.Errorf("logout form action = %q, want /logout", action)
 	}
-	if n := len(testutil.FindAll(doc, testutil.Tag("form"))); n != 1 {
-		t.Errorf("page form count = %d, want 1 (the logout form only)", n)
+	if n := len(testutil.FindAll(doc, testutil.Tag("form"))); n != 2 {
+		t.Errorf("page form count = %d, want 2 (the logout form and the composer)", n)
 	}
 }
 
@@ -130,30 +130,91 @@ func TestPage_FirstPageCardsDoNotTakeFocus(t *testing.T) {
 	}
 }
 
-func TestPage_EmptyStateShowsTheMessageAndNoListOrControl(t *testing.T) {
+func TestPage_EmptyStateShowsTheMessageInsideFeedAndNoControl(t *testing.T) {
 	ctx := testutil.SentinelContext(context.Background())
 	doc := renderPage(t, ctx, feed.ViewModel{Empty: true})
 
-	text := testutil.TextContent(doc)
-	if !strings.Contains(text, testutil.Sentinel+"feed.empty"+testutil.Sentinel) {
-		t.Error("empty state lacks the feed.empty catalog message")
+	section := byID(doc, "feed")
+	if section == nil || section.Data != "section" {
+		t.Fatal("empty feed page has no <section id=\"feed\">")
+	}
+	empty := byID(section, "feed-empty")
+	if empty == nil || empty.Data != "p" {
+		t.Fatal("<section id=\"feed\"> holds no <p id=\"feed-empty\">")
+	}
+	if got := testutil.TextContent(empty); got != testutil.Sentinel+"feed.empty"+testutil.Sentinel {
+		t.Errorf("feed-empty text = %q, want the feed.empty catalog message", got)
 	}
 	if n := len(testutil.FindAll(doc, testutil.Tag("article"))); n != 0 {
 		t.Errorf("article count = %d, want 0", n)
 	}
-	labelled := testutil.FindAll(doc, func(n *html.Node) bool {
-		label, _ := testutil.Attr(n, "aria-label")
-		return strings.Contains(label, "feed.list_label")
-	})
-	if len(labelled) != 0 {
-		t.Errorf("empty state still renders the list element (%d)", len(labelled))
-	}
-	if load := testutil.Find(doc, func(n *html.Node) bool {
-		id, _ := testutil.Attr(n, "id")
-		return id == "load-more"
-	}); load != nil {
+	if byID(doc, "load-more") != nil {
 		t.Error("empty state renders the load-more control")
 	}
+}
+
+func TestPage_NonEmptyFeedHoldsTheCardsAndNoEmptyElement(t *testing.T) {
+	doc := renderPage(t, context.Background(), pageVM("ana", "bia"))
+
+	section := byID(doc, "feed")
+	if section == nil {
+		t.Fatal("no element with id feed")
+	}
+	if got := len(testutil.FindAll(section, testutil.Tag("article"))); got != 2 {
+		t.Errorf("articles inside #feed = %d, want 2", got)
+	}
+	if byID(doc, "feed-empty") != nil {
+		t.Error("non-empty feed renders #feed-empty")
+	}
+}
+
+func TestPage_ZeroPostsWithACursorStillHasAnEmptyFeedSection(t *testing.T) {
+	doc := renderPage(t, context.Background(), feed.ViewModel{LoadMoreHref: moreHref})
+
+	section := byID(doc, "feed")
+	if section == nil {
+		t.Fatal("zero posts with a cursor lost #feed")
+	}
+	if byID(section, "feed-empty") != nil {
+		t.Error("zero posts with a cursor renders #feed-empty")
+	}
+}
+
+func TestPage_ComposerSitsBeforeTheFeed(t *testing.T) {
+	doc := renderPage(t, context.Background(), pageVM("ana"))
+
+	composer := byID(doc, "composer")
+	if composer == nil {
+		t.Fatal("feed page has no composer")
+	}
+	if composer.Data != "form" {
+		t.Errorf("composer element = <%s>, want <form>", composer.Data)
+	}
+	feedSection := byID(doc, "feed")
+	var order []string
+	testutil.Walk(doc, func(n *html.Node) {
+		if n == composer {
+			order = append(order, "composer")
+		}
+		if n == feedSection {
+			order = append(order, "feed")
+		}
+	})
+	if strings.Join(order, ",") != "composer,feed" {
+		t.Errorf("document order = %v, want composer then feed", order)
+	}
+	for p := feedSection.Parent; p != nil; p = p.Parent {
+		if p == composer {
+			t.Fatal("#feed sits inside the composer")
+		}
+	}
+}
+
+func byID(root *html.Node, id string) *html.Node {
+	return testutil.Find(root, func(n *html.Node) bool {
+		got, _ := testutil.Attr(n, "id")
+		return got == id
+	})
 }
 
 func TestPage_NonEmptyStateHasNoEmptyMessage(t *testing.T) {
@@ -180,7 +241,7 @@ func TestPage_ZeroPostsWithACursorIsNotTheEmptyState(t *testing.T) {
 	}
 }
 
-func TestPage_TabOrderIsSkipLinkThenLogoutThenLoadMore(t *testing.T) {
+func TestPage_TabOrderIsSkipLinkThenLogoutThenComposerThenLoadMore(t *testing.T) {
 	doc := renderPage(t, context.Background(), pageVM("ana", "bia"))
 
 	focusable := testutil.FindAll(doc, func(n *html.Node) bool {
@@ -202,6 +263,10 @@ func TestPage_TabOrderIsSkipLinkThenLogoutThenLoadMore(t *testing.T) {
 			got = append(got, "skip")
 		case n.Data == "a" && testutil.HasClass(n, "logo"):
 			got = append(got, "logo")
+		case n.Data == "textarea":
+			got = append(got, "textarea")
+		case n.Data == "button" && attrIs(n, "id", "post-submit"):
+			got = append(got, "publish")
 		case n.Data == "button":
 			got = append(got, "logout")
 		case n.Data == "a" && attrIs(n, "href", moreHref):
@@ -212,7 +277,7 @@ func TestPage_TabOrderIsSkipLinkThenLogoutThenLoadMore(t *testing.T) {
 			got = append(got, "other:"+n.Data)
 		}
 	}
-	want := "skip,logo,logout,more"
+	want := "skip,logo,logout,textarea,publish,more"
 	if strings.Join(got, ",") != want {
 		t.Errorf("focus order = %v, want %s (posts hold no tab stops)", got, want)
 	}
@@ -246,6 +311,10 @@ func TestPage_EveryVisibleTextComesFromTheCatalog(t *testing.T) {
 			// Post usernames and text are user data, not catalog text.
 			for _, a := range testutil.FindAll(doc, testutil.Tag("article")) {
 				a.Parent.RemoveChild(a)
+			}
+			// The counter is a number, not catalog text.
+			if counter := byID(doc, "post-counter"); counter != nil {
+				counter.Parent.RemoveChild(counter)
 			}
 			testutil.AssertSentinel(t, doc)
 		})

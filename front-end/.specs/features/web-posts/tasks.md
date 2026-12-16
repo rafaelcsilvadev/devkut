@@ -267,13 +267,13 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: page view tests for the composer and for `#feed` on an empty feed fail.
-- [ ] `GET /` markup has the composer before `<section id="feed">` in tab order: skip link, logo, logout, textarea, button, then the first post link or control.
-- [ ] An empty feed renders `<section id="feed">` holding `<p id="feed-empty">` with the `feed.empty` text and no load-more control.
-- [ ] A non-empty feed renders the cards inside `#feed` and no `#feed-empty`.
-- [ ] Existing page, fragment and handler tests are updated for the new always-present `#feed`, with no assertion weakened.
-- [ ] Quick gate passes
-- [ ] Test count: existing page tests updated + 4 new pass
+- [x] Red first: page view tests for the composer and for `#feed` on an empty feed fail.
+- [x] `GET /` markup has the composer before `<section id="feed">` in tab order: skip link, logo, logout, textarea, button, then the first post link or control.
+- [x] An empty feed renders `<section id="feed">` holding `<p id="feed-empty">` with the `feed.empty` text and no load-more control.
+- [x] A non-empty feed renders the cards inside `#feed` and no `#feed-empty`.
+- [x] Existing page, fragment and handler tests are updated for the new always-present `#feed`, with no assertion weakened.
+- [x] Quick gate passes
+- [x] Test count: existing page tests updated + 4 new pass (4 new: empty inside #feed, non-empty cards inside #feed, zero posts with cursor, composer before #feed)
 
 **Tests**: unit (render, parse, assert)
 **Gate**: quick

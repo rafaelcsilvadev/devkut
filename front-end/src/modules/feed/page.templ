@@ -6,20 +6,24 @@ import (
 	"devkurt/front-end/src/shared/layout"
 )
 
-// FeedPage renders the signed-in feed: the post list, or the empty state, then
-// the load-more control. The heading is visually hidden; the logout button sits
-// in the topbar, so tab order is skip link, logo, logout, then the control.
+// FeedPage renders the signed-in feed: the composer, then #feed holding the
+// post list or the empty message, then the load-more control. #feed always
+// exists because a new post is inserted into it. The heading is visually
+// hidden; the logout button sits in the topbar, so tab order is skip link,
+// logo, logout, the composer controls, then the load-more control.
 templ FeedPage(vm ViewModel) {
 	@layout.App(layout.PageVM{TitleKey: "feed.title", Actions: auth.LogoutAction()}) {
 		<h1 class="sr-only">{ i18n.T(ctx, "feed.title") }</h1>
-		if vm.Empty {
-			<p class="empty">{ i18n.T(ctx, "feed.empty") }</p>
-		} else {
-			<section class="stack" aria-label={ i18n.T(ctx, "feed.list_label") }>
-				for _, post := range vm.Posts {
-					@PostCard(post)
-				}
-			</section>
+		@Composer(vm.Composer)
+		<section id="feed" class="stack" aria-label={ i18n.T(ctx, "feed.list_label") }>
+			if vm.Empty {
+				<p class="empty" id="feed-empty">{ i18n.T(ctx, "feed.empty") }</p>
+			}
+			for _, post := range vm.Posts {
+				@PostCard(post)
+			}
+		</section>
+		if !vm.Empty {
 			@LoadMore(vm.LoadMoreHref)
 		}
 	}
