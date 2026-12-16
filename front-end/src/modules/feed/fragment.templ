@@ -1,0 +1,11 @@
+package feed
+
+// Fragment renders the htmx answer to "load more": the new post cards followed
+// by the next control. No document shell. The first card takes focus so a
+// keyboard reader lands on the new posts.
+templ Fragment(vm ViewModel) {
+	for i, post := range vm.Posts {
+		@postCard(post, i == 0)
+	}
+	@LoadMore(vm.LoadMoreHref)
+}

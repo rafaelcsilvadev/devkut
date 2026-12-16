@@ -41,6 +41,7 @@ templ document(vm PageVM) {
 			<title>{ i18n.T(ctx, vm.TitleKey) } · { Brand }</title>
 			<link rel="stylesheet" href="/static/styles.css"/>
 			<link rel="stylesheet" href="/static/a11y.css"/>
+			<script src="/static/htmx.min.js" defer></script>
 		</head>
 		<body>
 			<a class="skip-link" href="#main">{ i18n.T(ctx, "layout.skip_link") }</a>

@@ -286,3 +286,48 @@ func TestToastStaysEmptyAndHiddenWithoutAKey(t *testing.T) {
 		})
 	}
 }
+
+func TestShellsLoadHtmxOnce(t *testing.T) {
+	for _, name := range shells {
+		t.Run(name, func(t *testing.T) {
+			scripts := testutil.FindAll(shell(t, name), testutil.Tag("script"))
+			if len(scripts) != 1 {
+				t.Fatalf("got %d <script> elements, want exactly 1", len(scripts))
+			}
+			if src, _ := testutil.Attr(scripts[0], "src"); src != "/static/htmx.min.js" {
+				t.Errorf("script src = %q, want /static/htmx.min.js", src)
+			}
+			if _, ok := testutil.Attr(scripts[0], "defer"); !ok {
+				t.Error("script has no defer attribute")
+			}
+		})
+	}
+}
+
+func TestShellsHaveNoInlineScript(t *testing.T) {
+	for _, name := range shells {
+		t.Run(name, func(t *testing.T) {
+			for _, s := range testutil.FindAll(shell(t, name), testutil.Tag("script")) {
+				if _, ok := testutil.Attr(s, "src"); !ok {
+					t.Error("found a <script> without src (inline script)")
+				}
+				if s.FirstChild != nil {
+					t.Errorf("script has inline content: %q", s.FirstChild.Data)
+				}
+			}
+		})
+	}
+}
+
+func TestShellsLoadScriptsOnlyFromOwnHost(t *testing.T) {
+	for _, name := range shells {
+		t.Run(name, func(t *testing.T) {
+			for _, s := range testutil.FindAll(shell(t, name), testutil.Tag("script")) {
+				src, _ := testutil.Attr(s, "src")
+				if !strings.HasPrefix(src, "/") || strings.HasPrefix(src, "//") {
+					t.Errorf("script src %q points to another host", src)
+				}
+			}
+		})
+	}
+}
