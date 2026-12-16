@@ -40,5 +40,7 @@
   "feed.time.now": "agora",
   "feed.time.minutes": "há %d min",
   "feed.time.hours": "há %d h",
-  "feed.likes_label": "curtidas"
+  "feed.likes_label": "curtidas",
+  "feed.load_more": "Carregar mais",
+  "feed.error.load_more": "Não foi possível carregar mais posts. Tente de novo."
 }

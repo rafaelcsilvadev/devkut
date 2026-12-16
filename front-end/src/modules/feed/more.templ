@@ -1,0 +1,36 @@
+package feed
+
+import "devkurt/front-end/src/shared/i18n"
+
+// LoadMore renders the "load more" control: a plain link that htmx upgrades to
+// a fragment request. The wrapper is the swap target, so the answer replaces
+// the whole control. An empty href renders nothing.
+templ LoadMore(href string) {
+	if href != "" {
+		@moreControl(href, false)
+	}
+}
+
+// LoadMoreFailed is the control after a failed request: a catalog alert above
+// the same link, so the reader can retry. It never prints API text.
+templ LoadMoreFailed(href string) {
+	if href != "" {
+		@moreControl(href, true)
+	}
+}
+
+templ moreControl(href string, failed bool) {
+	<div class="more" id="load-more">
+		if failed {
+			<div class="alert" role="alert">{ i18n.T(ctx, "feed.error.load_more") }</div>
+		}
+		<a
+			class="btn btn--ghost"
+			href={ templ.SafeURL(href) }
+			hx-get={ href }
+			hx-target="#load-more"
+			hx-swap="outerHTML"
+			hx-disabled-elt="this"
+		>{ i18n.T(ctx, "feed.load_more") }</a>
+	</div>
+}

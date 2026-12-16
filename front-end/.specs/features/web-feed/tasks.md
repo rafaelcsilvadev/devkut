@@ -264,7 +264,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T7: "Load more" control and retry alert
+### T7: "Load more" control and retry alert ✅
 
 **What**: templ component for the load-more link (with htmx attributes) and the variant that shows a failure alert above it.
 **Where**: `src/modules/feed/more.templ`
@@ -279,13 +279,13 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: render tests fail.
-- [ ] With a link: one `<a href="/?cursor=…">` with class `btn btn--ghost`, `hx-get` equal to the same URL, `hx-swap="outerHTML"` and `hx-target="this"` or a wrapping element id so the control is replaced by the fragment, `hx-disabled-elt="this"`, and `hx-push-url` absent or `false`.
-- [ ] Without a link: renders nothing.
-- [ ] The failure variant renders a `role="alert"` element with catalog text and the same link; it never prints API text.
-- [ ] Catalog keys `feed.load_more` and `feed.error.load_more` added.
-- [ ] Gate check passes: quick gate command
-- [ ] Test count: >= 6 tests pass
+- [x] Red first: render tests fail.
+- [x] With a link: one `<a href="/?cursor=…">` with class `btn btn--ghost`, `hx-get` equal to the same URL, `hx-swap="outerHTML"` and `hx-target="this"` or a wrapping element id so the control is replaced by the fragment, `hx-disabled-elt="this"`, and `hx-push-url` absent or `false`.
+- [x] Without a link: renders nothing.
+- [x] The failure variant renders a `role="alert"` element with catalog text and the same link; it never prints API text.
+- [x] Catalog keys `feed.load_more` and `feed.error.load_more` added.
+- [x] Gate check passes: quick gate command
+- [x] Test count: >= 6 tests pass
 
 **Tests**: unit (render and parse)
 **Gate**: quick
