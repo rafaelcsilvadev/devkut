@@ -13,7 +13,7 @@ Lessons applied (candidates from web-foundation, used as guidance): test every t
 ---
 
 **Design**: `front-end/.specs/features/web-auth/design.md`
-**Status**: Draft
+**Status**: ✅ Complete (verified, see validation.md)
 
 All commands run from `front-end/`. Run Execute on a new branch `feat/web-auth` cut from the current branch's merged state of F1.
 

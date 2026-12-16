@@ -175,39 +175,39 @@ The web has a layout, an error page and a typed API client (F1), but no way to s
 
 | Requirement ID | Story | Phase | Status |
 |----------------|-------|-------|--------|
-| AUTH-01 | P1: Register | Specify | Pending |
-| AUTH-02 | P1: Register | Specify | Pending |
-| AUTH-03 | P1: Register | Specify | Pending |
-| AUTH-04 | P1: Register | Specify | Pending |
-| AUTH-05 | P1: Register | Specify | Pending |
-| AUTH-06 | P1: Register | Specify | Pending |
-| AUTH-07 | P1: Register | Specify | Pending |
-| AUTH-08 | P1: Register | Specify | Pending |
-| AUTH-09 | P1: Log in | Specify | Pending |
-| AUTH-10 | P1: Log in | Specify | Pending |
-| AUTH-11 | P1: Log in | Specify | Pending |
-| AUTH-12 | P1: Log in | Specify | Pending |
-| AUTH-13 | P1: Log in | Specify | Pending |
-| AUTH-14 | P1: Log in | Specify | Pending |
-| AUTH-15 | P1: Log in | Specify | Pending |
-| AUTH-16 | P1: Log in | Specify | Pending |
-| AUTH-17 | P1: Log out | Specify | Pending |
-| AUTH-18 | P1: Log out | Specify | Pending |
-| AUTH-19 | P1: Log out | Specify | Pending |
-| AUTH-20 | P1: Protect pages | Specify | Pending |
-| AUTH-21 | P1: Protect pages | Specify | Pending |
-| AUTH-22 | P1: Protect pages | Specify | Pending |
-| AUTH-23 | P1: Protect pages | Specify | Pending |
-| AUTH-24 | P1: Protect pages | Specify | Pending |
-| AUTH-25 | P1: Client IP and timeout | Specify | Pending |
-| AUTH-26 | P1: Client IP and timeout | Specify | Pending |
-| AUTH-27 | P1: Client IP and timeout | Specify | Pending |
-| AUTH-28 | P2: Hardening | Specify | Pending |
-| AUTH-29 | P2: Hardening | Specify | Pending |
-| AUTH-30 | P2: Hardening | Specify | Pending |
-| AUTH-31 | P2: Hardening | Specify | Pending |
+| AUTH-01 | P1: Register | Specify | Verified |
+| AUTH-02 | P1: Register | Specify | Verified |
+| AUTH-03 | P1: Register | Specify | Verified |
+| AUTH-04 | P1: Register | Specify | Verified |
+| AUTH-05 | P1: Register | Specify | Verified |
+| AUTH-06 | P1: Register | Specify | Verified |
+| AUTH-07 | P1: Register | Specify | Verified |
+| AUTH-08 | P1: Register | Specify | Verified |
+| AUTH-09 | P1: Log in | Specify | Verified |
+| AUTH-10 | P1: Log in | Specify | Verified |
+| AUTH-11 | P1: Log in | Specify | Verified |
+| AUTH-12 | P1: Log in | Specify | Verified |
+| AUTH-13 | P1: Log in | Specify | Verified |
+| AUTH-14 | P1: Log in | Specify | Verified |
+| AUTH-15 | P1: Log in | Specify | Verified |
+| AUTH-16 | P1: Log in | Specify | Verified |
+| AUTH-17 | P1: Log out | Specify | Verified |
+| AUTH-18 | P1: Log out | Specify | Verified |
+| AUTH-19 | P1: Log out | Specify | Verified |
+| AUTH-20 | P1: Protect pages | Specify | Verified |
+| AUTH-21 | P1: Protect pages | Specify | Verified |
+| AUTH-22 | P1: Protect pages | Specify | Verified |
+| AUTH-23 | P1: Protect pages | Specify | Verified |
+| AUTH-24 | P1: Protect pages | Specify | Verified |
+| AUTH-25 | P1: Client IP and timeout | Specify | Verified |
+| AUTH-26 | P1: Client IP and timeout | Specify | Verified |
+| AUTH-27 | P1: Client IP and timeout | Specify | Verified |
+| AUTH-28 | P2: Hardening | Specify | Verified |
+| AUTH-29 | P2: Hardening | Specify | Verified |
+| AUTH-30 | P2: Hardening | Specify | Verified |
+| AUTH-31 | P2: Hardening | Specify | Verified |
 
-**Coverage:** 31 total, 0 mapped to tasks, 31 unmapped (Specify only).
+**Coverage:** 31 total, 31 mapped to tasks, 31 verified (see validation.md).
 
 ---
 
