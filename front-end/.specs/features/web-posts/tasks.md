@@ -14,7 +14,7 @@ Lessons applied (confirmed L-006, plus candidates from earlier features used as 
 
 **Design**: skipped (user decision: no architectural choice left; the work extends `modules/feed`). Decisions live in `spec.md` (Assumptions table).
 **Spec**: `front-end/.specs/features/web-posts/spec.md`
-**Status**: Draft
+**Status**: Implemented (T1 to T12); Verifier run in progress
 
 All commands run from `front-end/`. Execute on branch `feat/web-posts` (cut from `main`, which already holds F1 to F3).
 

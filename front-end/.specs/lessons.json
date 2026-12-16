@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 13,
+  "next_id": 14,
   "lessons": [
     {
       "id": "L-001",
@@ -222,6 +222,24 @@
       ],
       "created": "2026-12-16T00:16:47Z",
       "last_seen": "2026-12-16T00:16:47Z"
+    },
+    {
+      "id": "L-013",
+      "key": "surviving_mutant::assert the full handler answer not only the view out of band swaps and companion elements need a test on the real route response",
+      "text": "Assert the full handler answer, not only the view: out-of-band swaps and companion elements need a test on the real route response.",
+      "signal": "surviving_mutant",
+      "scope": "feed",
+      "status": "candidate",
+      "features": [
+        "web-posts"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M1 handler_create.go:38 (feed)"
+      ],
+      "created": "2026-12-16T20:58:31Z",
+      "last_seen": "2026-12-16T20:58:31Z"
     }
   ]
 }
