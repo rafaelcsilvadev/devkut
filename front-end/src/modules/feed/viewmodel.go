@@ -22,19 +22,22 @@ type PostVM struct {
 }
 
 // ViewModel is the feed page ready to render. LoadMoreHref is empty when
-// there is no further page.
+// there is no further page. Composer is the post composer shown above the
+// feed.
 type ViewModel struct {
 	Posts        []PostVM
 	Empty        bool
 	LoadMoreHref string
+	Composer     ComposerVM
 }
 
 // NewViewModel builds the page ViewModel from a Page. now is the clock used
 // for the relative post times.
 func NewViewModel(page Page, now time.Time) ViewModel {
 	vm := ViewModel{
-		Posts: make([]PostVM, 0, len(page.Posts)),
-		Empty: len(page.Posts) == 0 && !page.HasMore,
+		Posts:    make([]PostVM, 0, len(page.Posts)),
+		Empty:    len(page.Posts) == 0 && !page.HasMore,
+		Composer: NewComposerVM("", "", ""),
 	}
 	for _, p := range page.Posts {
 		rel := RelativeTime(p.CreatedAt, now)

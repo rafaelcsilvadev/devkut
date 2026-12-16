@@ -239,11 +239,11 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: a ViewModel test asserting `vm.Composer.Remaining == 280` fails.
-- [ ] `NewViewModel` for a page with posts, an empty page and a page with `HasMore` all carry an empty composer.
-- [ ] Existing ViewModel tests still pass.
-- [ ] Quick gate passes
-- [ ] Test count: existing ViewModel tests + 2 new pass
+- [x] Red first: a ViewModel test asserting `vm.Composer.Remaining == 280` fails.
+- [x] `NewViewModel` for a page with posts, an empty page and a page with `HasMore` all carry an empty composer.
+- [x] Existing ViewModel tests still pass.
+- [x] Quick gate passes
+- [x] Test count: 2 new tests pass, existing ViewModel tests unchanged (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick

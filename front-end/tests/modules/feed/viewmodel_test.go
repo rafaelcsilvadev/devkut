@@ -139,3 +139,27 @@ func TestViewModel_ImportsNoNetHTTP(t *testing.T) {
 		}
 	}
 }
+
+func TestViewModel_ComposerIsEmptyOnEveryPageShape(t *testing.T) {
+	pages := map[string]feed.Page{
+		"with posts": pageWithPost("rafa", "t", vmNow, 0),
+		"empty":      {},
+		"has more":   {NextCursor: "c", HasMore: true},
+	}
+	for name, page := range pages {
+		got := feed.NewViewModel(page, vmNow).Composer
+		if got.Remaining != 280 {
+			t.Errorf("%s: Composer.Remaining = %d, want 280", name, got.Remaining)
+		}
+		if got.Text != "" || got.ErrorKey != "" || got.AlertKey != "" {
+			t.Errorf("%s: Composer = %+v, want no text, error or alert", name, got)
+		}
+	}
+}
+
+func TestViewModel_ComposerMatchesEmptyComposerVM(t *testing.T) {
+	got := feed.NewViewModel(feed.Page{}, vmNow).Composer
+	if want := feed.NewComposerVM("", "", ""); got != want {
+		t.Errorf("Composer = %+v, want %+v", got, want)
+	}
+}
