@@ -106,6 +106,7 @@ func TestValidateLogin(t *testing.T) {
 		wantFields []string
 	}{
 		{"both filled", "a@b.co", "x", nil},
+		{"whitespace password", "a@b.co", "   ", nil},
 		{"empty email", "", "x", []string{"email"}},
 		{"spaces-only email", "   ", "x", []string{"email"}},
 		{"empty password", "a@b.co", "", []string{"password"}},

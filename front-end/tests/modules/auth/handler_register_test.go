@@ -56,6 +56,23 @@ func failingAPI(t *testing.T, status int, code, message string) *testutil.FakeAP
 	})
 }
 
+func TestRegisterSendsTrimmedFieldsAndUntouchedPassword(t *testing.T) {
+	api := createdAPI(t)
+	form := url.Values{"username": {"  rafa_01  "}, "email": {" rafa@devkurt.io "}, "password": {"  supersecret  "}}
+	w := postForm(newAuthMux(t, api), "/register", form)
+
+	if w.Code != http.StatusSeeOther {
+		t.Fatalf("status = %d, want 303", w.Code)
+	}
+	calls := api.Calls()
+	if len(calls) != 1 {
+		t.Fatalf("API calls = %d, want 1", len(calls))
+	}
+	if want := `{"username":"rafa_01","email":"rafa@devkurt.io","password":"  supersecret  "}`; calls[0].Body != want {
+		t.Errorf("API body = %s, want %s", calls[0].Body, want)
+	}
+}
+
 func TestRegisterSuccessRedirectsToLogin(t *testing.T) {
 	api := createdAPI(t)
 	w := postForm(newAuthMux(t, api), "/register", validRegister())
