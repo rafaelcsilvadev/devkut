@@ -136,13 +136,13 @@ The feed page (F3) only reads. A signed-in visitor cannot publish: the API serve
 | POST-05 | P1: Publish a post | T9 | Done |
 | POST-06 | P1: Publish a post | - | Pending |
 | POST-07 | P1: Publish a post | T9 | In progress |
-| POST-08 | P1: Validate before sending | - | Pending |
-| POST-09 | P1: Validate before sending | - | Pending |
-| POST-10 | P1: Validate before sending | - | Pending |
-| POST-11 | P1: Validate before sending | - | Pending |
-| POST-12 | P1: Validate before sending | - | Pending |
-| POST-13 | P1: Validate before sending | - | Pending |
-| POST-14 | P1: Validate before sending | - | Pending |
+| POST-08 | P1: Validate before sending | T10 | Done |
+| POST-09 | P1: Validate before sending | T10 | Done |
+| POST-10 | P1: Validate before sending | T10 | Done |
+| POST-11 | P1: Validate before sending | T10 | Done |
+| POST-12 | P1: Validate before sending | T10 | Done |
+| POST-13 | P1: Validate before sending | T10 | Done |
+| POST-14 | P1: Validate before sending | T10 | Done |
 | POST-15 | P2: Fail without losing the visitor | - | Pending |
 | POST-16 | P2: Fail without losing the visitor | - | Pending |
 | POST-17 | P2: Fail without losing the visitor | - | Pending |

@@ -20,7 +20,12 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	if !readForm(w, r) {
 		return
 	}
-	text, _ := ValidatePost(r.PostFormValue("text"))
+	typed := r.PostFormValue("text")
+	text, errKey := ValidatePost(typed)
+	if errKey != "" {
+		h.invalid(w, r, typed, errKey)
+		return
+	}
 
 	ctx := apiclient.WithClientIP(r.Context(), apiclient.ClientIP(r))
 	post, err := h.model.CreatePost(ctx, session.TokenFrom(r.Context()), text)
@@ -34,6 +39,29 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+// invalid answers a text that failed validation without calling the create
+// endpoint. htmx gets the composer swapped in place; a plain form gets the 422
+// feed page with the composer showing the error and the typed text.
+func (h *Handler) invalid(w http.ResponseWriter, r *http.Request, typed, errKey string) {
+	w.Header().Set("Cache-Control", "no-store")
+	composer := NewComposerVM(typed, errKey, "")
+	if r.Header.Get("HX-Request") == "true" {
+		w.Header().Set("HX-Retarget", "#composer")
+		w.Header().Set("HX-Reswap", "outerHTML")
+		httpx.Render(w, r, http.StatusOK, Composer(composer))
+		return
+	}
+	ctx := apiclient.WithClientIP(r.Context(), apiclient.ClientIP(r))
+	page, err := h.model.GetFeed(ctx, session.TokenFrom(r.Context()), "")
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	vm := NewViewModel(page, time.Now())
+	vm.Composer = composer
+	httpx.Render(w, r, http.StatusUnprocessableEntity, FeedPage(vm))
 }
 
 // readForm parses the POST body under the size cap. It answers the 413 page

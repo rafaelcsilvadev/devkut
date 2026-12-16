@@ -358,15 +358,15 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: handler tests for empty text fail (the handler still calls the API).
-- [ ] Empty, whitespace-only and 281-code-point text make no API call to `POST /posts`.
-- [ ] With `HX-Request: true`: `200`, headers `HX-Retarget: #composer` and `HX-Reswap: outerHTML`, the composer with the catalog error and the typed text; `post.error.empty` and `post.error.too_long` each asserted by body.
-- [ ] Without the header: `422`, the full feed page (the fake API got `GET /feed`) with the composer showing the error and the typed text.
-- [ ] If the `GET /feed` of that page fails, the answer is the `503` page.
-- [ ] A request with `Content-Type: application/json` or with no `text` field is treated as empty text (POST-08 outcome).
-- [ ] Exactly 280 code points (emoji) reaches the API (POST-10).
-- [ ] Quick gate passes
-- [ ] Test count: 8 new tests pass (no silent deletions)
+- [x] Red first: handler tests for empty text fail (the handler still calls the API).
+- [x] Empty, whitespace-only and 281-code-point text make no API call to `POST /posts`.
+- [x] With `HX-Request: true`: `200`, headers `HX-Retarget: #composer` and `HX-Reswap: outerHTML`, the composer with the catalog error and the typed text; `post.error.empty` and `post.error.too_long` each asserted by body.
+- [x] Without the header: `422`, the full feed page (the fake API got `GET /feed`) with the composer showing the error and the typed text.
+- [x] If the `GET /feed` of that page fails, the answer is the `503` page.
+- [x] A request with `Content-Type: application/json` or with no `text` field is treated as empty text (POST-08 outcome).
+- [x] Exactly 280 code points (emoji) reaches the API (POST-10).
+- [x] Quick gate passes
+- [x] Test count: 8 new tests pass (no silent deletions)
 
 **Tests**: integration
 **Gate**: full
