@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"golang.org/x/net/html"
+
 	"devkurt/front-end/tests/testutil"
 )
 
@@ -71,6 +73,32 @@ func TestHandler_CreateWithHTMXAnswersTheFragment(t *testing.T) { // POST-02, PO
 	}
 }
 
+func TestHandler_CreateWithHTMXResetsTheComposerAndDeletesTheEmptyMessage(t *testing.T) { // POST-04
+	w := postForm(newFeedMux(newCreateAPI(t)), "text=hello+world", withHTMX("true"))
+
+	doc, err := html.Parse(strings.NewReader(w.Body.String()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	composer := byID(doc, "composer")
+	if composer == nil {
+		t.Fatalf("answer has no #composer: %q", w.Body.String())
+	}
+	if oob, _ := testutil.Attr(composer, "hx-swap-oob"); oob != "outerHTML" {
+		t.Errorf("composer hx-swap-oob = %q, want outerHTML", oob)
+	}
+	if got := testutil.TextContent(testutil.Find(composer, testutil.Class("counter"))); got != "280" {
+		t.Errorf("counter = %q, want 280", got)
+	}
+	empty := byID(doc, "feed-empty")
+	if empty == nil {
+		t.Fatalf("answer has no #feed-empty: %q", w.Body.String())
+	}
+	if oob, _ := testutil.Attr(empty, "hx-swap-oob"); oob != "delete" {
+		t.Errorf("feed-empty hx-swap-oob = %q, want delete", oob)
+	}
+}
+
 func TestHandler_CreateWithoutHTMXRedirectsHome(t *testing.T) { // POST-05
 	w := postForm(newFeedMux(newCreateAPI(t)), "text=hello+world")
 
@@ -104,6 +132,30 @@ func TestHandler_CreateAnswersNeverCacheAnyOutcome(t *testing.T) { // POST-07
 	for name, mutate := range cases {
 		t.Run(name, func(t *testing.T) {
 			w := postForm(newFeedMux(newCreateAPI(t)), "text=hello+world", mutate...)
+			if cc := w.Header().Get("Cache-Control"); cc != "no-store" {
+				t.Errorf("Cache-Control = %q, want no-store", cc)
+			}
+		})
+	}
+}
+
+func TestHandler_CreateErrorAnswersAreNeverCached(t *testing.T) { // POST-07
+	oversized := "text=hello&pad=" + strings.Repeat("x", 64<<10)
+	cases := map[string]struct {
+		body   string
+		mutate []func(*http.Request)
+		status int
+	}{
+		"invalid text, htmx":  {"text=+", []func(*http.Request){withHTMX("true")}, http.StatusOK},
+		"invalid text, plain": {"text=+", nil, http.StatusUnprocessableEntity},
+		"body too large":      {oversized, nil, http.StatusRequestEntityTooLarge},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			w := postForm(newFeedMux(newCreateAPI(t)), c.body, c.mutate...)
+			if w.Code != c.status {
+				t.Fatalf("status = %d, want %d", w.Code, c.status)
+			}
 			if cc := w.Header().Get("Cache-Control"); cc != "no-store" {
 				t.Errorf("Cache-Control = %q, want no-store", cc)
 			}
