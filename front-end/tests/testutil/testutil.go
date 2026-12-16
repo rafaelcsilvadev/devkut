@@ -196,7 +196,7 @@ func AuditStructure(t *testing.T, doc *html.Node, wantH1 int) {
 				t.Errorf("<a> without href is not keyboard operable")
 				continue
 			}
-		} else if n.Data != "button" {
+		} else if n.Data != "button" && n.Data != "textarea" {
 			t.Errorf("<%s> is not allowed in the layout audit", n.Data)
 			continue
 		}
@@ -220,6 +220,9 @@ func AccessibleName(n *html.Node) string {
 	if label, ok := Attr(n, "aria-label"); ok && strings.TrimSpace(label) != "" {
 		return strings.TrimSpace(label)
 	}
+	if n.Data == "textarea" {
+		return labelText(n)
+	}
 	var b strings.Builder
 	var collect func(*html.Node)
 	collect = func(m *html.Node) {
@@ -237,6 +240,28 @@ func AccessibleName(n *html.Node) string {
 	}
 	collect(n)
 	return strings.TrimSpace(b.String())
+}
+
+// labelText returns the text of the <label for> that points at the form
+// control n, or "" when it has no id or no such label. The control's own
+// content is its value, never its name.
+func labelText(n *html.Node) string {
+	id, ok := Attr(n, "id")
+	if !ok || id == "" {
+		return ""
+	}
+	root := n
+	for root.Parent != nil {
+		root = root.Parent
+	}
+	label := Find(root, func(m *html.Node) bool {
+		target, _ := Attr(m, "for")
+		return m.Data == "label" && target == id
+	})
+	if label == nil {
+		return ""
+	}
+	return strings.TrimSpace(TextContent(label))
 }
 
 // TextContent returns the concatenated text of n and its descendants.

@@ -22,37 +22,46 @@ type PostVM struct {
 }
 
 // ViewModel is the feed page ready to render. LoadMoreHref is empty when
-// there is no further page.
+// there is no further page. Composer is the post composer shown above the
+// feed.
 type ViewModel struct {
 	Posts        []PostVM
 	Empty        bool
 	LoadMoreHref string
+	Composer     ComposerVM
 }
 
 // NewViewModel builds the page ViewModel from a Page. now is the clock used
 // for the relative post times.
 func NewViewModel(page Page, now time.Time) ViewModel {
 	vm := ViewModel{
-		Posts: make([]PostVM, 0, len(page.Posts)),
-		Empty: len(page.Posts) == 0 && !page.HasMore,
+		Posts:    make([]PostVM, 0, len(page.Posts)),
+		Empty:    len(page.Posts) == 0 && !page.HasMore,
+		Composer: NewComposerVM("", "", ""),
 	}
 	for _, p := range page.Posts {
-		rel := RelativeTime(p.CreatedAt, now)
-		vm.Posts = append(vm.Posts, PostVM{
-			Initial:   initialOf(p.Username),
-			Username:  p.Username,
-			Text:      p.Text,
-			DateTime:  p.CreatedAt.Format(time.RFC3339),
-			TimeKey:   rel.Key,
-			TimeN:     rel.N,
-			TimeDate:  rel.Date,
-			LikeCount: p.LikeCount,
-		})
+		vm.Posts = append(vm.Posts, newPostVM(p, now))
 	}
 	if page.HasMore {
 		vm.LoadMoreHref = "/?cursor=" + url.QueryEscape(page.NextCursor)
 	}
 	return vm
+}
+
+// newPostVM builds one post card ViewModel. now is the clock used for the
+// relative time.
+func newPostVM(p Post, now time.Time) PostVM {
+	rel := RelativeTime(p.CreatedAt, now)
+	return PostVM{
+		Initial:   initialOf(p.Username),
+		Username:  p.Username,
+		Text:      p.Text,
+		DateTime:  p.CreatedAt.Format(time.RFC3339),
+		TimeKey:   rel.Key,
+		TimeN:     rel.N,
+		TimeDate:  rel.Date,
+		LikeCount: p.LikeCount,
+	}
 }
 
 // initialOf returns the first rune of username, upper-cased, or "" when the

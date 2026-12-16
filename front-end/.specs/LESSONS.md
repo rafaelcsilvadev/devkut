@@ -84,6 +84,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: mutant M30 src/modules/auth/handler_login.go:17 (AUTH-15) (handlers)
 - last seen: 2026-12-16T00:16:47Z
 
+### L-013 - Assert the full handler answer, not only the view: out-of-band swaps and companion elements need a test on the real route response.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `feed` · harmful: 0
+- features: web-posts
+- evidence: M1 handler_create.go:38 (feed)
+- last seen: 2026-12-16T20:58:31Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

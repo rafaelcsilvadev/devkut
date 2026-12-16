@@ -31,7 +31,8 @@ func NewHandler(m *Model, s *session.Manager) *Handler {
 // exact root: a bare "GET /" would swallow every unknown path.
 func (h *Handler) Routes() map[string]http.Handler {
 	return map[string]http.Handler{
-		"GET /{$}": http.HandlerFunc(h.feed),
+		"GET /{$}":    http.HandlerFunc(h.feed),
+		"POST /posts": http.HandlerFunc(h.create),
 	}
 }
 
