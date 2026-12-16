@@ -36,5 +36,8 @@
   "auth.alert.invalid": "Confira os dados e tente de novo.",
   "auth.alert.credentials": "E-mail ou senha inválidos.",
   "auth.alert.rate_limited": "Muitas tentativas. Tente de novo em %d s.",
-  "auth.alert.rate_limited_no_seconds": "Muitas tentativas. Tente de novo em instantes."
+  "auth.alert.rate_limited_no_seconds": "Muitas tentativas. Tente de novo em instantes.",
+  "feed.time.now": "agora",
+  "feed.time.minutes": "há %d min",
+  "feed.time.hours": "há %d h"
 }

@@ -171,7 +171,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T4: Relative post time
+### T4: Relative post time ✅
 
 **What**: Pure function that turns `created_at` and "now" into a catalog key plus a number, or a formatted date.
 **Where**: `src/modules/feed/reltime.go`
@@ -186,14 +186,14 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: boundary tests fail.
-- [ ] Age 0 s and 59 s → `agora`; 60 s → `há 1 min`; 59 min 59 s → `há 59 min`; 60 min → `há 1 h`; 23 h 59 min → `há 23 h`; 24 h → `dd/mm/aaaa`.
-- [ ] A future `created_at` (+1 s and +1 day) → `agora`.
-- [ ] The date is formatted in `America/Sao_Paulo`: `2026-12-17T02:30:00Z` prints `16/12/2026`, and a `23:59` UTC near midnight prints the local day.
-- [ ] Catalog keys `feed.time.now`, `feed.time.minutes`, `feed.time.hours` exist in `pt-BR.json`; the two with a number hold one `%d`.
-- [ ] The clock is a parameter; no `time.Now()` inside the function.
-- [ ] Gate check passes: quick gate command
-- [ ] Test count: >= 10 tests pass
+- [x] Red first: boundary tests fail.
+- [x] Age 0 s and 59 s → `agora`; 60 s → `há 1 min`; 59 min 59 s → `há 59 min`; 60 min → `há 1 h`; 23 h 59 min → `há 23 h`; 24 h → `dd/mm/aaaa`.
+- [x] A future `created_at` (+1 s and +1 day) → `agora`.
+- [x] The date is formatted in `America/Sao_Paulo`: `2026-12-17T02:30:00Z` prints `16/12/2026`, and a `23:59` UTC near midnight prints the local day.
+- [x] Catalog keys `feed.time.now`, `feed.time.minutes`, `feed.time.hours` exist in `pt-BR.json`; the two with a number hold one `%d`.
+- [x] The clock is a parameter; no `time.Now()` inside the function.
+- [x] Gate check passes: quick gate command
+- [x] Test count: >= 10 tests pass
 
 **Tests**: unit
 **Gate**: quick
