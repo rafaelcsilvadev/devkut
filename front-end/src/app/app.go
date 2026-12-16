@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"devkurt/front-end/src/modules/auth"
+	"devkurt/front-end/src/modules/feed"
 	"devkurt/front-end/src/modules/ops"
 	"devkurt/front-end/src/shared/apiclient"
 	"devkurt/front-end/src/shared/config"
@@ -63,16 +64,25 @@ func NewAuthClient(cfg config.Config) *apiclient.Client {
 	return apiclient.New(cfg.APIURL.String(), apiclient.DefaultTimeout)
 }
 
+// NewFeedClient builds the API client the feed module uses: cfg.APIURL with
+// apiclient.DefaultTimeout. Run builds the feed client only here, so the
+// timeout budget is the one tests pin.
+func NewFeedClient(cfg config.Config) *apiclient.Client {
+	return apiclient.New(cfg.APIURL.String(), apiclient.DefaultTimeout)
+}
+
 // Run serves the web on cfg.Port until ctx is cancelled, then shuts down
 // within shutdownTimeout. It returns nil after a clean shutdown.
 func Run(ctx context.Context, cfg config.Config, opts ...Option) error {
 	o := runOptions{routes: Routes(ops.NewHandler())}
-	authHandler := auth.NewHandler(
-		auth.NewModel(NewAuthClient(cfg)),
-		session.New(session.Config{Secure: cfg.CookieSecure}),
-	)
+	sessions := session.New(session.Config{Secure: cfg.CookieSecure})
+	authHandler := auth.NewHandler(auth.NewModel(NewAuthClient(cfg)), sessions)
 	for pattern, h := range authHandler.Routes() {
 		o.routes[pattern] = h
+	}
+	feedHandler := feed.NewHandler(feed.NewModel(NewFeedClient(cfg)), sessions)
+	for pattern, h := range feedHandler.Routes() {
+		o.routes[pattern] = sessions.Protect(h)
 	}
 	for _, opt := range opts {
 		opt(&o)

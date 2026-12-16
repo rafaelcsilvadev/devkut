@@ -476,7 +476,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T14: Wire the feed into the app
+### T14: Wire the feed into the app ✅
 
 **What**: Build the feed client with `apiclient.DefaultTimeout`, register the route behind `session.Protect`, and prove the whole journey through the real router.
 **Where**: `src/app/app.go` (modify)
@@ -491,15 +491,15 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: wiring tests fail (`GET /` still answers 404).
-- [ ] `NewFeedClient(cfg)` builds the client with `apiclient.DefaultTimeout`, and `Run` builds the feed client only through it (L-005, L-008); a test with a fake API slower than 5 s through `Run` gets the 503 page.
-- [ ] `GET /` without a cookie → `303` to `/login`; with `HX-Request: true` → `200` + `HX-Redirect: /login`; the fake API gets no call (FEED-23).
-- [ ] With a cookie, `GET /` reaches the handler and the API sees the cookie token as Bearer.
-- [ ] Journey: fake API holds 45 posts in three pages (20, 20, 5); loading page 1, then following `hx-get` twice with `HX-Request: true`, yields 45 distinct posts in order and a last page without a control; following plain links yields the same 45 (success criteria 1 and 2).
-- [ ] Back after logout: the feed response is `no-store`.
-- [ ] `GET /nope` still answers the 404 page; `GET /static/htmx.min.js` answers `200` through the real router.
-- [ ] Gate check passes: build gate command (`make check`)
-- [ ] Test count: >= 8 tests pass
+- [x] Red first: wiring tests fail (`GET /` still answers 404).
+- [x] `NewFeedClient(cfg)` builds the client with `apiclient.DefaultTimeout`, and `Run` builds the feed client only through it (L-005, L-008); a test with a fake API slower than 5 s through `Run` gets the 503 page.
+- [x] `GET /` without a cookie → `303` to `/login`; with `HX-Request: true` → `200` + `HX-Redirect: /login`; the fake API gets no call (FEED-23).
+- [x] With a cookie, `GET /` reaches the handler and the API sees the cookie token as Bearer.
+- [x] Journey: fake API holds 45 posts in three pages (20, 20, 5); loading page 1, then following `hx-get` twice with `HX-Request: true`, yields 45 distinct posts in order and a last page without a control; following plain links yields the same 45 (success criteria 1 and 2).
+- [x] Back after logout: the feed response is `no-store`.
+- [x] `GET /nope` still answers the 404 page; `GET /static/htmx.min.js` answers `200` through the real router.
+- [x] Gate check passes: build gate command (`make check`)
+- [x] Test count: >= 8 tests pass
 
 **Tests**: integration
 **Gate**: build
