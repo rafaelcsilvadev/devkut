@@ -179,12 +179,12 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: the ViewModel test fails because `NewComposerVM` does not exist.
-- [ ] Empty input gives `Remaining` 280, no error, no alert.
-- [ ] Typed `héllo 👍` gives `Remaining` 280 minus its rune count; 281 runes give `Remaining` -1.
-- [ ] The typed text is kept verbatim (no trim, no escape: escaping is the view's job).
-- [ ] Quick gate passes
-- [ ] Test count: 4 new tests pass (no silent deletions)
+- [x] Red first: the ViewModel test fails because `NewComposerVM` does not exist.
+- [x] Empty input gives `Remaining` 280, no error, no alert.
+- [x] Typed `héllo 👍` gives `Remaining` 280 minus its rune count; 281 runes give `Remaining` -1.
+- [x] The typed text is kept verbatim (no trim, no escape: escaping is the view's job).
+- [x] Quick gate passes
+- [x] Test count: 4 new tests pass (no silent deletions)
 
 **Tests**: unit (ViewModel without HTTP)
 **Gate**: quick
