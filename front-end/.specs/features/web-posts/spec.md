@@ -130,12 +130,12 @@ The feed page (F3) only reads. A signed-in visitor cannot publish: the API serve
 | Requirement ID | Story | Phase | Status |
 |----------------|-------|-------|--------|
 | POST-01 | P1: Publish a post | - | Pending |
-| POST-02 | P1: Publish a post | - | Pending |
-| POST-03 | P1: Publish a post | - | Pending |
+| POST-02 | P1: Publish a post | T9 | Done |
+| POST-03 | P1: Publish a post | T9 | Done |
 | POST-04 | P1: Publish a post | - | Pending |
-| POST-05 | P1: Publish a post | - | Pending |
+| POST-05 | P1: Publish a post | T9 | Done |
 | POST-06 | P1: Publish a post | - | Pending |
-| POST-07 | P1: Publish a post | - | Pending |
+| POST-07 | P1: Publish a post | T9 | In progress |
 | POST-08 | P1: Validate before sending | - | Pending |
 | POST-09 | P1: Validate before sending | - | Pending |
 | POST-10 | P1: Validate before sending | - | Pending |
@@ -147,7 +147,7 @@ The feed page (F3) only reads. A signed-in visitor cannot publish: the API serve
 | POST-16 | P2: Fail without losing the visitor | - | Pending |
 | POST-17 | P2: Fail without losing the visitor | - | Pending |
 | POST-18 | P2: Fail without losing the visitor | - | Pending |
-| POST-19 | P2: Fail without losing the visitor | - | Pending |
+| POST-19 | P2: Fail without losing the visitor | T9 | Done |
 | POST-20 | P2: Fail without losing the visitor | - | Pending |
 
 **Coverage:** 20 total, 0 mapped to tasks, 20 unmapped ⚠️

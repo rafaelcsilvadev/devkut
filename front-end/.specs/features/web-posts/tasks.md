@@ -327,14 +327,14 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: the handler test fails because the route does not exist.
-- [ ] Valid text with `HX-Request: true` answers `200` with the fragment of T8; the fake API got the trimmed text and the Bearer token.
-- [ ] Valid text without the header answers `303` with `Location: /`.
-- [ ] `HX-Request: false` or any value other than `true` is treated as no htmx (`303`).
-- [ ] Both answers carry `Cache-Control: no-store`.
-- [ ] A body above 64 KiB answers the `413` page and the fake API sees no call; a body of exactly 64 KiB is read.
-- [ ] Quick gate passes
-- [ ] Test count: 6 new tests pass (no silent deletions)
+- [x] Red first: the handler test fails because the route does not exist.
+- [x] Valid text with `HX-Request: true` answers `200` with the fragment of T8; the fake API got the trimmed text and the Bearer token.
+- [x] Valid text without the header answers `303` with `Location: /`.
+- [x] `HX-Request: false` or any value other than `true` is treated as no htmx (`303`).
+- [x] Both answers carry `Cache-Control: no-store`.
+- [x] A body above 64 KiB answers the `413` page and the fake API sees no call; a body of exactly 64 KiB is read.
+- [x] Quick gate passes
+- [x] Test count: 6 new tests pass (12 runs with subtests) (no silent deletions)
 
 **Tests**: integration (`httptest`, fake API)
 **Gate**: full

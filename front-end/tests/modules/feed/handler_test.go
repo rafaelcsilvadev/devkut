@@ -88,11 +88,13 @@ func getFeed(mux http.Handler, target string, mutate ...func(*http.Request)) *ht
 	return w
 }
 
-func TestHandler_RoutesIsTheExactRoot(t *testing.T) {
+func TestHandler_RoutesAreTheExactRootAndPostCreate(t *testing.T) {
 	h, _ := feedHandler(newFeedAPI(t, pageOne))
 	routes := h.Routes()
-	if _, ok := routes["GET /{$}"]; !ok || len(routes) != 1 {
-		t.Errorf("routes = %v, want only \"GET /{$}\"", routes)
+	_, hasRoot := routes["GET /{$}"]
+	_, hasCreate := routes["POST /posts"]
+	if !hasRoot || !hasCreate || len(routes) != 2 {
+		t.Errorf("routes = %v, want only \"GET /{$}\" and \"POST /posts\"", routes)
 	}
 }
 
