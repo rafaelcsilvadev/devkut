@@ -356,7 +356,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T10: Handler - first page and cursor page
+### T10: Handler - first page and cursor page ✅
 
 **What**: `GET /{$}` calls the Model and answers the full page (no `HX-Request`).
 **Where**: `src/modules/feed/handler.go`
@@ -371,16 +371,16 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: handler tests fail.
-- [ ] `Routes()` returns `"GET /{$}"`; `NewHandler(model, session)` mirrors the auth handler.
-- [ ] Success: `200`, `Content-Type: text/html`, `Cache-Control: no-store`, full page in order, the fake API saw one `GET /feed` with `Authorization: Bearer <token>` and no `cursor`.
-- [ ] `?cursor=abc` calls the API with `cursor=abc`; `?cursor=` (empty) and no query call it with no `cursor`; `?cursor=a+b%2Fc%3D%26x` reaches the API decoded once.
-- [ ] A cursor request without `HX-Request` answers the full page of that page only.
-- [ ] The browser's TCP peer IP reaches the API as `X-Forwarded-For`; a browser-sent `X-Forwarded-For` is not forwarded.
-- [ ] Empty feed answers `200` with the empty-state message and no control.
-- [ ] The handler never reads `GET /` for any other path: `GET /x` still answers the 404 page (router test).
-- [ ] Gate check passes: full gate command
-- [ ] Test count: >= 9 tests pass
+- [x] Red first: handler tests fail.
+- [x] `Routes()` returns `"GET /{$}"`; `NewHandler(model, session)` mirrors the auth handler.
+- [x] Success: `200`, `Content-Type: text/html`, `Cache-Control: no-store`, full page in order, the fake API saw one `GET /feed` with `Authorization: Bearer <token>` and no `cursor`.
+- [x] `?cursor=abc` calls the API with `cursor=abc`; `?cursor=` (empty) and no query call it with no `cursor`; `?cursor=a+b%2Fc%3D%26x` reaches the API decoded once.
+- [x] A cursor request without `HX-Request` answers the full page of that page only.
+- [x] The browser's TCP peer IP reaches the API as `X-Forwarded-For`; a browser-sent `X-Forwarded-For` is not forwarded.
+- [x] Empty feed answers `200` with the empty-state message and no control.
+- [x] The handler never reads `GET /` for any other path: `GET /x` still answers the 404 page (router test).
+- [x] Gate check passes: full gate command
+- [x] Test count: >= 9 tests pass
 
 **Tests**: integration (`httptest`, fake API, real mux with `session.Protect` stub that injects a token)
 **Gate**: full
