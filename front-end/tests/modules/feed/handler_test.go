@@ -1,6 +1,8 @@
 package feed_test
 
 import (
+	"bytes"
+	"context"
 	"io"
 	"log/slog"
 	"net/http"
@@ -405,5 +407,102 @@ func TestHandler_OtherBadRequestsDoNotRedirect(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// muxWithTimeout wires the feed like newFeedMux but with a short API timeout.
+func muxWithTimeout(api *feedAPI, timeout time.Duration) http.Handler {
+	sess := session.New(session.Config{})
+	h := feed.NewHandler(feed.NewModel(apiclient.New(api.URL(), timeout)), sess)
+	mux := http.NewServeMux()
+	for pattern, handler := range h.Routes() {
+		mux.Handle(pattern, sess.Protect(handler))
+	}
+	return mux
+}
+
+// failureCases lists every API failure that must end in the 503 page or the
+// retry alert, each with the mux that produces it.
+func failureCases(t *testing.T) map[string]http.Handler {
+	t.Helper()
+	unreachable := newFeedAPI(t, pageOne)
+	unreachable.Server.Close()
+	slow := &feedAPI{}
+	slow.FakeAPI = testutil.NewFakeAPI(t, func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(300 * time.Millisecond)
+	})
+	return map[string]http.Handler{
+		"unreachable":         newFeedMux(unreachable),
+		"slow":                muxWithTimeout(slow, 50*time.Millisecond),
+		"api 500":             newFeedMux(failingAPI(t, http.StatusInternalServerError, apiError("internal"))),
+		"api 429":             newFeedMux(failingAPI(t, http.StatusTooManyRequests, apiError("rate_limited"))),
+		"api 400 bad_request": newFeedMux(failingAPI(t, http.StatusBadRequest, apiError("bad_request"))),
+		"200 not json":        newFeedMux(failingAPI(t, http.StatusOK, "<html>oops</html>")),
+	}
+}
+
+func TestHandler_FailuresAnswerThe503PageForPlainRequests(t *testing.T) {
+	for name, mux := range failureCases(t) {
+		t.Run(name, func(t *testing.T) {
+			w := getFeed(mux, "/")
+			if w.Code != http.StatusServiceUnavailable {
+				t.Fatalf("status = %d, want 503", w.Code)
+			}
+			body := w.Body.String()
+			for _, key := range []string{"error.503.title", "error.503.message"} {
+				if want := i18n.T(context.Background(), key); !strings.Contains(body, want) {
+					t.Errorf("body lacks %q (%s)", want, key)
+				}
+			}
+			if !strings.Contains(body, "<html") {
+				t.Error("503 page is not in the base layout")
+			}
+			if strings.Contains(body, "api text") {
+				t.Error("API message leaked into the page")
+			}
+		})
+	}
+}
+
+func TestHandler_FailuresAnswerTheRetryAlertForHTMXLoadMore(t *testing.T) {
+	for name, mux := range failureCases(t) {
+		t.Run(name, func(t *testing.T) {
+			w := getFeed(mux, "/?cursor=c%2F1", hx("true"))
+			if w.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200", w.Code)
+			}
+			body := w.Body.String()
+			if !strings.Contains(body, `role="alert"`) {
+				t.Error("no role=alert in the answer")
+			}
+			if want := i18n.T(context.Background(), "feed.error.load_more"); !strings.Contains(body, want) {
+				t.Errorf("alert text %q missing", want)
+			}
+			if !strings.Contains(body, `href="/?cursor=c%2F1"`) || !strings.Contains(body, `hx-get="/?cursor=c%2F1"`) {
+				t.Error("retry link for the same cursor missing")
+			}
+			if strings.Contains(body, "<article") || strings.Contains(body, "<html") || strings.Contains(body, "topbar") {
+				t.Error("answer carries an article or the layout")
+			}
+			if strings.Contains(body, "api text") {
+				t.Error("API message leaked into the alert")
+			}
+		})
+	}
+}
+
+func TestHandler_FailureIsLoggedWithoutTheToken(t *testing.T) {
+	var logs bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(prev) })
+
+	getFeed(newFeedMux(failingAPI(t, http.StatusInternalServerError, apiError("internal"))), "/")
+
+	if logs.Len() == 0 {
+		t.Fatal("failure was not logged")
+	}
+	if strings.Contains(logs.String(), "tok-9") {
+		t.Errorf("log carries the token: %s", logs.String())
 	}
 }

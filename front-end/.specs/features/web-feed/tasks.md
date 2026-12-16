@@ -447,7 +447,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T13: Handler - unavailable and other API failures
+### T13: Handler - unavailable and other API failures ✅
 
 **What**: Any other failure answers the 503 page, or an inline retry alert for htmx.
 **Where**: `src/modules/feed/handler.go` (modify)
@@ -462,12 +462,12 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: failure tests fail.
-- [ ] Plain request, each of: API unreachable, API slow past the client timeout, API `500`, API `429`, API `400 bad_request`, `200` with a body that is not JSON → `503` with the Portuguese 503 page body in the base layout (assert title and message, L-002), no API `message` text leaked.
-- [ ] htmx request with the same failures → `200` with the alert (`role="alert"`) and the same load-more link; no `<article>` in the answer and no layout.
-- [ ] The failure is logged without the token.
-- [ ] Gate check passes: full gate command
-- [ ] Test count: >= 8 tests pass
+- [x] Red first: failure tests fail.
+- [x] Plain request, each of: API unreachable, API slow past the client timeout, API `500`, API `429`, API `400 bad_request`, `200` with a body that is not JSON → `503` with the Portuguese 503 page body in the base layout (assert title and message, L-002), no API `message` text leaked.
+- [x] htmx request with the same failures → `200` with the alert (`role="alert"`) and the same load-more link; no `<article>` in the answer and no layout.
+- [x] The failure is logged without the token.
+- [x] Gate check passes: full gate command
+- [x] Test count: >= 8 tests pass
 
 **Tests**: integration
 **Gate**: full

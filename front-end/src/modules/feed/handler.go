@@ -2,7 +2,9 @@ package feed
 
 import (
 	"errors"
+	"log/slog"
 	"net/http"
+	"net/url"
 	"time"
 
 	"devkurt/front-end/src/shared/apiclient"
@@ -49,7 +51,8 @@ func (h *Handler) feed(w http.ResponseWriter, r *http.Request) {
 }
 
 // fail answers a Model error: an expired session goes to /login, a rejected
-// cursor goes back to the first page, anything else gets the error page.
+// cursor goes back to the first page, anything else is "unavailable": the 503
+// page, or a retry alert when htmx was loading more.
 func (h *Handler) fail(w http.ResponseWriter, r *http.Request, err error) {
 	var apiErr *apiclient.APIError
 	if errors.As(err, &apiErr) {
@@ -62,7 +65,13 @@ func (h *Handler) fail(w http.ResponseWriter, r *http.Request, err error) {
 			return
 		}
 	}
-	errorpage.Fail(w, r, err)
+	slog.ErrorContext(r.Context(), "feed request failed", "error", err, "path", r.URL.Path)
+	if isLoadMore(r) {
+		href := "/?cursor=" + url.QueryEscape(r.URL.Query().Get("cursor"))
+		httpx.Render(w, r, http.StatusOK, LoadMoreFailed(href))
+		return
+	}
+	errorpage.Write(w, r, http.StatusServiceUnavailable)
 }
 
 // isLoadMore reports whether r is htmx asking for the next page: the exact
