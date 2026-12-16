@@ -1,0 +1,10 @@
+package feed
+
+// CreatedFragment renders the htmx answer to a published post: the new post
+// card, which htmx inserts into #feed, then two out-of-band swaps that reset
+// the composer and delete the empty-feed message. No document shell.
+templ CreatedFragment(post PostVM) {
+	@PostCard(post)
+	@composer(NewComposerVM("", "", ""), true)
+	<p id="feed-empty" hx-swap-oob="delete"></p>
+}

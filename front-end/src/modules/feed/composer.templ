@@ -9,6 +9,12 @@ import (
 // and htmx upgrades it to post into #feed. Every visible text comes from the
 // catalog; the typed text is escaped by templ.
 templ Composer(vm ComposerVM) {
+	@composer(vm, false)
+}
+
+// composer renders the form; oob marks it as an out-of-band replacement of
+// #composer, for the answer to a published post.
+templ composer(vm ComposerVM, oob bool) {
 	<form
 		class="card composer"
 		id="composer"
@@ -18,6 +24,9 @@ templ Composer(vm ComposerVM) {
 		hx-target="#feed"
 		hx-swap="afterbegin"
 		hx-disabled-elt="#post-submit"
+		if oob {
+			hx-swap-oob="outerHTML"
+		}
 		novalidate
 	>
 		<label class="sr-only" for="post-text">{ i18n.T(ctx, "post.label") }</label>

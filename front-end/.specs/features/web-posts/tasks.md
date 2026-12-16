@@ -297,13 +297,13 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: the fragment test fails because `CreatedFragment` does not exist.
-- [ ] The first element is an `<article>` with avatar initial, username, `agora`, the escaped text and like count `0`; there is no document shell.
-- [ ] An element `#composer` with `hx-swap-oob="outerHTML"` follows, empty, with counter `280` and no error.
-- [ ] An element `#feed-empty` with `hx-swap-oob="delete"` follows.
-- [ ] A text with `<script>` and line breaks is escaped and keeps its breaks in the card.
-- [ ] Quick gate passes
-- [ ] Test count: 4 new tests pass (no silent deletions)
+- [x] Red first: the fragment test fails because `CreatedFragment` does not exist.
+- [x] The first element is an `<article>` with avatar initial, username, `agora`, the escaped text and like count `0`; there is no document shell.
+- [x] An element `#composer` with `hx-swap-oob="outerHTML"` follows, empty, with counter `280` and no error.
+- [x] An element `#feed-empty` with `hx-swap-oob="delete"` follows.
+- [x] A text with `<script>` and line breaks is escaped and keeps its breaks in the card.
+- [x] Quick gate passes
+- [x] Test count: 4 new tests pass (no silent deletions)
 
 **Tests**: unit (render, parse, assert)
 **Gate**: quick
