@@ -83,7 +83,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ## Task Breakdown
 
-### T1: Vendor htmx into `static/`
+### T1: Vendor htmx into `static/` ✅
 
 **What**: Add the pinned htmx 2.x minified file so the web serves it from `/static/htmx.min.js`.
 **Where**: `static/htmx.min.js`
@@ -98,11 +98,11 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: the asset test requesting `/static/htmx.min.js` fails with 404.
-- [ ] File comes from the official htmx release (npm tarball or GitHub release), not a CDN link at runtime; the commit body records the version and the SHA-256.
-- [ ] `GET /static/htmx.min.js` answers `200` with a JavaScript content type, and the body contains the `htmx` global.
-- [ ] Gate check passes: quick gate command
-- [ ] Test count: 1 new test passes (no silent deletions)
+- [x] Red first: the asset test requesting `/static/htmx.min.js` fails with 404.
+- [x] File comes from the official htmx release (npm tarball or GitHub release), not a CDN link at runtime; the commit body records the version and the SHA-256.
+- [x] `GET /static/htmx.min.js` answers `200` with a JavaScript content type, and the body contains the `htmx` global.
+- [x] Gate check passes: quick gate command
+- [x] Test count: 1 new test passes (no silent deletions)
 
 **Tests**: unit (asset served through `frontend.Static()`)
 **Gate**: quick

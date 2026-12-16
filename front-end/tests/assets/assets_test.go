@@ -62,3 +62,16 @@ func TestStaticDoesNotExposeUIJavaScript(t *testing.T) {
 		}
 	}
 }
+
+func TestStaticServesHTMXAsJavaScript(t *testing.T) {
+	rec := get(t, "/htmx.min.js")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	if ct := rec.Header().Get("Content-Type"); !strings.Contains(ct, "javascript") {
+		t.Errorf("content type = %q, want a JavaScript type", ct)
+	}
+	if !strings.Contains(rec.Body.String(), "htmx") {
+		t.Error("body does not contain the htmx global")
+	}
+}
