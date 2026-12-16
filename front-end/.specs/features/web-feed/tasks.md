@@ -294,7 +294,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T8: htmx fragment view
+### T8: htmx fragment view ✅
 
 **What**: templ component for the htmx answer: new post cards plus the next control; the first card gets focus.
 **Where**: `src/modules/feed/fragment.templ`
@@ -309,13 +309,13 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: render tests fail.
-- [ ] Output has no `<html>`, `<head>`, `<main>` or topbar; it is the list of `<article>` elements followed by the control, in API order.
-- [ ] The first `<article>` has `tabindex="-1"` and `autofocus`; the others have neither.
-- [ ] A page with zero posts and a cursor renders only the control; zero posts and no cursor renders nothing.
-- [ ] The full-page card (T9) has no `autofocus`: the card component takes a focus flag that defaults to false.
-- [ ] Gate check passes: quick gate command
-- [ ] Test count: >= 5 tests pass
+- [x] Red first: render tests fail.
+- [x] Output has no `<html>`, `<head>`, `<main>` or topbar; it is the list of `<article>` elements followed by the control, in API order.
+- [x] The first `<article>` has `tabindex="-1"` and `autofocus`; the others have neither.
+- [x] A page with zero posts and a cursor renders only the control; zero posts and no cursor renders nothing.
+- [x] The full-page card (T9) has no `autofocus`: the card component takes a focus flag that defaults to false.
+- [x] Gate check passes: quick gate command
+- [x] Test count: >= 5 tests pass
 
 **Tests**: unit (render and parse)
 **Gate**: quick

@@ -21,8 +21,19 @@ func timeText(ctx context.Context, vm PostVM) string {
 }
 
 // PostCard renders one post as an article. The like count is read-only text.
+// It never takes focus: only the htmx fragment moves focus (see Fragment).
 templ PostCard(vm PostVM) {
-	<article class="card post">
+	@postCard(vm, false)
+}
+
+templ postCard(vm PostVM, focus bool) {
+	<article
+		class="card post"
+		if focus {
+			tabindex="-1"
+			autofocus
+		}
+	>
 		<div class="avatar" aria-hidden="true">{ vm.Initial }</div>
 		<div>
 			<div class="post__head">
