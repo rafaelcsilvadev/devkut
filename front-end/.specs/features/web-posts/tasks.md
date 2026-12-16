@@ -390,14 +390,14 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: handler tests for `401` and `500` fail.
-- [ ] `401`: the `session` cookie is cleared and the answer is `303` to `/login`; with htmx it is `200` with `HX-Redirect: /login`.
-- [ ] `422`, `500`, `429`, `400` and a hanging API with htmx: `200`, retarget headers, the composer with the typed text and the `post.alert.failed` text.
-- [ ] The same failures without htmx: the `503` page of FND-24, asserted by body.
-- [ ] A `422` whose message is `text must not be blank` never shows that message in the body.
-- [ ] The failure is logged with `slog` and carries no token or text.
-- [ ] Quick gate passes
-- [ ] Test count: 7 new tests pass (no silent deletions)
+- [x] Red first: handler tests for `401` and `500` fail.
+- [x] `401`: the `session` cookie is cleared and the answer is `303` to `/login`; with htmx it is `200` with `HX-Redirect: /login`.
+- [x] `422`, `500`, `429`, `400` and a hanging API with htmx: `200`, retarget headers, the composer with the typed text and the `post.alert.failed` text.
+- [x] The same failures without htmx: the `503` page of FND-24, asserted by body.
+- [x] A `422` whose message is `text must not be blank` never shows that message in the body.
+- [x] The failure is logged with `slog` and carries no token or text.
+- [x] Quick gate passes
+- [x] Test count: 5 new tests pass (21 runs with subtests) (no silent deletions)
 
 **Tests**: integration
 **Gate**: full

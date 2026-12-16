@@ -2,6 +2,7 @@ package feed
 
 import (
 	"errors"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -30,7 +31,7 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	ctx := apiclient.WithClientIP(r.Context(), apiclient.ClientIP(r))
 	post, err := h.model.CreatePost(ctx, session.TokenFrom(r.Context()), text)
 	if err != nil {
-		h.fail(w, r, err)
+		h.createFailed(w, r, typed, err)
 		return
 	}
 	if r.Header.Get("HX-Request") == "true" {
@@ -39,6 +40,26 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+// createFailed answers a failed create call. A 401 ends the session. Any other
+// failure is "unavailable": htmx gets the composer back with the typed text and
+// a generic alert, a plain form gets the 503 page. The API message is never shown.
+func (h *Handler) createFailed(w http.ResponseWriter, r *http.Request, typed string, err error) {
+	var apiErr *apiclient.APIError
+	if errors.As(err, &apiErr) && apiErr.Status == http.StatusUnauthorized {
+		h.session.Unauthorized(w, r)
+		return
+	}
+	slog.ErrorContext(r.Context(), "create post failed", "error", err, "path", r.URL.Path)
+	w.Header().Set("Cache-Control", "no-store")
+	if r.Header.Get("HX-Request") == "true" {
+		w.Header().Set("HX-Retarget", "#composer")
+		w.Header().Set("HX-Reswap", "outerHTML")
+		httpx.Render(w, r, http.StatusOK, Composer(NewComposerVM(typed, "", "post.alert.failed")))
+		return
+	}
+	errorpage.Write(w, r, http.StatusServiceUnavailable)
 }
 
 // invalid answers a text that failed validation without calling the create
