@@ -8,7 +8,11 @@
 
 Corroborated across multiple features. Safe to apply as guidance.
 
-_none_
+### L-006 - Write keyboard and visual-order criteria as outcomes a test can check, matching native browser behavior
+- signal: `spec_precision_gap` · recurrence: 2 feature(s) · scope: `a11y` · harmful: 0
+- features: web-foundation, web-auth
+- evidence: FND-17, FND-15 (a11y) (+1 more)
+- last seen: 2026-12-16T00:05:51Z
 
 ## Candidates (under observation - do NOT load as guidance yet)
 
@@ -44,12 +48,6 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: FND-23 src/shared/apiclient/client.go:21 (apiclient)
 - last seen: 2026-12-15T22:14:01Z
 
-### L-006 - Write keyboard and visual-order criteria as outcomes a test can check, matching native browser behavior
-- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `a11y` · harmful: 0
-- features: web-foundation
-- evidence: FND-17, FND-15 (a11y)
-- last seen: 2026-12-15T22:14:01Z
-
 ### L-007 - Test partial versions of a required response shape, such as an error object without its code, not only wholly different bodies
 - signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `apiclient` · harmful: 0
 - features: web-foundation
@@ -61,6 +59,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: web-foundation
 - evidence: FND-23 src/shared/apiclient/client.go:21 DefaultTimeout unused in production (apiclient)
 - last seen: 2026-12-15T22:27:30Z
+
+### L-009 - Write a test for every edge case the spec lists, including malformed input types such as a non-form Content-Type
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `handlers` · harmful: 0
+- features: web-auth
+- evidence: mutant M29 src/modules/auth/handler.go:44 (non-form Content-Type edge case) (handlers)
+- last seen: 2026-12-16T00:05:51Z
+
+### L-010 - When a spec fixes behavior for one query-parameter value, state and test the outcome for every other value
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `handlers` · harmful: 0
+- features: web-auth
+- evidence: AUTH-15 mutant M13 src/modules/auth/handler_login.go:17 (handlers)
+- last seen: 2026-12-16T00:05:51Z
+
+### L-011 - State and test the exact value sent downstream for padded input: which fields are trimmed and which pass through unchanged
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `handlers` · harmful: 0
+- features: web-auth
+- evidence: AUTH-02, AUTH-10; mutants M32-M35 src/modules/auth/handler.go:76,78 handler_login.go:26 viewmodel.go:55 (handlers)
+- last seen: 2026-12-16T00:16:47Z
+
+### L-012 - For an exact-match rule, include negative cases that share a prefix or suffix with the accepted value
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `handlers` · harmful: 0
+- features: web-auth
+- evidence: mutant M30 src/modules/auth/handler_login.go:17 (AUTH-15) (handlers)
+- last seen: 2026-12-16T00:16:47Z
 
 ## Quarantined (failed when applied - ignore)
 
