@@ -418,7 +418,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T12: Handler - session and cursor failures
+### T12: Handler - session and cursor failures ✅
 
 **What**: Handle API `401` and `400 invalid_cursor` for both plain and htmx requests.
 **Where**: `src/modules/feed/handler.go` (modify)
@@ -433,12 +433,12 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: failure tests fail.
-- [ ] API `401`: plain request → `303` to `/login` and `Set-Cookie` expiring `session`; htmx request → `200` with `HX-Redirect: /login` and the same expired cookie.
-- [ ] API `400` with code `invalid_cursor`: plain → `303` to `/`; htmx → `200` with `HX-Redirect: /`; the cookie is kept.
-- [ ] API `400` with code `bad_request` and `400` with a body that is not the error shape do NOT redirect (they fall to T13; assert here that no redirect headers appear).
-- [ ] Gate check passes: full gate command
-- [ ] Test count: >= 6 tests pass
+- [x] Red first: failure tests fail.
+- [x] API `401`: plain request → `303` to `/login` and `Set-Cookie` expiring `session`; htmx request → `200` with `HX-Redirect: /login` and the same expired cookie.
+- [x] API `400` with code `invalid_cursor`: plain → `303` to `/`; htmx → `200` with `HX-Redirect: /`; the cookie is kept.
+- [x] API `400` with code `bad_request` and `400` with a body that is not the error shape do NOT redirect (they fall to T13; assert here that no redirect headers appear).
+- [x] Gate check passes: full gate command
+- [x] Test count: >= 6 tests pass
 
 **Tests**: integration
 **Gate**: full

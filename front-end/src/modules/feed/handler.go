@@ -1,6 +1,7 @@
 package feed
 
 import (
+	"errors"
 	"net/http"
 	"time"
 
@@ -9,6 +10,8 @@ import (
 	"devkurt/front-end/src/shared/httpx"
 	"devkurt/front-end/src/shared/session"
 )
+
+const codeInvalidCursor = "invalid_cursor"
 
 // Handler serves the feed. It reads the cursor, calls the Model and answers
 // with a page, or with a fragment when htmx loads more.
@@ -34,7 +37,7 @@ func (h *Handler) feed(w http.ResponseWriter, r *http.Request) {
 	ctx := apiclient.WithClientIP(r.Context(), apiclient.ClientIP(r))
 	page, err := h.model.GetFeed(ctx, session.TokenFrom(r.Context()), r.URL.Query().Get("cursor"))
 	if err != nil {
-		errorpage.Fail(w, r, err)
+		h.fail(w, r, err)
 		return
 	}
 	vm := NewViewModel(page, time.Now())
@@ -43,6 +46,23 @@ func (h *Handler) feed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.Render(w, r, http.StatusOK, FeedPage(vm))
+}
+
+// fail answers a Model error: an expired session goes to /login, a rejected
+// cursor goes back to the first page, anything else gets the error page.
+func (h *Handler) fail(w http.ResponseWriter, r *http.Request, err error) {
+	var apiErr *apiclient.APIError
+	if errors.As(err, &apiErr) {
+		switch {
+		case apiErr.Status == http.StatusUnauthorized:
+			h.session.Unauthorized(w, r)
+			return
+		case apiErr.Status == http.StatusBadRequest && apiErr.Code == codeInvalidCursor:
+			session.Redirect(w, r, "/")
+			return
+		}
+	}
+	errorpage.Fail(w, r, err)
 }
 
 // isLoadMore reports whether r is htmx asking for the next page: the exact

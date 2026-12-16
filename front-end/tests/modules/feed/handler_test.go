@@ -313,3 +313,97 @@ func TestHandler_OnlyExactTrueHXRequestAnswersTheFragment(t *testing.T) {
 		})
 	}
 }
+
+// failingAPI answers every call with the given status and body.
+func failingAPI(t *testing.T, status int, body string) *feedAPI {
+	t.Helper()
+	f := &feedAPI{}
+	f.FakeAPI = testutil.NewFakeAPI(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(status)
+		_, _ = io.WriteString(w, body)
+	})
+	return f
+}
+
+func apiError(code string) string {
+	return `{"error":{"code":"` + code + `","message":"api text"}}`
+}
+
+func expiredSessionCookie(t *testing.T, w *httptest.ResponseRecorder) {
+	t.Helper()
+	for _, c := range w.Result().Cookies() {
+		if c.Name == cookieName {
+			if c.MaxAge >= 0 || c.Value != "" {
+				t.Errorf("session cookie = %+v, want expired", c)
+			}
+			return
+		}
+	}
+	t.Error("no Set-Cookie for the session cookie")
+}
+
+func TestHandler_API401EndsTheSession(t *testing.T) {
+	t.Run("plain request redirects to login", func(t *testing.T) {
+		w := getFeed(newFeedMux(failingAPI(t, http.StatusUnauthorized, apiError("unauthorized"))), "/")
+		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/login" {
+			t.Errorf("status = %d, Location = %q, want 303 to /login", w.Code, w.Header().Get("Location"))
+		}
+		expiredSessionCookie(t, w)
+	})
+	t.Run("htmx request answers HX-Redirect", func(t *testing.T) {
+		w := getFeed(newFeedMux(failingAPI(t, http.StatusUnauthorized, apiError("unauthorized"))), "/?cursor=c1", hx("true"))
+		if w.Code != http.StatusOK || w.Header().Get("HX-Redirect") != "/login" {
+			t.Errorf("status = %d, HX-Redirect = %q, want 200 with /login", w.Code, w.Header().Get("HX-Redirect"))
+		}
+		expiredSessionCookie(t, w)
+	})
+}
+
+func TestHandler_InvalidCursorGoesBackToTheFirstPage(t *testing.T) {
+	t.Run("plain request redirects to the root", func(t *testing.T) {
+		w := getFeed(newFeedMux(failingAPI(t, http.StatusBadRequest, apiError("invalid_cursor"))), "/?cursor=bad")
+		if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/" {
+			t.Errorf("status = %d, Location = %q, want 303 to /", w.Code, w.Header().Get("Location"))
+		}
+		if len(w.Result().Cookies()) != 0 {
+			t.Errorf("Set-Cookie = %v, want the session kept", w.Result().Cookies())
+		}
+	})
+	t.Run("htmx request answers HX-Redirect", func(t *testing.T) {
+		w := getFeed(newFeedMux(failingAPI(t, http.StatusBadRequest, apiError("invalid_cursor"))), "/?cursor=bad", hx("true"))
+		if w.Code != http.StatusOK || w.Header().Get("HX-Redirect") != "/" {
+			t.Errorf("status = %d, HX-Redirect = %q, want 200 with /", w.Code, w.Header().Get("HX-Redirect"))
+		}
+		if len(w.Result().Cookies()) != 0 {
+			t.Errorf("Set-Cookie = %v, want the session kept", w.Result().Cookies())
+		}
+	})
+}
+
+func TestHandler_OtherBadRequestsDoNotRedirect(t *testing.T) {
+	cases := map[string]string{
+		"bad_request code":      apiError("bad_request"),
+		"400 without the shape": "not json at all",
+	}
+	for name, body := range cases {
+		for _, htmx := range []bool{false, true} {
+			t.Run(name, func(t *testing.T) {
+				mutate := []func(*http.Request){}
+				if htmx {
+					mutate = append(mutate, hx("true"))
+				}
+				w := getFeed(newFeedMux(failingAPI(t, http.StatusBadRequest, body)), "/?cursor=c1", mutate...)
+				if loc := w.Header().Get("Location"); loc != "" {
+					t.Errorf("Location = %q, want none", loc)
+				}
+				if hr := w.Header().Get("HX-Redirect"); hr != "" {
+					t.Errorf("HX-Redirect = %q, want none", hr)
+				}
+				if w.Code == http.StatusSeeOther {
+					t.Errorf("status = %d, want no redirect", w.Code)
+				}
+			})
+		}
+	}
+}
