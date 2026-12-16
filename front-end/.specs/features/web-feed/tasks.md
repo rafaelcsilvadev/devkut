@@ -324,7 +324,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T9: Feed page view
+### T9: Feed page view ✅
 
 **What**: templ page in the signed-in layout: title, logout, post list, empty state, load-more control.
 **Where**: `src/modules/feed/page.templ`
@@ -339,15 +339,15 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: render tests fail.
-- [ ] Page uses `layout.App` with `TitleKey: "feed.title"` and `Actions` set to `auth.LogoutAction()`; the topbar holds one POST form to `/logout`.
-- [ ] Posts sit inside one element with `aria-label` from the catalog ("Feed"), in API order; the load-more control comes after that element in document order.
-- [ ] The empty state renders the catalog message, no list and no control; the non-empty state renders no empty message.
-- [ ] Tab order is: skip link, logout button, then post content, then the load-more link (assert by walking focusable elements in document order, L-006).
-- [ ] `AuditStructure` passes with one `<h1>` (visually hidden is allowed) and the page `<title>` is `feed.title` plus the brand.
-- [ ] Catalog keys `feed.title`, `feed.list_label`, `feed.empty` added.
-- [ ] Gate check passes: quick gate command
-- [ ] Test count: >= 8 tests pass
+- [x] Red first: render tests fail.
+- [x] Page uses `layout.App` with `TitleKey: "feed.title"` and `Actions` set to `auth.LogoutAction()`; the topbar holds one POST form to `/logout`.
+- [x] Posts sit inside one element with `aria-label` from the catalog ("Feed"), in API order; the load-more control comes after that element in document order.
+- [x] The empty state renders the catalog message, no list and no control; the non-empty state renders no empty message.
+- [x] Tab order is: skip link, logout button, then post content, then the load-more link (assert by walking focusable elements in document order, L-006).
+- [x] `AuditStructure` passes with one `<h1>` (visually hidden is allowed) and the page `<title>` is `feed.title` plus the brand.
+- [x] Catalog keys `feed.title`, `feed.list_label`, `feed.empty` added.
+- [x] Gate check passes: quick gate command
+- [x] Test count: >= 8 tests pass
 
 **Tests**: unit (render and parse)
 **Gate**: quick

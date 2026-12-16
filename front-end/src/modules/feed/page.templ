@@ -1,0 +1,26 @@
+package feed
+
+import (
+	"devkurt/front-end/src/modules/auth"
+	"devkurt/front-end/src/shared/i18n"
+	"devkurt/front-end/src/shared/layout"
+)
+
+// FeedPage renders the signed-in feed: the post list, or the empty state, then
+// the load-more control. The heading is visually hidden; the logout button sits
+// in the topbar, so tab order is skip link, logo, logout, then the control.
+templ FeedPage(vm ViewModel) {
+	@layout.App(layout.PageVM{TitleKey: "feed.title", Actions: auth.LogoutAction()}) {
+		<h1 class="sr-only">{ i18n.T(ctx, "feed.title") }</h1>
+		if vm.Empty {
+			<p class="empty">{ i18n.T(ctx, "feed.empty") }</p>
+		} else {
+			<section class="stack" aria-label={ i18n.T(ctx, "feed.list_label") }>
+				for _, post := range vm.Posts {
+					@PostCard(post)
+				}
+			</section>
+			@LoadMore(vm.LoadMoreHref)
+		}
+	}
+}
