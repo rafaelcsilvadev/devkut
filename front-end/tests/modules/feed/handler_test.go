@@ -237,3 +237,79 @@ func TestRouter_UnknownPathStillAnswersThe404Page(t *testing.T) {
 		t.Errorf("GET /x reached the feed API %d times, want 0", n)
 	}
 }
+
+func hx(value string) func(*http.Request) {
+	return func(r *http.Request) { r.Header.Set("HX-Request", value) }
+}
+
+func TestHandler_HTMXCursorRequestAnswersTheFragment(t *testing.T) {
+	api := newFeedAPI(t, pageOne)
+	w := getFeed(newFeedMux(api), "/?cursor=c0", hx("true"))
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", w.Code)
+	}
+	if cc := w.Header().Get("Cache-Control"); cc != "no-store" {
+		t.Errorf("Cache-Control = %q, want no-store", cc)
+	}
+	body := w.Body.String()
+	if strings.Contains(body, "<html") || strings.Contains(body, "topbar") {
+		t.Error("fragment carries the layout (<html> or topbar)")
+	}
+	if n := strings.Count(body, "<article"); n != 2 {
+		t.Errorf("articles = %d, want 2", n)
+	}
+	first, second := strings.Index(body, "first post"), strings.Index(body, "second post")
+	if first < 0 || second < first {
+		t.Errorf("post order: first at %d, second at %d, want API order", first, second)
+	}
+	open := body[strings.Index(body, "<article"):]
+	open = open[:strings.Index(open, ">")]
+	if !strings.Contains(open, `tabindex="-1"`) || !strings.Contains(open, "autofocus") {
+		t.Errorf("first article tag = %q, want tabindex=\"-1\" and autofocus", open)
+	}
+	if n := strings.Count(body, "autofocus"); n != 1 {
+		t.Errorf("autofocus count = %d, want 1 (first article only)", n)
+	}
+	if !strings.Contains(body, `href="/?cursor=c1"`) || !strings.Contains(body, `hx-get="/?cursor=c1"`) {
+		t.Error("fragment lacks the next load-more control for cursor c1")
+	}
+	if c := api.seenCursors(); len(c) != 1 || c[0] != "c0" {
+		t.Errorf("API cursors = %q, want [c0]", c)
+	}
+}
+
+func TestHandler_HTMXFragmentOfTheLastPageHasNoControl(t *testing.T) {
+	api := newFeedAPI(t, `{"posts":[{"id":"9","text":"older post","author":{"id":"u1","username":"ana"},"created_at":"2020-01-01T10:00:00Z","like_count":0,"liked_by_me":false}],"next_cursor":null}`)
+	w := getFeed(newFeedMux(api), "/?cursor=c1", hx("true"))
+
+	body := w.Body.String()
+	if w.Code != http.StatusOK || !strings.Contains(body, "older post") {
+		t.Fatalf("status = %d, want 200 with the post", w.Code)
+	}
+	if strings.Contains(body, "load-more") || strings.Contains(body, "cursor=") {
+		t.Error("last-page fragment renders a load-more control")
+	}
+}
+
+func TestHandler_HTMXWithoutCursorAnswersTheFullPage(t *testing.T) {
+	for _, target := range []string{"/", "/?cursor="} {
+		t.Run(target, func(t *testing.T) {
+			w := getFeed(newFeedMux(newFeedAPI(t, pageOne)), target, hx("true"))
+			if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "<html") {
+				t.Errorf("status = %d, html = %v, want 200 with the full page", w.Code, strings.Contains(w.Body.String(), "<html"))
+			}
+		})
+	}
+}
+
+func TestHandler_OnlyExactTrueHXRequestAnswersTheFragment(t *testing.T) {
+	for _, value := range []string{"false", "", "True", "TRUE", "1", "yes", "true "} {
+		t.Run("HX-Request="+value, func(t *testing.T) {
+			w := getFeed(newFeedMux(newFeedAPI(t, pageOne)), "/?cursor=c0", hx(value))
+			if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "<html") {
+				t.Errorf("status = %d, html = %v, want 200 with the full page", w.Code, strings.Contains(w.Body.String(), "<html"))
+			}
+		})
+	}
+}

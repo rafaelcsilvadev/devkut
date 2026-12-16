@@ -389,7 +389,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T11: Handler - htmx fragment
+### T11: Handler - htmx fragment ✅
 
 **What**: A cursor request with `HX-Request: true` answers the fragment, not the page.
 **Where**: `src/modules/feed/handler.go` (modify)
@@ -404,12 +404,12 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: fragment handler tests fail.
-- [ ] `HX-Request: true` with `?cursor=c` answers `200`, `Cache-Control: no-store`, body is the fragment (no `<html>`, no topbar), first `<article>` focused, next control present when the API returned a cursor and absent when it returned `null`.
-- [ ] `HX-Request: true` without a cursor answers the full page (the first page is never a fragment).
-- [ ] `HX-Request: false` and any other header value answer the full page (exact-match negatives, L-012).
-- [ ] Gate check passes: full gate command
-- [ ] Test count: >= 6 tests pass
+- [x] Red first: fragment handler tests fail.
+- [x] `HX-Request: true` with `?cursor=c` answers `200`, `Cache-Control: no-store`, body is the fragment (no `<html>`, no topbar), first `<article>` focused, next control present when the API returned a cursor and absent when it returned `null`.
+- [x] `HX-Request: true` without a cursor answers the full page (the first page is never a fragment).
+- [x] `HX-Request: false` and any other header value answer the full page (exact-match negatives, L-012).
+- [x] Gate check passes: full gate command
+- [x] Test count: >= 6 tests pass
 
 **Tests**: integration
 **Gate**: full

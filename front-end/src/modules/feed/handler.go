@@ -11,7 +11,7 @@ import (
 )
 
 // Handler serves the feed. It reads the cursor, calls the Model and answers
-// with a page.
+// with a page, or with a fragment when htmx loads more.
 type Handler struct {
 	model   *Model
 	session *session.Manager
@@ -37,5 +37,17 @@ func (h *Handler) feed(w http.ResponseWriter, r *http.Request) {
 		errorpage.Fail(w, r, err)
 		return
 	}
-	httpx.Render(w, r, http.StatusOK, FeedPage(NewViewModel(page, time.Now())))
+	vm := NewViewModel(page, time.Now())
+	if isLoadMore(r) {
+		httpx.Render(w, r, http.StatusOK, Fragment(vm))
+		return
+	}
+	httpx.Render(w, r, http.StatusOK, FeedPage(vm))
+}
+
+// isLoadMore reports whether r is htmx asking for the next page: the exact
+// header value "true" and a non-empty cursor. The first page is never a
+// fragment.
+func isLoadMore(r *http.Request) bool {
+	return r.Header.Get("HX-Request") == "true" && r.URL.Query().Get("cursor") != ""
 }
