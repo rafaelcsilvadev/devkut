@@ -1,0 +1,56 @@
+package feed
+
+import (
+	"devkurt/front-end/src/shared/i18n"
+	"strconv"
+)
+
+// Composer renders the post form. It works as a plain form (method and action)
+// and htmx upgrades it to post into #feed. Every visible text comes from the
+// catalog; the typed text is escaped by templ.
+templ Composer(vm ComposerVM) {
+	<form
+		class="card composer"
+		id="composer"
+		method="post"
+		action="/posts"
+		hx-post="/posts"
+		hx-target="#feed"
+		hx-swap="afterbegin"
+		hx-disabled-elt="#post-submit"
+		novalidate
+	>
+		<label class="sr-only" for="post-text">{ i18n.T(ctx, "post.label") }</label>
+		<textarea
+			class="textarea"
+			id="post-text"
+			name="text"
+			placeholder={ i18n.T(ctx, "post.placeholder") }
+			aria-describedby={ composerDescribedBy(vm) }
+			if vm.ErrorKey != "" {
+				aria-invalid="true"
+			}
+		>{ vm.Text }</textarea>
+		<span class="error field" id="post-error" style="color:var(--danger);font-size:.8rem" data-error-for="text">
+			if vm.ErrorKey != "" {
+				{ i18n.T(ctx, vm.ErrorKey) }
+			}
+		</span>
+		if vm.AlertKey != "" {
+			<div class="alert" role="alert">{ i18n.T(ctx, vm.AlertKey) }</div>
+		}
+		<div class="composer__footer">
+			<span class="counter" id="post-counter">{ strconv.Itoa(vm.Remaining) }</span>
+			<button class="btn" type="submit" id="post-submit">{ i18n.T(ctx, "post.submit") }</button>
+		</div>
+	</form>
+}
+
+// composerDescribedBy lists the counter and, when the field has an error, the
+// error element.
+func composerDescribedBy(vm ComposerVM) string {
+	if vm.ErrorKey != "" {
+		return "post-counter post-error"
+	}
+	return "post-counter"
+}

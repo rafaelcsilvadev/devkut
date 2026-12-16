@@ -208,14 +208,14 @@ T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: the view test fails because `Composer` does not exist.
-- [ ] The form has `id="composer"`, `method="post"`, `action="/posts"`, `hx-post="/posts"`, `hx-target="#feed"`, `hx-swap="afterbegin"` and `hx-disabled-elt` pointing at the submit button; markup and classes match the mock.
-- [ ] The `textarea` has a visible-to-screen-reader `<label for>` and `aria-describedby` listing the counter and, when an error exists, the error element.
-- [ ] With an error key, the `data-error-for="text"` element holds the catalog text and the textarea has `aria-invalid="true"`; with an alert key, a `role="alert"` element holds the catalog text.
-- [ ] Typed text `<script>alert(1)</script>` is escaped inside the textarea; the counter shows `Remaining`.
-- [ ] The submit button is enabled (no `disabled` attribute) and no `<script>` or inline handler exists.
-- [ ] Quick gate passes
-- [ ] Test count: 6 new tests pass (no silent deletions)
+- [x] Red first: the view test fails because `Composer` does not exist.
+- [x] The form has `id="composer"`, `method="post"`, `action="/posts"`, `hx-post="/posts"`, `hx-target="#feed"`, `hx-swap="afterbegin"` and `hx-disabled-elt` pointing at the submit button; markup and classes match the mock.
+- [x] The `textarea` has a visible-to-screen-reader `<label for>` and `aria-describedby` listing the counter and, when an error exists, the error element.
+- [x] With an error key, the `data-error-for="text"` element holds the catalog text and the textarea has `aria-invalid="true"`; with an alert key, a `role="alert"` element holds the catalog text.
+- [x] Typed text `<script>alert(1)</script>` is escaped inside the textarea; the counter shows `Remaining`.
+- [x] The submit button is enabled (no `disabled` attribute) and no `<script>` or inline handler exists.
+- [x] Quick gate passes
+- [x] Test count: 6 new tests pass (no silent deletions)
 
 **Tests**: unit (render, parse, assert)
 **Gate**: quick
