@@ -42,7 +42,7 @@ func captureLog(t *testing.T) *bytes.Buffer {
 }
 
 func TestWriteRendersLocalizedPageInTheBaseLayout(t *testing.T) {
-	for _, status := range []int{http.StatusNotFound, http.StatusInternalServerError, http.StatusServiceUnavailable} {
+	for _, status := range []int{http.StatusNotFound, http.StatusRequestEntityTooLarge, http.StatusInternalServerError, http.StatusServiceUnavailable} {
 		t.Run(fmt.Sprint(status), func(t *testing.T) {
 			rec := httptest.NewRecorder()
 

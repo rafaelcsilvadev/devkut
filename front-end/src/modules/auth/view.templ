@@ -1,0 +1,114 @@
+package auth
+
+import (
+	"context"
+	"fmt"
+
+	"devkurt/front-end/src/shared/i18n"
+	"devkurt/front-end/src/shared/layout"
+)
+
+// fieldVM describes one labelled input of an auth form.
+type fieldVM struct {
+	Name     string
+	LabelKey string
+	// HintKey is the catalog key of the hint under the input; empty shows none.
+	HintKey  string
+	ErrorKey string
+	Value    string
+	// Attrs holds the static input attributes of the mock (type, required, ...).
+	Attrs templ.Attributes
+}
+
+func (f fieldVM) describedBy() string {
+	ids := ""
+	if f.HintKey != "" {
+		ids = f.Name + "-hint"
+	}
+	if f.ErrorKey != "" {
+		if ids != "" {
+			ids += " "
+		}
+		ids += f.Name + "-error"
+	}
+	return ids
+}
+
+func (f fieldVM) invalid() string {
+	if f.ErrorKey != "" {
+		return "true"
+	}
+	return ""
+}
+
+// alertText resolves an alert key; the rate-limit text carries the seconds.
+func alertText(ctx context.Context, key string, seconds int) string {
+	text := i18n.T(ctx, key)
+	if key == AlertKeyRateLimited {
+		return fmt.Sprintf(text, seconds)
+	}
+	return text
+}
+
+templ field(f fieldVM) {
+	<div class="field">
+		<label for={ f.Name }>{ i18n.T(ctx, f.LabelKey) }</label>
+		<input
+			class="input"
+			id={ f.Name }
+			name={ f.Name }
+			{ f.Attrs... }
+			if f.Value != "" {
+				value={ f.Value }
+			}
+			if f.ErrorKey != "" {
+				aria-invalid="true"
+			}
+			if f.describedBy() != "" {
+				aria-describedby={ f.describedBy() }
+			}
+		/>
+		if f.HintKey != "" {
+			<span class="hint" id={ f.Name + "-hint" }>{ i18n.T(ctx, f.HintKey) }</span>
+		}
+		if f.ErrorKey != "" {
+			<span class="error" id={ f.Name + "-error" }>{ i18n.T(ctx, f.ErrorKey) }</span>
+		}
+	</div>
+}
+
+templ formAlert(key string, seconds int) {
+	if key != "" {
+		<div class="alert" id="form-error" role="alert">{ alertText(ctx, key, seconds) }</div>
+	}
+}
+
+// RegisterPage renders ui/register.html in the auth shell.
+templ RegisterPage(vm RegisterVM) {
+	@layout.Auth(layout.PageVM{TitleKey: "auth.register.title"}) {
+		<form class="card stack" id="register-form" method="post" action="/register" novalidate data-page="register">
+			<div>
+				<h1 class="auth__title">{ i18n.T(ctx, "auth.register.title") }</h1>
+				<p class="auth__sub">{ i18n.T(ctx, "auth.register.subtitle") }</p>
+			</div>
+			@formAlert(vm.AlertKey, vm.AlertSeconds)
+			@field(fieldVM{
+				Name: "username", LabelKey: "auth.field.username", HintKey: "auth.hint.username",
+				ErrorKey: vm.Errors["username"], Value: vm.Username,
+				Attrs: templ.Attributes{"autocomplete": "username", "required": true, "minlength": "3", "maxlength": "30"},
+			})
+			@field(fieldVM{
+				Name: "email", LabelKey: "auth.field.email",
+				ErrorKey: vm.Errors["email"], Value: vm.Email,
+				Attrs: templ.Attributes{"type": "email", "autocomplete": "email", "required": true, "maxlength": "254"},
+			})
+			@field(fieldVM{
+				Name: "password", LabelKey: "auth.field.password", HintKey: "auth.hint.password",
+				ErrorKey: vm.Errors["password"],
+				Attrs:    templ.Attributes{"type": "password", "autocomplete": "new-password", "required": true, "minlength": "8"},
+			})
+			<button class="btn btn--block" type="submit">{ i18n.T(ctx, "auth.register.submit") }</button>
+		</form>
+		<p class="auth__alt">{ i18n.T(ctx, "auth.register.have_account") } <a href="/login">{ i18n.T(ctx, "auth.register.login_link") }</a></p>
+	}
+}

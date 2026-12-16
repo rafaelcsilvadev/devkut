@@ -45,7 +45,11 @@ templ document(vm PageVM) {
 		<body>
 			<a class="skip-link" href="#main">{ i18n.T(ctx, "layout.skip_link") }</a>
 			{ children... }
-			<div class="toast" id="toast" role="status" aria-live="polite" aria-label={ i18n.T(ctx, "layout.toast_label") }></div>
+			<div class={ "toast", templ.KV("is-visible", vm.ToastKey != "") } id="toast" role="status" aria-live="polite" aria-label={ i18n.T(ctx, "layout.toast_label") }>
+				if vm.ToastKey != "" {
+					{ i18n.T(ctx, vm.ToastKey) }
+				}
+			</div>
 		</body>
 	</html>
 }

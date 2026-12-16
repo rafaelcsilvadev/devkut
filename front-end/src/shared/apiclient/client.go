@@ -29,7 +29,8 @@ func New(baseURL string, timeout time.Duration) *Client {
 }
 
 // Do sends a request to path. It encodes in as JSON when non-nil, sends token
-// as a Bearer credential when non-empty, and decodes a 2xx body into out when
+// as a Bearer credential when non-empty, forwards the browser IP from ctx as
+// X-Forwarded-For when one is set, and decodes a 2xx body into out when
 // non-nil. A status >= 400 returns *APIError. An unreachable or slow API
 // returns ErrUnavailable; a cancelled ctx returns ctx.Err().
 func (c *Client) Do(ctx context.Context, method, path, token string, in, out any) error {
@@ -51,6 +52,9 @@ func (c *Client) Do(ctx context.Context, method, path, token string, in, out any
 	}
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	if ip := clientIPFrom(ctx); ip != "" {
+		req.Header.Set("X-Forwarded-For", ip)
 	}
 
 	resp, err := c.http.Do(req)

@@ -231,3 +231,58 @@ func TestDefaultCatalogRendersPortugueseSkipLink(t *testing.T) {
 		t.Error("layout must not emit an h1")
 	}
 }
+
+const toastKey = "error.500.title"
+
+// shellWithToast renders a shell whose page asks for a toast message.
+func shellWithToast(t *testing.T, name, key string) *html.Node {
+	t.Helper()
+	ctx := testutil.SentinelContext(context.Background())
+	ctx = templ.WithChildren(ctx, text("<p>§child§</p>"))
+	vm := layout.PageVM{TitleKey: titleKey, ToastKey: key}
+	if name == "App" {
+		return testutil.RenderDoc(t, ctx, layout.App(vm))
+	}
+	return testutil.RenderDoc(t, ctx, layout.Auth(vm))
+}
+
+func TestToastShowsTheCatalogTextWhenTheKeyIsSet(t *testing.T) {
+	for _, name := range shells {
+		t.Run(name, func(t *testing.T) {
+			toast := testutil.Find(shellWithToast(t, name, toastKey), testutil.Class("toast"))
+			if toast == nil {
+				t.Fatal("no .toast element")
+			}
+			if id, _ := testutil.Attr(toast, "id"); id != "toast" {
+				t.Errorf("toast id = %q, want toast", id)
+			}
+			if role, _ := testutil.Attr(toast, "role"); role != "status" {
+				t.Errorf("toast role = %q, want status", role)
+			}
+			if !testutil.HasClass(toast, "is-visible") {
+				t.Errorf("toast classes %v lack is-visible", toast.Attr)
+			}
+			want := testutil.Sentinel + toastKey + testutil.Sentinel
+			if got := strings.TrimSpace(testutil.TextContent(toast)); got != want {
+				t.Errorf("toast text = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestToastStaysEmptyAndHiddenWithoutAKey(t *testing.T) {
+	for _, name := range shells {
+		t.Run(name, func(t *testing.T) {
+			toast := testutil.Find(shellWithToast(t, name, ""), testutil.Class("toast"))
+			if toast == nil {
+				t.Fatal("no .toast element")
+			}
+			if testutil.HasClass(toast, "is-visible") {
+				t.Errorf("toast classes %v carry is-visible with no key", toast.Attr)
+			}
+			if got := strings.TrimSpace(testutil.TextContent(toast)); got != "" {
+				t.Errorf("toast text = %q, want empty", got)
+			}
+		})
+	}
+}

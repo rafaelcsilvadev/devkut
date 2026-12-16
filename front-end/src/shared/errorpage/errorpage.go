@@ -1,4 +1,4 @@
-// Package errorpage renders the localized 404, 500 and 503 pages.
+// Package errorpage renders the localized 404, 413, 500 and 503 pages.
 package errorpage
 
 import (
@@ -18,13 +18,14 @@ type ViewModel struct {
 }
 
 var viewModels = map[int]ViewModel{
-	http.StatusNotFound:            {http.StatusNotFound, "error.404.title", "error.404.message"},
-	http.StatusInternalServerError: {http.StatusInternalServerError, "error.500.title", "error.500.message"},
-	http.StatusServiceUnavailable:  {http.StatusServiceUnavailable, "error.503.title", "error.503.message"},
+	http.StatusNotFound:              {http.StatusNotFound, "error.404.title", "error.404.message"},
+	http.StatusRequestEntityTooLarge: {http.StatusRequestEntityTooLarge, "error.413.title", "error.413.message"},
+	http.StatusInternalServerError:   {http.StatusInternalServerError, "error.500.title", "error.500.message"},
+	http.StatusServiceUnavailable:    {http.StatusServiceUnavailable, "error.503.title", "error.503.message"},
 }
 
 // Write answers with the error page for status. Any status other than 404,
-// 500 and 503 renders as 500.
+// 413, 500 and 503 renders as 500.
 func Write(w http.ResponseWriter, r *http.Request, status int) {
 	vm, ok := viewModels[status]
 	if !ok {

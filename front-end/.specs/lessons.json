@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 9,
+  "next_id": 13,
   "lessons": [
     {
       "id": "L-001",
@@ -101,17 +101,19 @@
       "text": "Write keyboard and visual-order criteria as outcomes a test can check, matching native browser behavior",
       "signal": "spec_precision_gap",
       "scope": "a11y",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "web-foundation"
+        "web-foundation",
+        "web-auth"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "FND-17, FND-15 (a11y)"
+        "FND-17, FND-15 (a11y)",
+        "AUTH-19 (Enter/Space activation) tests/modules/auth/logout_view_test.go:20 (a11y)"
       ],
       "created": "2026-12-15T22:14:01Z",
-      "last_seen": "2026-12-15T22:14:01Z"
+      "last_seen": "2026-12-16T00:05:51Z"
     },
     {
       "id": "L-007",
@@ -148,6 +150,78 @@
       ],
       "created": "2026-12-15T22:27:30Z",
       "last_seen": "2026-12-15T22:27:30Z"
+    },
+    {
+      "id": "L-009",
+      "key": "surviving_mutant::write a test for every edge case the spec lists including malformed input types such as a non form content type",
+      "text": "Write a test for every edge case the spec lists, including malformed input types such as a non-form Content-Type",
+      "signal": "surviving_mutant",
+      "scope": "handlers",
+      "status": "candidate",
+      "features": [
+        "web-auth"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "mutant M29 src/modules/auth/handler.go:44 (non-form Content-Type edge case) (handlers)"
+      ],
+      "created": "2026-12-16T00:05:51Z",
+      "last_seen": "2026-12-16T00:05:51Z"
+    },
+    {
+      "id": "L-010",
+      "key": "spec_precision_gap::when a spec fixes behavior for one query parameter value state and test the outcome for every other value",
+      "text": "When a spec fixes behavior for one query-parameter value, state and test the outcome for every other value",
+      "signal": "spec_precision_gap",
+      "scope": "handlers",
+      "status": "candidate",
+      "features": [
+        "web-auth"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "AUTH-15 mutant M13 src/modules/auth/handler_login.go:17 (handlers)"
+      ],
+      "created": "2026-12-16T00:05:51Z",
+      "last_seen": "2026-12-16T00:05:51Z"
+    },
+    {
+      "id": "L-011",
+      "key": "spec_precision_gap::state and test the exact value sent downstream for padded input which fields are trimmed and which pass through unchanged",
+      "text": "State and test the exact value sent downstream for padded input: which fields are trimmed and which pass through unchanged",
+      "signal": "spec_precision_gap",
+      "scope": "handlers",
+      "status": "candidate",
+      "features": [
+        "web-auth"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "AUTH-02, AUTH-10; mutants M32-M35 src/modules/auth/handler.go:76,78 handler_login.go:26 viewmodel.go:55 (handlers)"
+      ],
+      "created": "2026-12-16T00:16:47Z",
+      "last_seen": "2026-12-16T00:16:47Z"
+    },
+    {
+      "id": "L-012",
+      "key": "surviving_mutant::for an exact match rule include negative cases that share a prefix or suffix with the accepted value",
+      "text": "For an exact-match rule, include negative cases that share a prefix or suffix with the accepted value",
+      "signal": "surviving_mutant",
+      "scope": "handlers",
+      "status": "candidate",
+      "features": [
+        "web-auth"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "mutant M30 src/modules/auth/handler_login.go:17 (AUTH-15) (handlers)"
+      ],
+      "created": "2026-12-16T00:16:47Z",
+      "last_seen": "2026-12-16T00:16:47Z"
     }
   ]
 }
