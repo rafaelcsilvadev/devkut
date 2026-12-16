@@ -62,7 +62,7 @@ The web has a layout, an error page and a typed API client (F1), but no way to s
 **Acceptance Criteria**:
 
 1. WHEN a client requests `GET /register` THEN the web SHALL answer `200` with the form of `front-end/ui/register.html` (fields `username`, `email`, `password`, same labels, hints and attributes) rendered in the base layout with text from the catalog. <!-- AUTH-01 -->
-2. WHEN a client sends `POST /register` with valid fields and the API answers `201` THEN the web SHALL answer `303` to `/login?registered=1` and SHALL NOT set a cookie. <!-- AUTH-02 -->
+2. WHEN a client sends `POST /register` with valid fields and the API answers `201` THEN the web SHALL answer `303` to `/login?registered=1` and SHALL NOT set a cookie. The web SHALL send `username` and `email` trimmed and `password` byte for byte to the API. <!-- AUTH-02 -->
 3. IF the trimmed `username` does not match `^[a-zA-Z0-9_]{3,30}$` THEN the web SHALL answer `422`, re-render the form with a Portuguese error next to the username field, and SHALL NOT call the API. <!-- AUTH-03 -->
 4. IF the trimmed `email` is empty, longer than 254 characters, or has no `@` followed by a domain with a dot THEN the web SHALL answer `422`, re-render the form with a Portuguese error next to the email field, and SHALL NOT call the API. <!-- AUTH-04 -->
 5. IF the `password` is shorter than 8 characters or longer than 72 bytes (UTF-8) THEN the web SHALL answer `422`, re-render the form with a Portuguese error next to the password field, and SHALL NOT call the API. <!-- AUTH-05 -->
@@ -83,12 +83,12 @@ The web has a layout, an error page and a typed API client (F1), but no way to s
 **Acceptance Criteria**:
 
 1. WHEN a client requests `GET /login` THEN the web SHALL answer `200` with the form of `front-end/ui/login.html` (fields `email`, `password`, same labels and attributes) rendered in the base layout with text from the catalog. <!-- AUTH-09 -->
-2. WHEN a client sends `POST /login` with a non-empty `email` and `password` and the API answers `200` with a token THEN the web SHALL answer `303` to `/`. <!-- AUTH-10 -->
+2. WHEN a client sends `POST /login` with a non-empty `email` and `password` and the API answers `200` with a token THEN the web SHALL answer `303` to `/`. The web SHALL send `email` trimmed and `password` byte for byte (a whitespace-only password is not empty) to the API. <!-- AUTH-10 -->
 3. WHEN the web answers a successful login THEN it SHALL set the cookie `session` to the token with `HttpOnly`, `SameSite=Lax`, `Path=/` and `Max-Age=86400`. <!-- AUTH-11 -->
 4. WHERE `COOKIE_SECURE=true` the web SHALL add the `Secure` attribute to the `session` cookie. <!-- AUTH-12 -->
 5. IF `email` or `password` is empty after trimming the email THEN the web SHALL answer `422`, re-render the form with a Portuguese error next to each empty field, and SHALL NOT call the API. <!-- AUTH-13 -->
 6. IF the API answers `401` with code `invalid_credentials` THEN the web SHALL answer `401`, re-render the form with one Portuguese form-level alert that does not say which field was wrong, and SHALL NOT set a cookie. <!-- AUTH-14 -->
-7. WHEN a client requests `GET /login?registered=1` THEN the web SHALL show the Portuguese message "account created" inside the `role="status"` toast element. <!-- AUTH-15 -->
+7. WHEN a client requests `GET /login?registered=1` THEN the web SHALL show the Portuguese message "account created" inside the `role="status"` toast element, and SHALL show no toast for any other value of `registered` or when it is absent. <!-- AUTH-15 -->
 8. IF the API answers `429` on login or register THEN the web SHALL answer `429` and re-render the form with a Portuguese form-level alert that states the `Retry-After` seconds. <!-- AUTH-16 -->
 
 **Independent Test**: Against a fake API, log in and read `Set-Cookie`; repeat with `COOKIE_SECURE=true`; make the fake answer `401` and `429 Retry-After: 30` and read the alerts.
@@ -105,7 +105,7 @@ The web has a layout, an error page and a typed API client (F1), but no way to s
 
 1. WHEN a client sends `POST /logout` THEN the web SHALL answer `303` to `/login` with a `session` cookie of `Max-Age=0`, `Path=/`, `HttpOnly`, whether or not the request had a cookie, and SHALL NOT call the API. <!-- AUTH-17 -->
 2. WHEN a client requests `GET /logout` THEN the web SHALL answer `405` and SHALL keep the cookie. <!-- AUTH-18 -->
-3. The web SHALL provide a `LogoutAction` component that renders a `POST /logout` form with a button, activated by Enter or Space, and a Portuguese accessible name from the catalog. <!-- AUTH-19 -->
+3. The web SHALL provide a `LogoutAction` component that renders a `POST /logout` form with one `<button type="submit">` (native Enter/Space activation) and a Portuguese accessible name from the catalog. <!-- AUTH-19 -->
 
 **Independent Test**: `curl -X POST /logout` shows the expiring cookie and `303`; `curl /logout` shows `405`; render `LogoutAction` and check the form.
 

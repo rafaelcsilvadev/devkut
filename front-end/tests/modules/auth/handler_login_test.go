@@ -76,6 +76,23 @@ func TestLoginSuccessSetsCookieAndRedirects(t *testing.T) {
 	}
 }
 
+func TestLoginSendsTrimmedEmailAndUntouchedPassword(t *testing.T) {
+	api := tokenAPI(t)
+	form := url.Values{"email": {" rafa@devkurt.io "}, "password": {"   "}}
+	w := postForm(newAuthMux(t, api), "/login", form)
+
+	if w.Code != http.StatusSeeOther {
+		t.Fatalf("status = %d, want 303", w.Code)
+	}
+	calls := api.Calls()
+	if len(calls) != 1 {
+		t.Fatalf("API calls = %d, want 1", len(calls))
+	}
+	if want := `{"email":"rafa@devkurt.io","password":"   "}`; calls[0].Body != want {
+		t.Errorf("API body = %s, want %s", calls[0].Body, want)
+	}
+}
+
 func TestLoginSecureCookie(t *testing.T) {
 	w := postForm(newSecureAuthMux(t, tokenAPI(t)), "/login", validLogin())
 
@@ -231,6 +248,13 @@ func TestLoginPageToastAndRedirect(t *testing.T) {
 		t.Errorf("registered=1: status %d, toast missing", w.Code)
 	}
 
+	for _, path := range []string{"/login?registered=0", "/login?registered=yes", "/login?registered=", "/login?registered=10", "/login?registered=1x"} {
+		w = get(mux, path)
+		if w.Code != http.StatusOK || strings.Contains(w.Body.String(), "Conta criada") {
+			t.Errorf("%s: status %d or toast present, want no toast", path, w.Code)
+		}
+	}
+
 	w = get(mux, "/login")
 	if w.Code != http.StatusOK || strings.Contains(w.Body.String(), "Conta criada") {
 		t.Errorf("plain /login: status %d or toast present", w.Code)
@@ -269,5 +293,42 @@ func TestLoginForwardsPeerIP(t *testing.T) {
 	calls := api.Calls()
 	if len(calls) != 1 || calls[0].ForwardedFor != "203.0.113.7" {
 		t.Errorf("API X-Forwarded-For = %+v, want 203.0.113.7", calls)
+	}
+}
+
+func TestAuthPostWithNonFormContentTypeAnswers422WithoutCallingAPI(t *testing.T) {
+	cases := []struct {
+		path string
+		want []string
+	}{
+		{"/login", []string{"Informe seu e-mail.", "Informe sua senha."}},
+		{"/register", []string{"Use de 3 a 30 caracteres: letras sem acento, números ou _.", "Informe um e-mail válido."}},
+	}
+	bodies := map[string]string{
+		"application/json": `{"email":"rafa@devkurt.io","username":"rafa_01","password":"supersecret"}`,
+		"text/plain":       "email=rafa%40devkurt.io&username=rafa_01&password=supersecret",
+	}
+	for _, tc := range cases {
+		for contentType, body := range bodies {
+			t.Run(tc.path+" "+contentType, func(t *testing.T) {
+				api := tokenAPI(t)
+				req := httptest.NewRequest(http.MethodPost, tc.path, strings.NewReader(body))
+				req.Header.Set("Content-Type", contentType)
+				w := httptest.NewRecorder()
+				newAuthMux(t, api).ServeHTTP(w, req)
+
+				if w.Code != http.StatusUnprocessableEntity {
+					t.Fatalf("status = %d, want 422", w.Code)
+				}
+				for _, msg := range tc.want {
+					if !strings.Contains(w.Body.String(), msg) {
+						t.Errorf("body lacks %q", msg)
+					}
+				}
+				if n := len(api.Calls()); n != 0 {
+					t.Errorf("API hits = %d, want 0", n)
+				}
+			})
+		}
 	}
 }
