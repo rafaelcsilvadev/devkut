@@ -140,7 +140,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T3: Feed Model
+### T3: Feed Model ✅
 
 **What**: `GetFeed(ctx, token, cursor)` calls `GET /feed` and returns a typed page.
 **Where**: `src/modules/feed/model.go`
@@ -155,14 +155,14 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: the Model tests fail to compile or fail on assertions.
-- [ ] Returns `Page{Posts []Post, NextCursor string, HasMore bool}`; `Post` carries `ID`, `Text`, `Username`, `CreatedAt time.Time`, `LikeCount int`, `LikedByMe bool`.
-- [ ] Empty `cursor` sends no `cursor` query; a non-empty cursor is sent URL-encoded and arrives decoded once at the fake API, including `+`, `/`, `=` and `&`.
-- [ ] Sends the token as `Authorization: Bearer` and forwards `X-Forwarded-For` from the context IP.
-- [ ] `posts: null` decodes to an empty slice; `next_cursor: null` gives `HasMore == false`; a string gives `HasMore == true` with the value unchanged.
-- [ ] API errors come back as `*apiclient.APIError` with status and code; a dead server returns `ErrUnavailable`; a body that is not JSON returns an error that is neither.
-- [ ] Gate check passes: quick gate command
-- [ ] Test count: >= 9 tests pass
+- [x] Red first: the Model tests fail to compile or fail on assertions.
+- [x] Returns `Page{Posts []Post, NextCursor string, HasMore bool}`; `Post` carries `ID`, `Text`, `Username`, `CreatedAt time.Time`, `LikeCount int`, `LikedByMe bool`.
+- [x] Empty `cursor` sends no `cursor` query; a non-empty cursor is sent URL-encoded and arrives decoded once at the fake API, including `+`, `/`, `=` and `&`.
+- [x] Sends the token as `Authorization: Bearer` and forwards `X-Forwarded-For` from the context IP.
+- [x] `posts: null` decodes to an empty slice; `next_cursor: null` gives `HasMore == false`; a string gives `HasMore == true` with the value unchanged.
+- [x] API errors come back as `*apiclient.APIError` with status and code; a dead server returns `ErrUnavailable`; a body that is not JSON returns an error that is neither.
+- [x] Gate check passes: quick gate command
+- [x] Test count: >= 9 tests pass
 
 **Tests**: unit (against `httptest`)
 **Gate**: quick
