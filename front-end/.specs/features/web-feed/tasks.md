@@ -111,7 +111,7 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T2: Load htmx from the base layout
+### T2: Load htmx from the base layout ✅
 
 **What**: Add `<script src="/static/htmx.min.js" defer>` to the shared document head, with no inline script.
 **Where**: `src/shared/layout/layout.templ` (modify)
@@ -126,12 +126,12 @@ T9 → T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] Red first: a layout test asserting the script tag fails.
-- [ ] Both shells (`App` and `Auth`) render exactly one `<script>` and it has `src="/static/htmx.min.js"` and `defer`.
-- [ ] No `<script>` without `src` exists in either shell, and no `src` points to another host.
-- [ ] Existing layout tests still pass, including the skip-link-first rule.
-- [ ] Gate check passes: quick gate command
-- [ ] Test count: existing layout tests + 3 new pass
+- [x] Red first: a layout test asserting the script tag fails.
+- [x] Both shells (`App` and `Auth`) render exactly one `<script>` and it has `src="/static/htmx.min.js"` and `defer`.
+- [x] No `<script>` without `src` exists in either shell, and no `src` points to another host.
+- [x] Existing layout tests still pass, including the skip-link-first rule.
+- [x] Gate check passes: quick gate command
+- [x] Test count: existing layout tests + 3 new pass
 
 **Tests**: unit
 **Gate**: quick
