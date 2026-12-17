@@ -68,11 +68,15 @@
 
 ## Handoff
 
-- **Feature**: web-auth (F2)
-- **Phase / Task**: Spec confirmed, Design approved (option A), Tasks drafted (T1-T18); waiting for tasks approval
-- **Completed**: `spec.md` (31 ACs, 4 assumptions confirmed), `design.md`, AD-008, AD-009
-- **Next step**: user approves `tasks.md`, then Execute on a new branch; ask before push and PR
+- **Feature**: web-wrap-up (F6), the last feature of the roadmap
+- **Phase / Task**: Execute closed. T1-T18 done; Verifier iteration 7 PASS; PR #20 merged into `main` (`3ef901d`)
+- **Completed**: F1-F6. `docker compose up --build` starts postgres, api and web; root README, `go.work` and `TRUST_FORWARDED_FOR` on the api are in place
+- **Next step**: none planned; pick a follow-up below
 - **Blockers**: none
-- **Carry-forward**: AUTH-27 asserts FND-23 wiring; F3 places `LogoutAction` and wraps routes with `session.Protect`; F6 sets `TRUST_FORWARDED_FOR=true` on the back-end and `COOKIE_SECURE` on the web
-- **Open items for the user**: manual UAT in a browser (toast visibility after register, keyboard path on login and register); brand text contrast about 4.0:1 on white
-- **Uncommitted files**: `front-end/.specs/features/web-auth/*`, `front-end/.specs/STATE.md`
+- **Carry-forward**: none
+- **Open items for the user**:
+  - manual UAT in a browser (LIKE-13, LIKE-18, keyboard path on login and register); brand text contrast about 4.0:1 on white
+  - residual test risk accepted in `web-wrap-up/validation.md`: Dockerfile wiring (build output path vs `COPY`, `ENTRYPOINT`, `COPY . .`, base image tag) needs a real `docker build`
+  - CI has no front-end job (`make check` runs only locally); out of scope for F6, a follow-up feature
+  - `go.work.sum` is untracked: commit it or add it to `.gitignore`
+- **Uncommitted files**: none

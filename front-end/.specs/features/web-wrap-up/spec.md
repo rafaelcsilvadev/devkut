@@ -94,21 +94,21 @@ The web (F1–F5) runs only with `make run`, and the root `docker-compose.yml` s
 
 | Requirement ID | Story | Status |
 |----------------|-------|--------|
-| OPS-01 | Run everything with one command | Done |
-| OPS-02 | Run everything with one command | Done |
-| OPS-03 | Run everything with one command | Done |
-| OPS-04 | Run everything with one command | Done |
-| OPS-05 | Run everything with one command | Done |
-| OPS-06 | Run everything with one command | Done |
-| OPS-07 | Run everything with one command | Done |
-| OPS-08 | Real client IP reaches the login limit | Done |
-| OPS-09 | Real client IP reaches the login limit | Done |
-| OPS-10 | README and workspace | Done |
-| OPS-11 | README and workspace | Done |
-| OPS-12 | README and workspace | Done |
-| OPS-13 | README and workspace | Done |
-| OPS-14 | README and workspace | Done |
-| OPS-15 | Config failure | Done |
+| OPS-01 | Run everything with one command | Verified |
+| OPS-02 | Run everything with one command | Verified |
+| OPS-03 | Run everything with one command | Verified |
+| OPS-04 | Run everything with one command | Verified |
+| OPS-05 | Run everything with one command | Verified |
+| OPS-06 | Run everything with one command | Verified |
+| OPS-07 | Run everything with one command | Verified |
+| OPS-08 | Real client IP reaches the login limit | Verified |
+| OPS-09 | Real client IP reaches the login limit | Verified |
+| OPS-10 | README and workspace | Verified |
+| OPS-11 | README and workspace | Verified |
+| OPS-12 | README and workspace | Verified |
+| OPS-13 | README and workspace | Verified |
+| OPS-14 | README and workspace | Verified |
+| OPS-15 | Config failure | Verified |
 
 ## Success Criteria
 
