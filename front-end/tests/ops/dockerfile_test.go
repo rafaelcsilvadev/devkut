@@ -29,10 +29,43 @@ func TestDockerfile_BuildsWebCommand(t *testing.T) {
 	}
 }
 
-func TestDockerfile_RuntimeIsNonRoot(t *testing.T) {
-	df := readRepoFile(t, dockerfilePath)
-	if !strings.Contains(df, "FROM gcr.io/distroless/static-debian12:nonroot") {
-		t.Error("runtime image is not distroless static nonroot")
+const runtimeImage = "gcr.io/distroless/static-debian12:nonroot"
+
+// runtimeStage returns the last stage of a Dockerfile, starting at its last
+// FROM line. Earlier stages do not ship, so runtime properties belong here.
+func runtimeStage(df string) string {
+	lines := strings.Split(df, "\n")
+	last := 0
+	for i, line := range lines {
+		fields := strings.Fields(line)
+		if len(fields) > 0 && strings.EqualFold(fields[0], "FROM") {
+			last = i
+		}
+	}
+	return strings.Join(lines[last:], "\n")
+}
+
+func TestDockerfile_RuntimeStageIsNonRootImage(t *testing.T) {
+	stage := runtimeStage(readRepoFile(t, dockerfilePath))
+	first := strings.SplitN(strings.TrimSpace(stage), "\n", 2)[0]
+	if strings.TrimSpace(first) != "FROM "+runtimeImage {
+		t.Errorf("last stage starts with %q, want FROM %s", first, runtimeImage)
+	}
+}
+
+func TestRuntimeStage_AnchorsOnLastFrom(t *testing.T) {
+	cases := []struct {
+		name, df, wantFirst string
+	}{
+		{"distroless last", "FROM golang AS build\nRUN x\nFROM " + runtimeImage + "\nEXPOSE 3000\n", "FROM " + runtimeImage},
+		{"extra alpine stage after", "FROM golang AS build\nFROM " + runtimeImage + "\nFROM alpine:3.20\nENTRYPOINT [\"/web\"]\n", "FROM alpine:3.20"},
+		{"single stage", "FROM scratch\nEXPOSE 1\n", "FROM scratch"},
+	}
+	for _, c := range cases {
+		first := strings.SplitN(strings.TrimSpace(runtimeStage(c.df)), "\n", 2)[0]
+		if first != c.wantFirst {
+			t.Errorf("%s: last stage starts with %q, want %q", c.name, first, c.wantFirst)
+		}
 	}
 }
 
@@ -85,10 +118,10 @@ func TestDisallowedUserLines_AllowlistCatchesEverySpelling(t *testing.T) {
 	}
 }
 
-func TestDockerfile_ExposesPort3000(t *testing.T) {
-	df := readRepoFile(t, dockerfilePath)
-	if !strings.Contains(df, "EXPOSE 3000") {
-		t.Error("Dockerfile does not EXPOSE 3000")
+func TestDockerfile_RuntimeStageExposesPort3000(t *testing.T) {
+	stage := runtimeStage(readRepoFile(t, dockerfilePath))
+	if !strings.Contains(stage, "EXPOSE 3000") {
+		t.Error("runtime stage does not EXPOSE 3000")
 	}
 }
 
