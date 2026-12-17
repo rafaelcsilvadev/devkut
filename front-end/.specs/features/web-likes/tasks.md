@@ -343,11 +343,11 @@ T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Red first: the layout test fails on the missing tag.
-- [ ] The head has `<script src="/static/likes.js" defer>` after the htmx tag and before nothing else that reorders it; no inline `<script>` and no `hx-on` attribute exists in any rendered feed page (asserted on a full page render).
-- [ ] `GET /static/likes.js` through the router answers `200` with the file body and a JavaScript content type, and the CSP header still reads `default-src 'self'; style-src 'self' 'unsafe-inline'`.
-- [ ] Quick gate passes
-- [ ] Test count: at least 3 new tests pass (no silent deletions)
+- [x] Red first: the layout test fails on the missing tag.
+- [x] The head has `<script src="/static/likes.js" defer>` after the htmx tag and before nothing else that reorders it; no inline `<script>` and no `hx-on` attribute exists in any rendered feed page (asserted on a full page render).
+- [x] `GET /static/likes.js` through the router answers `200` with the file body and a JavaScript content type, and the CSP header still reads `default-src 'self'; style-src 'self' 'unsafe-inline'`.
+- [x] Quick gate passes
+- [x] Test count: at least 3 new tests pass (no silent deletions)
 
 **Tests**: unit (render) and integration (static route)
 **Gate**: full

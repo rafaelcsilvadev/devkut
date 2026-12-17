@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 
@@ -190,5 +191,54 @@ func TestLikeRoutesRejectGET(t *testing.T) {
 				t.Errorf("API hits = %d, want 0", n)
 			}
 		})
+	}
+}
+
+// LIKE-14: the feed page loads likes.js with no inline script and no hx-on attribute.
+func TestFeedPageLoadsLikesScriptWithoutInlineScriptOrHxOn(t *testing.T) {
+	t.Parallel()
+	web := startWeb(t, likesAPI(t).URL(), false)
+
+	resp, body := feedGet(t, web, "/", true, nil)
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET / = %d, want 200", resp.StatusCode)
+	}
+	htmxAt := strings.Index(body, `<script src="/static/htmx.min.js" defer></script>`)
+	likesAt := strings.Index(body, `<script src="/static/likes.js" defer></script>`)
+	if htmxAt < 0 || likesAt < 0 || likesAt < htmxAt {
+		t.Errorf("head scripts: htmx at %d, likes at %d; want likes.js after htmx", htmxAt, likesAt)
+	}
+	if n := strings.Count(body, "<script"); n != 2 {
+		t.Errorf("page has %d <script> tags, want 2 (no inline script)", n)
+	}
+	if strings.Contains(body, "hx-on") {
+		t.Error("page holds an hx-on attribute")
+	}
+}
+
+// LIKE-14: the router serves likes.js as JavaScript under the unchanged CSP.
+func TestRouterServesLikesScriptUnderTheSameCSP(t *testing.T) {
+	t.Parallel()
+	want, err := os.ReadFile("../../static/likes.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	web := startWeb(t, likesAPI(t).URL(), false)
+
+	resp, body := feedGet(t, web, "/static/likes.js", false, nil)
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("GET /static/likes.js = %d, want 200", resp.StatusCode)
+	}
+	if body != string(want) {
+		t.Error("/static/likes.js body differs from static/likes.js")
+	}
+	if ct := resp.Header.Get("Content-Type"); !strings.Contains(ct, "javascript") {
+		t.Errorf("Content-Type = %q, want a JavaScript type", ct)
+	}
+	const csp = "default-src 'self'; style-src 'self' 'unsafe-inline'"
+	if got := resp.Header.Get("Content-Security-Policy"); got != csp {
+		t.Errorf("Content-Security-Policy = %q, want %q", got, csp)
 	}
 }
