@@ -1,0 +1,40 @@
+package likes
+
+import (
+	"fmt"
+
+	"devkurt/front-end/src/shared/i18n"
+)
+
+// Button renders the like form of one post. The form posts to ActionPath, the
+// action the next click performs; likes.js flips state from the data-
+// attributes, which carry both URLs and the catalog texts.
+templ Button(vm ButtonVM) {
+	<form
+		id={ "like-" + vm.PostID }
+		class="like-form"
+		method="post"
+		action={ templ.SafeURL(vm.ActionPath) }
+		hx-post={ vm.ActionPath }
+		hx-swap="none"
+		hx-disabled-elt={ "#like-btn-" + vm.PostID }
+		data-like
+		data-like-url={ "/posts/" + vm.PostID + "/like" }
+		data-unlike-url={ "/posts/" + vm.PostID + "/unlike" }
+		data-label-add={ i18n.T(ctx, "like.add") }
+		data-label-remove={ i18n.T(ctx, "like.remove") }
+		data-failed={ i18n.T(ctx, "like.alert.failed") }
+	>
+		<button
+			id={ "like-btn-" + vm.PostID }
+			class="like"
+			type="submit"
+			aria-pressed={ fmt.Sprint(vm.Liked) }
+		>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9C1.2 8.9 3 5.5 6.3 5.5c2 0 3.5 1.1 4.2 2.5.4.8 1.6.8 2 0 .7-1.4 2.2-2.5 4.2-2.5 3.3 0 5.1 3.4 3.6 6.5C19 16.6 12 21 12 21z"></path></svg>
+			<span class="like__count">{ fmt.Sprint(vm.Count) }</span>
+			<span class="sr-only" data-like-label>{ i18n.T(ctx, vm.LabelKey) }</span>
+		</button>
+		<span class="alert" role="alert" data-like-alert></span>
+	</form>
+}

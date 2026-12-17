@@ -154,14 +154,14 @@ T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Red first: the view test fails because `Button` does not exist.
-- [ ] The form has `id="like-<id>"`, `method="post"`, `action` and `hx-post` equal to `ActionPath`, `hx-swap="none"`, `hx-disabled-elt="#like-btn-<id>"`, and the attributes `data-like`, `data-like-url`, `data-unlike-url`, `data-label-add`, `data-label-remove`, `data-failed` with the catalog texts.
-- [ ] The button has `id="like-btn-<id>"`, `type="submit"`, class `like`, `aria-pressed` `false` or `true` from `Liked`, the count in `.like__count`, and a label span with `like.add` or `like.remove` as text.
-- [ ] An empty alert slot with `role="alert"` and the attribute `data-like-alert` sits inside the form.
-- [ ] The accessible name of the button reads the action text and the count; the structure audit (`AuditStructure`) passes on a page holding the form.
-- [ ] Portuguese texts come from the catalog; none is hardcoded in the template.
-- [ ] Quick gate passes
-- [ ] Test count: at least 6 new tests pass (no silent deletions)
+- [x] Red first: the view test fails because `Button` does not exist.
+- [x] The form has `id="like-<id>"`, `method="post"`, `action` and `hx-post` equal to `ActionPath`, `hx-swap="none"`, `hx-disabled-elt="#like-btn-<id>"`, and the attributes `data-like`, `data-like-url`, `data-unlike-url`, `data-label-add`, `data-label-remove`, `data-failed` with the catalog texts.
+- [x] The button has `id="like-btn-<id>"`, `type="submit"`, class `like`, `aria-pressed` `false` or `true` from `Liked`, the count in `.like__count`, and a label span with `like.add` or `like.remove` as text.
+- [x] An empty alert slot with `role="alert"` and the attribute `data-like-alert` sits inside the form.
+- [x] The accessible name of the button reads the action text and the count; the structure audit (`AuditStructure`) passes on a page holding the form.
+- [x] Portuguese texts come from the catalog; none is hardcoded in the template.
+- [x] Quick gate passes
+- [x] Test count: at least 6 new tests pass (no silent deletions)
 
 **Tests**: unit (render and parse)
 **Gate**: quick
