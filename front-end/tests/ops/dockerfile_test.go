@@ -304,3 +304,50 @@ func TestDockerignore_ListsBuildNoise(t *testing.T) {
 		}
 	}
 }
+
+// dockerignoreNegations returns every line that re-includes one of the given
+// entries with a leading "!". A negation undoes the ignore it follows.
+func dockerignoreNegations(text string, entries []string) []string {
+	var bad []string
+	for _, line := range strings.Split(text, "\n") {
+		trimmed := strings.TrimSpace(line)
+		rest, ok := strings.CutPrefix(trimmed, "!")
+		if !ok {
+			continue
+		}
+		for _, e := range entries {
+			if strings.TrimSpace(rest) == e {
+				bad = append(bad, trimmed)
+			}
+		}
+	}
+	return bad
+}
+
+var dockerignoreEntries = []string{"bin/", ".specs/", "*_templ.go"}
+
+func TestDockerignore_DoesNotNegateListedPaths(t *testing.T) {
+	for _, line := range dockerignoreNegations(readRepoFile(t, "front-end/.dockerignore"), dockerignoreEntries) {
+		t.Errorf(".dockerignore re-includes a listed path: %q", line)
+	}
+}
+
+func TestDockerignoreNegations_FlagsOnlyNegatedListedEntries(t *testing.T) {
+	cases := []struct {
+		name, text string
+		want       int
+	}{
+		{"clean", "bin/\n.specs/\n*_templ.go\n", 0},
+		{"negated bin", "bin/\n.specs/\n*_templ.go\n!bin/\n", 1},
+		{"negated templ", "bin/\n!*_templ.go\n", 1},
+		{"negated specs with spaces", "  ! .specs/ \n", 1},
+		{"all three", "!bin/\n!.specs/\n!*_templ.go\n", 3},
+		{"negation of another path", "!keep.txt\n", 0},
+		{"comment mentioning negation", "# !bin/\n", 0},
+	}
+	for _, c := range cases {
+		if got := len(dockerignoreNegations(c.text, dockerignoreEntries)); got != c.want {
+			t.Errorf("%s: %d negations, want %d", c.name, got, c.want)
+		}
+	}
+}
