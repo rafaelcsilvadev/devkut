@@ -81,3 +81,76 @@ func runCommands(line string) []string {
 	}
 	return out
 }
+
+// indentOf returns the number of leading spaces of a line.
+func indentOf(line string) int {
+	return len(line) - len(strings.TrimLeft(line, " "))
+}
+
+// isContent reports whether a line carries YAML content: not blank, not a comment.
+func isContent(line string) bool {
+	t := strings.TrimSpace(line)
+	return t != "" && !strings.HasPrefix(t, "#")
+}
+
+// serviceLines returns the lines under the "  <name>:" service header of a
+// compose file. The block ends at the next line with no indent (another
+// top-level key) or at the next service header. It reports false when the
+// service is missing.
+func serviceLines(text, name string) ([]string, bool) {
+	var block []string
+	in, found := false, false
+	for _, l := range strings.Split(text, "\n") {
+		if isContent(l) && indentOf(l) == 0 {
+			in = false
+			continue
+		}
+		if isContent(l) && indentOf(l) == 2 && strings.HasSuffix(strings.TrimRight(l, " "), ":") {
+			in = strings.TrimSpace(l) == name+":"
+			found = found || in
+			continue
+		}
+		if in {
+			block = append(block, l)
+		}
+	}
+	return block, found
+}
+
+// childLines returns the trimmed lines exactly one indent level under a
+// "<key>:" line that sits at the top level of block (the service's own keys).
+// Deeper lines, comments and blanks are skipped; the scan stops at the next
+// line that is not indented under the key. It returns nil when the key is
+// missing or carries an inline value.
+func childLines(block []string, key string) []string {
+	keyIndent := -1
+	for _, l := range block {
+		if isContent(l) {
+			keyIndent = indentOf(l)
+			break
+		}
+	}
+	for i, l := range block {
+		if !isContent(l) || indentOf(l) != keyIndent || strings.TrimSpace(l) != key+":" {
+			continue
+		}
+		var out []string
+		childIndent := -1
+		for _, c := range block[i+1:] {
+			if !isContent(c) {
+				continue
+			}
+			if indentOf(c) <= keyIndent {
+				break
+			}
+			if childIndent < 0 {
+				childIndent = indentOf(c)
+			}
+			if indentOf(c) == childIndent {
+				out = append(out, strings.TrimSpace(c))
+			}
+		}
+		return out
+	}
+	return nil
+}

@@ -1,6 +1,7 @@
 package ops_test
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -8,36 +9,29 @@ import (
 const composePath = "docker-compose.yml"
 
 // serviceBlock returns the lines of one top-level service of the compose file.
-func serviceBlock(t *testing.T, name string) string {
+func serviceBlock(t *testing.T, name string) []string {
 	t.Helper()
-	lines := strings.Split(readRepoFile(t, composePath), "\n")
-	header := "  " + name + ":"
-	var block []string
-	in := false
-	for _, l := range lines {
-		isServiceHeader := strings.HasPrefix(l, "  ") && !strings.HasPrefix(l, "   ") && strings.HasSuffix(strings.TrimRight(l, " "), ":")
-		if isServiceHeader {
-			in = strings.TrimRight(l, " ") == header
-			continue
-		}
-		if in {
-			block = append(block, l)
-		}
-	}
-	if len(block) == 0 {
+	block, ok := serviceLines(readRepoFile(t, composePath), name)
+	if !ok {
 		t.Fatalf("compose file has no %q service", name)
 	}
-	return strings.Join(block, "\n")
+	return block
+}
+
+// wantChild fails unless want is a direct child line of key in the block.
+func wantChild(t *testing.T, block []string, key, want string) {
+	t.Helper()
+	if !slices.Contains(childLines(block, key), want) {
+		t.Errorf("%s does not hold %s as a direct child", key, want)
+	}
 }
 
 func TestCompose_WebBuildsFrontEndAndPublishes3000(t *testing.T) {
 	web := serviceBlock(t, "web")
-	if !hasLine(web, "build: ./front-end") {
+	if !hasLine(strings.Join(web, "\n"), "build: ./front-end") {
 		t.Error("web service does not set `build: ./front-end`")
 	}
-	if !hasLine(web, `- "3000:3000"`) {
-		t.Error("web service does not publish \"3000:3000\"")
-	}
+	wantChild(t, web, "ports", `- "3000:3000"`)
 }
 
 func TestCompose_WebEnvironment(t *testing.T) {
@@ -47,25 +41,18 @@ func TestCompose_WebEnvironment(t *testing.T) {
 		`PORT: "3000"`,
 		`COOKIE_SECURE: "false"`,
 	} {
-		if !hasLine(web, want) {
-			t.Errorf("web service does not set %s", want)
-		}
+		wantChild(t, web, "environment", want)
 	}
 }
 
 func TestCompose_WebDependsOnApiWithoutCondition(t *testing.T) {
 	web := serviceBlock(t, "web")
-	if !hasLine(web, "depends_on:") || !hasLine(web, "- api") {
-		t.Error("web service does not declare `depends_on` for api")
-	}
-	if strings.Contains(web, "condition") {
+	wantChild(t, web, "depends_on", "- api")
+	if strings.Contains(strings.Join(web, "\n"), "condition") {
 		t.Error("web depends_on must not carry a condition")
 	}
 }
 
 func TestCompose_ApiTrustsForwardedFor(t *testing.T) {
-	api := serviceBlock(t, "api")
-	if !hasLine(api, `TRUST_FORWARDED_FOR: "true"`) {
-		t.Error(`api service does not set TRUST_FORWARDED_FOR: "true"`)
-	}
+	wantChild(t, serviceBlock(t, "api"), "environment", `TRUST_FORWARDED_FOR: "true"`)
 }

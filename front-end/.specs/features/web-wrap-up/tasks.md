@@ -12,7 +12,7 @@ Project rules on top: see the test fail first, tests live in `front-end/tests/`,
 
 **Spec**: `front-end/.specs/features/web-wrap-up/spec.md`
 **Design**: none (config files only; decisions are in the spec's Assumptions)
-**Status**: 🔄 In progress (T1–T12 done; T13–T17 open, Verifier iteration 6 fixes)
+**Status**: 🔄 In progress (T1–T13 done; T14–T17 open, Verifier iteration 6 fixes)
 
 Branch `feat/web-wrap-up`, cut from updated `main`. Go commands run from `front-end/`; Docker commands run from the repo root.
 
@@ -367,15 +367,18 @@ T6 → T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14 → T15 → T16 
 
 **Done when**:
 
-- [ ] Red first: each mutant (C12 `environment:` renamed to `labels:`, H7 `depends_on: [postgres]` plus `profiles: [api]`, H8 top-level `x-notes:` after `web`, H9 `ports:` renamed to `labels:`, H10 value inside a block scalar) passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
-- [ ] All tests pass on the real files.
-- [ ] Table tests cover any new helper.
-- [ ] Quick gate passes
+- [x] Red first: each mutant (C12 `environment:` renamed to `labels:`, H7 `depends_on: [postgres]` plus `profiles: [api]`, H8 top-level `x-notes:` after `web`, H9 `ports:` renamed to `labels:`, H10 value inside a block scalar) passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
+- [x] All tests pass on the real files.
+- [x] Table tests cover any new helper.
+- [x] Quick gate passes
 
 **Tests**: unit (text)
 **Gate**: quick
 
-**Status**: ⏳ Pending. Fix 2 of the iteration 6 report. This also retires the C12 residual risk accepted in T11 (`compose_test.go:11`, `:18`).
+**Status**: ✅ Done. Fix 2 of the iteration 6 report. This also retires the C12 residual risk accepted in T11 (`compose_test.go:11`, `:18`).
+- Red first: C12, H7, H8, H9 and H10 all passed the old tests on a scratch copy. With the fix each fails the matching test: C12 and H10 `TestCompose_WebEnvironment`, H7 `TestCompose_WebDependsOnApiWithoutCondition`, H8 and H9 `TestCompose_WebBuildsFrontEndAndPublishes3000`. Scratch discarded; real tree untouched.
+- Helpers `serviceLines` and `childLines` (`helpers_test.go`) have table tests in `helpers_line_test.go`. The `api` `TRUST_FORWARDED_FOR` check also moved under `environment` because `serviceBlock` now returns lines.
+- Gate: `go tool templ generate && go test ./tests/ops/... ./tests/shared/config/...` → 43 passed.
 
 **Commit**: `test(web-wrap-up): tie compose values to their parent key`
 
