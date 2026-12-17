@@ -309,17 +309,17 @@ T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Red first: `node --test` fails because `static/likes.js` does not exist.
-- [ ] `nextState`: unliked 4 gives liked 5; liked 5 gives unliked 4; liked 1 gives unliked 0; liked 0 gives unliked 0 (floor, never negative).
-- [ ] `onBefore` on a fake form: `aria-pressed` flips, the label text takes `data-label-remove` or `data-label-add`, the count text changes by 1, `action` and `hx-post` switch to the opposite URL, the alert slot is emptied, and the snapshot of the previous state is kept.
-- [ ] `onAfter` with `successful: true`: nothing changes (state stays optimistic, no alert text).
-- [ ] `onAfter` with `successful: false`: `aria-pressed`, label, count, `action` and `hx-post` return to the snapshot values and the alert slot holds the `data-failed` text.
-- [ ] A second failure after a first one leaves one alert text, not two; a new click empties it.
-- [ ] Events from elements without `data-like` are ignored.
-- [ ] `init` registers exactly the two listeners on the object it receives, so cards inserted later work by delegation (LIKE-13).
-- [ ] The script contains no `fetch`, no `XMLHttpRequest` and no Portuguese text (LIKE-10).
-- [ ] Script gate passes: `node --test tests/static/`
-- [ ] Test count: at least 10 new tests pass (no silent deletions)
+- [x] Red first: `node --test` fails because `static/likes.js` does not exist.
+- [x] `nextState`: unliked 4 gives liked 5; liked 5 gives unliked 4; liked 1 gives unliked 0; liked 0 gives unliked 0 (floor, never negative).
+- [x] `onBefore` on a fake form: `aria-pressed` flips, the label text takes `data-label-remove` or `data-label-add`, the count text changes by 1, `action` and `hx-post` switch to the opposite URL, the alert slot is emptied, and the snapshot of the previous state is kept.
+- [x] `onAfter` with `successful: true`: nothing changes (state stays optimistic, no alert text).
+- [x] `onAfter` with `successful: false`: `aria-pressed`, label, count, `action` and `hx-post` return to the snapshot values and the alert slot holds the `data-failed` text.
+- [x] A second failure after a first one leaves one alert text, not two; a new click empties it.
+- [x] Events from elements without `data-like` are ignored.
+- [x] `init` registers exactly the two listeners on the object it receives, so cards inserted later work by delegation (LIKE-13).
+- [x] The script contains no `fetch`, no `XMLHttpRequest` and no Portuguese text (LIKE-10).
+- [x] Script gate passes: `node --test tests/static/`
+- [x] Test count: at least 10 new tests pass (no silent deletions)
 
 **Tests**: unit (`node --test`, fake elements)
 **Gate**: script
