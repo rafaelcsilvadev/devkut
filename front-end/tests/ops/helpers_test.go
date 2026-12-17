@@ -49,3 +49,13 @@ func hasLine(text, want string) bool {
 	}
 	return false
 }
+
+// lineWithPrefix returns the first line whose trimmed text starts with prefix.
+func lineWithPrefix(text, prefix string) (string, bool) {
+	for _, line := range strings.Split(text, "\n") {
+		if t := strings.TrimSpace(line); strings.HasPrefix(t, prefix) {
+			return t, true
+		}
+	}
+	return "", false
+}

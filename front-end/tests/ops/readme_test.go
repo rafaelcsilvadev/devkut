@@ -6,28 +6,35 @@ import (
 )
 
 func TestReadme_DockerRunAndURLs(t *testing.T) {
-	readme := markdownSection(t, readRepoFile(t, "README.md"), "Run with Docker")
-	for _, want := range []string{"docker compose up --build", "http://localhost:3000", "http://localhost:8080"} {
-		if !strings.Contains(readme, want) {
-			t.Errorf("README.md does not contain %q", want)
+	section := markdownSection(t, readRepoFile(t, "README.md"), "Run with Docker")
+	for _, want := range []string{"docker compose up --build", "- Web: http://localhost:3000", "- API: http://localhost:8080"} {
+		if !hasLine(section, want) {
+			t.Errorf("README.md section Run with Docker has no line %q", want)
 		}
 	}
 }
 
 func TestReadme_LocalRunAndWebVariables(t *testing.T) {
-	readme := readRepoFile(t, "README.md")
-	for _, want := range []string{"make run", "go run ./src/cmd/api", "`PORT`", "`API_URL`", "`COOKIE_SECURE`"} {
-		if !strings.Contains(readme, want) {
-			t.Errorf("README.md does not contain %q", want)
+	section := markdownSection(t, readRepoFile(t, "README.md"), "Run locally")
+	if !hasLine(section, "make run") {
+		t.Error("README.md section Run locally has no line `make run`")
+	}
+	if line, ok := lineWithPrefix(section, "DATABASE_URL="); !ok || !strings.HasSuffix(line, " go run ./src/cmd/api") {
+		t.Error("README.md section Run locally has no API command ending in `go run ./src/cmd/api`")
+	}
+	for _, name := range []string{"PORT", "API_URL", "COOKIE_SECURE"} {
+		if _, ok := lineWithPrefix(section, "| `"+name+"` |"); !ok {
+			t.Errorf("README.md section Run locally has no table row for `%s`", name)
 		}
 	}
 }
 
 func TestReadme_TestCommandsForBothServices(t *testing.T) {
-	readme := readRepoFile(t, "README.md")
-	for _, want := range []string{"make check", "go test ./..."} {
-		if !strings.Contains(readme, want) {
-			t.Errorf("README.md does not contain %q", want)
+	section := markdownSection(t, readRepoFile(t, "README.md"), "Tests")
+	for prefix, command := range map[string]string{"- Web:": "`make check`", "- API:": "`go test ./...`"} {
+		line, ok := lineWithPrefix(section, prefix)
+		if !ok || !strings.Contains(line, command) {
+			t.Errorf("README.md section Tests: line %q does not contain %s", prefix, command)
 		}
 	}
 }
