@@ -126,14 +126,16 @@ T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Red first: text test fails on the current compose file.
-- [ ] Test slices the file by service block and asserts each value in its own block; `depends_on` of `web` has no `condition` line.
-- [ ] `docker compose config -q` exits 0 (run, if Docker exists).
-- [ ] Quick gate passes
-- [ ] Test count: at least 4 new tests pass
+- [x] Red first: text test fails on the current compose file.
+- [x] Test slices the file by service block and asserts each value in its own block; `depends_on` of `web` has no `condition` line.
+- [x] `docker compose config -q` exits 0 (run, if Docker exists).
+- [x] Quick gate passes
+- [x] Test count: at least 4 new tests pass
 
 **Tests**: unit (text)
 **Gate**: quick
+
+**Status**: ✅ Done. 4 new tests in `tests/ops/compose_test.go` (red first: no `web` service, no `TRUST_FORWARDED_FOR`; green after). `docker compose config -q` exit 0. Gate: `go test ./tests/ops/... ./tests/shared/config/...` passed.
 
 **Commit**: `feat(web-wrap-up): run the web in compose and trust forwarded IP on the api`
 
