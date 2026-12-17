@@ -138,30 +138,30 @@ The feed shows each post's like count as read-only text. A signed-in visitor can
 
 | Requirement ID | Story | Phase | Status |
 |----------------|-------|-------|--------|
-| LIKE-01 | P1: Instant feedback | Design | Pending |
-| LIKE-02 | P1: Instant feedback | Design | Pending |
-| LIKE-03 | P1: Instant feedback | Design | Pending |
-| LIKE-04 | P1: Instant feedback | Design | Pending |
-| LIKE-05 | P1: Instant feedback | Design | Pending |
-| LIKE-06 | P1: Instant feedback | Design | Pending |
-| LIKE-07 | P1: Instant feedback | Design | Pending |
-| LIKE-08 | P1: Instant feedback | Design | Pending |
-| LIKE-09 | P1: Instant feedback | Design | Pending |
-| LIKE-10 | P1: Instant feedback | Design | Pending |
-| LIKE-11 | P1: Every card has the button | Design | Pending |
-| LIKE-12 | P1: Every card has the button | Design | Pending |
-| LIKE-13 | P1: Every card has the button | Design | Pending |
-| LIKE-14 | P1: Every card has the button | Design | Pending |
-| LIKE-15 | P1: Undo when it fails | Design | Pending |
-| LIKE-16 | P1: Undo when it fails | Design | Pending |
-| LIKE-17 | P1: Undo when it fails | Design | Pending |
-| LIKE-18 | P1: Undo when it fails | Design | Pending |
-| LIKE-19 | P1: Undo when it fails | Design | Pending |
-| LIKE-20 | P1: Undo when it fails | Design | Pending |
-| LIKE-21 | P1: Undo when it fails | Design | Pending |
-| LIKE-22 | P1: Undo when it fails | Design | Pending |
-| LIKE-23 | P1: Undo when it fails | Design | Pending |
-| LIKE-24 | P1: Undo when it fails | Design | Pending |
+| LIKE-01 | P1: Instant feedback | Design | Verified |
+| LIKE-02 | P1: Instant feedback | Design | Verified |
+| LIKE-03 | P1: Instant feedback | Design | Verified |
+| LIKE-04 | P1: Instant feedback | Design | Verified |
+| LIKE-05 | P1: Instant feedback | Design | Verified |
+| LIKE-06 | P1: Instant feedback | Design | Verified |
+| LIKE-07 | P1: Instant feedback | Design | Verified |
+| LIKE-08 | P1: Instant feedback | Design | Verified |
+| LIKE-09 | P1: Instant feedback | Design | Verified |
+| LIKE-10 | P1: Instant feedback | Design | Verified |
+| LIKE-11 | P1: Every card has the button | Design | Verified |
+| LIKE-12 | P1: Every card has the button | Design | Verified |
+| LIKE-13 | P1: Every card has the button | Design | Verified |
+| LIKE-14 | P1: Every card has the button | Design | Verified |
+| LIKE-15 | P1: Undo when it fails | Design | Verified |
+| LIKE-16 | P1: Undo when it fails | Design | Verified |
+| LIKE-17 | P1: Undo when it fails | Design | Verified |
+| LIKE-18 | P1: Undo when it fails | Design | Verified (markup); runtime disable pending browser check |
+| LIKE-19 | P1: Undo when it fails | Design | Verified |
+| LIKE-20 | P1: Undo when it fails | Design | Verified |
+| LIKE-21 | P1: Undo when it fails | Design | Verified |
+| LIKE-22 | P1: Undo when it fails | Design | Verified |
+| LIKE-23 | P1: Undo when it fails | Design | Verified |
+| LIKE-24 | P1: Undo when it fails | Design | Verified |
 
 **Coverage:** 24 total, 0 mapped to tasks, 24 unmapped ⚠️
 

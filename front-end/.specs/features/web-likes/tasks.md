@@ -14,7 +14,7 @@ Lessons applied (confirmed L-006, plus candidates from earlier features used as 
 
 **Design**: `front-end/.specs/features/web-likes/design.md`
 **Spec**: `front-end/.specs/features/web-likes/spec.md`
-**Status**: Draft (waiting for approval)
+**Status**: T1-T10 done; T11 in progress (bug found in the browser check)
 
 All commands run from `front-end/`. Execute on branch `feat/web-likes` (cut from `feat/web-posts`, which holds F4; `main` does not have F4 yet).
 
@@ -76,6 +76,12 @@ T4 → T5 → T6 → T7
 
 ```
 T7 → T8 → T9 → T10
+```
+
+### Phase 4: Fix found in the browser check
+
+```
+T10 → T11
 ```
 
 ---
@@ -383,14 +389,44 @@ T7 → T8 → T9 → T10
 
 ---
 
+### T11: Send the request to the form's current path
+
+**What**: htmx fixes the request path when it processes the element, so after the optimistic flip the next click still posts to the old path (found in the browser check: unlike posts to `/like`, the server stays liked). Add an `htmx:configRequest` handler that sets the request path to the form's current `action`.
+**Where**: `static/likes.js`, `tests/static/likes.test.js`
+**Depends on**: T10
+**Reuses**: `likeForm` and `init` from T8
+**Requirement**: LIKE-04, LIKE-07
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Red first: the new tests fail before the change (`likes.onConfig is not a function`, `init` registers 2 listeners instead of 3).
+- [ ] `onConfig` sets `detail.path` to the form's current `action` for elements with `data-like`, in both directions (like then unlike, unlike then like).
+- [ ] Elements without `data-like` keep their path untouched.
+- [ ] `init` registers `htmx:configRequest`, `htmx:beforeRequest` and `htmx:afterRequest`.
+- [ ] Browser check on the running app: like, unlike and like again on one card post to `/like`, `/unlike`, `/like`; a reload shows the state the card showed.
+- [ ] Gate passes: `make check`
+
+**Tests**: unit (script, node)
+**Gate**: quick (`node --test tests/static/*.test.js`), then build (`make check`)
+
+**Commit**: `fix(web-likes): send the request to the form's current path`
+
+---
+
 ## Phase Execution Map
 
 ```
-Phase 1 → Phase 2 → Phase 3
+Phase 1 → Phase 2 → Phase 3 → Phase 4
 
 Phase 1:  T1 → T2 → T3 → T4
 Phase 2:  T4 → T5 → T6 → T7
 Phase 3:  T7 → T8 → T9 → T10
+Phase 4:  T10 → T11
 ```
 
 Execution is strictly sequential, one task at a time, one commit per task. Ten tasks in total; the user's standing instruction is to run the named task without sub-agent questions, so Execute runs inline.
@@ -452,9 +488,9 @@ After T10: the Verifier runs automatically and writes `validation.md`. A browser
 |-------------|-------|
 | LIKE-01 | T3, T4 |
 | LIKE-02, LIKE-03 | T2, T3 |
-| LIKE-04 | T1, T5 |
+| LIKE-04 | T1, T5, T11 |
 | LIKE-05, LIKE-06, LIKE-09 | T5 |
-| LIKE-07 | T8, T10 |
+| LIKE-07 | T8, T10, T11 |
 | LIKE-08, LIKE-18 | T3 |
 | LIKE-10 | T5, T8 |
 | LIKE-11, LIKE-12 | T3, T4, T7 |
