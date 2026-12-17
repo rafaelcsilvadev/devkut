@@ -56,3 +56,18 @@ func TestCompose_WebDependsOnApiWithoutCondition(t *testing.T) {
 func TestCompose_ApiTrustsForwardedFor(t *testing.T) {
 	wantChild(t, serviceBlock(t, "api"), "environment", `TRUST_FORWARDED_FOR: "true"`)
 }
+
+func TestCompose_WebHasNoOverridesThatChangeHowItRuns(t *testing.T) {
+	for _, line := range serviceBlock(t, "web") {
+		trimmed := strings.TrimSpace(line)
+		for _, key := range []string{"profiles:", "user:", "command:", "entrypoint:"} {
+			if strings.HasPrefix(trimmed, key) {
+				t.Errorf("web service must not set %s", key)
+			}
+		}
+	}
+}
+
+func TestCompose_ApiPublishes8080(t *testing.T) {
+	wantChild(t, serviceBlock(t, "api"), "ports", `- "8080:8080"`)
+}

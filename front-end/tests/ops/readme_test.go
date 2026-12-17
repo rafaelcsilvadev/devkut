@@ -19,8 +19,19 @@ func TestReadme_LocalRunAndWebVariables(t *testing.T) {
 	if !hasLine(section, "make run") {
 		t.Error("README.md section Run locally has no line `make run`")
 	}
-	if line, ok := lineWithPrefix(section, "DATABASE_URL="); !ok || !strings.HasSuffix(line, " go run ./src/cmd/api") {
+	for _, want := range []string{"Web (from `front-end/`):", "API (from `back-end/`"} {
+		if _, ok := lineWithPrefix(section, want); !ok {
+			t.Errorf("README.md section Run locally: no line starts with %s", want)
+		}
+	}
+	line, ok := lineWithPrefix(section, "DATABASE_URL=")
+	if !ok || !strings.HasSuffix(line, " go run ./src/cmd/api") {
 		t.Error("README.md section Run locally has no API command ending in `go run ./src/cmd/api`")
+	}
+	for _, want := range []string{"JWT_SECRET=", "PORT="} {
+		if !strings.Contains(line, want) {
+			t.Errorf("README.md API command does not set %s: %s", want, line)
+		}
 	}
 	for _, name := range []string{"PORT", "API_URL", "COOKIE_SECURE"} {
 		if _, ok := lineWithPrefix(section, "| `"+name+"` |"); !ok {
@@ -31,7 +42,7 @@ func TestReadme_LocalRunAndWebVariables(t *testing.T) {
 
 func TestReadme_TestCommandsForBothServices(t *testing.T) {
 	section := markdownSection(t, readReadme(t), "Tests")
-	for _, prefix := range []string{"- Web: `make check`", "- API: `go test ./...`"} {
+	for _, prefix := range []string{"- Web: `make check` in `front-end/`", "- API: `go test ./...` in `back-end/`"} {
 		if _, ok := lineWithPrefix(section, prefix); !ok {
 			t.Errorf("README.md section Tests: no line starts with %s", prefix)
 		}
@@ -54,6 +65,7 @@ func TestReadme_WarnsAboutTrustForwardedForAndPublishedPort(t *testing.T) {
 		"directly",
 		"safe only when clients cannot reach the API directly",
 		"is published for local use only",
+		"Do not publish that port in a real deployment",
 	} {
 		if !strings.Contains(warning, want) {
 			t.Errorf("warning line does not contain %q: %s", want, warning)

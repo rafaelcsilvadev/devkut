@@ -12,7 +12,7 @@ Project rules on top: see the test fail first, tests live in `front-end/tests/`,
 
 **Spec**: `front-end/.specs/features/web-wrap-up/spec.md`
 **Design**: none (config files only; decisions are in the spec's Assumptions)
-**Status**: 🔄 In progress (T1–T17 done, Verifier iteration 6 fixes applied)
+**Status**: ✅ T1–T18 done. Verifier iteration 7 PASS; the user accepted the residual risk (Dockerfile wiring and Cosmetic tail) and stopped the loop
 
 Branch `feat/web-wrap-up`, cut from updated `main`. Go commands run from `front-end/`; Docker commands run from the repo root.
 
@@ -67,7 +67,7 @@ T3 → T4 → T5 → T6 → T7
 ### Phase 3: Verifier fixes
 
 ```
-T6 → T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14 → T15 → T16 → T17
+T6 → T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14 → T15 → T16 → T17 → T18
 ```
 
 ---
@@ -476,3 +476,25 @@ T6 → T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14 → T15 → T16 
 **Status**: ✅ Done. H20 passed the old test on a scratch edit of `README.md` and fails the new one (`no line starts with - Web: `make check``); README restored. Quick gate passes. Fix 6 of the iteration 6 report, Cosmetic (`readme_test.go:36`). After T17, re-run the Verifier only if the user asks.
 
 **Commit**: `test(web-wrap-up): match the README tests line by prefix`
+
+---
+
+### T18: Close the cheap Minor gaps of Verifier iteration 7
+
+**What**: README tests also pin the directories (`front-end/`, `back-end/`), `JWT_SECRET=` and `PORT=` in the API command, and the clause "Do not publish that port in a real deployment". Compose tests reject `profiles:`, `user:`, `command:` and `entrypoint:` on `web`, and require `- "8080:8080"` on `api`.
+**Where**: `front-end/tests/ops/readme_test.go`, `front-end/tests/ops/compose_test.go`
+**Depends on**: T17
+**Requirement**: OPS-09, OPS-11, OPS-12, OPS-05, OPS-08
+
+**Done when**:
+
+- [x] Red first: each mutant (L1 wrong directory, L2 inverted remedial sentence, L3 API command without `JWT_SECRET`, L4 wrong Tests directory, M4 `api` ports removed, M5 `user: root` on `web`) passes the old tests and fails the matching new test on a scratch copy. Files are restored afterwards.
+- [x] All tests pass on the real files.
+- [x] Quick gate passes
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ✅ Done. Fix Plans 1, 2 and 4 of the iteration 7 report. Gate: `go tool templ generate && go test ./tests/ops/... ./tests/shared/config/...` → 48 passed (2 new tests). Left open on purpose: Dockerfile wiring (J1, J2, M1-M3), which needs a real `docker build`, and the Cosmetic tail. No re-run of the Verifier.
+
+**Commit**: `test(web-wrap-up): pin README directories and warning, reject web run overrides`
