@@ -38,3 +38,10 @@
   min-width: 24px;
   min-height: 24px;
 }
+
+/* The like alert slot is always rendered (role="alert" must exist before its
+   text arrives), but styles.css paints it even when empty. Hide it until it
+   holds a message. */
+.like-form .alert:empty {
+  display: none;
+}
