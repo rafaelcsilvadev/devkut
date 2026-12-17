@@ -6,10 +6,10 @@ The web (F1–F5) runs only with `make run`, and the root `docker-compose.yml` s
 
 ## Goals
 
-- [ ] `docker compose up --build` from the repo root starts `postgres`, `api` and `web`; the web answers `GET /healthz` with `200` on `http://localhost:3000`.
-- [ ] The login rate limit sees the real visitor IP when the request comes through the web.
-- [ ] A new reader finds in the root README how to run, configure and test both services.
-- [ ] `go.work` lets an editor and `go` commands see `back-end` and `front-end` together.
+- [x] `docker compose up --build` from the repo root starts `postgres`, `api` and `web`; the web answers `GET /healthz` with `200` on `http://localhost:3000`.
+- [x] The login rate limit sees the real visitor IP when the request comes through the web.
+- [x] A new reader finds in the root README how to run, configure and test both services.
+- [x] `go.work` lets an editor and `go` commands see `back-end` and `front-end` together.
 
 ## Out of Scope
 
@@ -94,24 +94,24 @@ The web (F1–F5) runs only with `make run`, and the root `docker-compose.yml` s
 
 | Requirement ID | Story | Status |
 |----------------|-------|--------|
-| OPS-01 | Run everything with one command | Pending |
-| OPS-02 | Run everything with one command | Pending |
-| OPS-03 | Run everything with one command | Pending |
-| OPS-04 | Run everything with one command | Pending |
-| OPS-05 | Run everything with one command | Pending |
-| OPS-06 | Run everything with one command | Pending |
-| OPS-07 | Run everything with one command | Pending |
-| OPS-08 | Real client IP reaches the login limit | Pending |
-| OPS-09 | Real client IP reaches the login limit | Pending |
-| OPS-10 | README and workspace | Pending |
-| OPS-11 | README and workspace | Pending |
-| OPS-12 | README and workspace | Pending |
-| OPS-13 | README and workspace | Pending |
-| OPS-14 | README and workspace | Pending |
-| OPS-15 | Config failure | Pending |
+| OPS-01 | Run everything with one command | Done |
+| OPS-02 | Run everything with one command | Done |
+| OPS-03 | Run everything with one command | Done |
+| OPS-04 | Run everything with one command | Done |
+| OPS-05 | Run everything with one command | Done |
+| OPS-06 | Run everything with one command | Done |
+| OPS-07 | Run everything with one command | Done |
+| OPS-08 | Real client IP reaches the login limit | Done |
+| OPS-09 | Real client IP reaches the login limit | Done |
+| OPS-10 | README and workspace | Done |
+| OPS-11 | README and workspace | Done |
+| OPS-12 | README and workspace | Done |
+| OPS-13 | README and workspace | Done |
+| OPS-14 | README and workspace | Done |
+| OPS-15 | Config failure | Done |
 
 ## Success Criteria
 
-- [ ] `docker compose up --build` brings the stack up and `/healthz` answers `200`.
-- [ ] A visitor registers, logs in and sees the feed through `http://localhost:3000` in the compose stack.
-- [ ] `make check` in `front-end/` and the back-end tests still pass.
+- [x] `docker compose up --build` brings the stack up and `/healthz` answers `200`.
+- [x] A visitor registers, logs in and sees the feed through `http://localhost:3000` in the compose stack.
+- [x] `make check` in `front-end/` and the back-end tests still pass.
