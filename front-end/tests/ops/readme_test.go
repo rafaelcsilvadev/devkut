@@ -31,10 +31,9 @@ func TestReadme_LocalRunAndWebVariables(t *testing.T) {
 
 func TestReadme_TestCommandsForBothServices(t *testing.T) {
 	section := markdownSection(t, readReadme(t), "Tests")
-	for prefix, command := range map[string]string{"- Web:": "`make check`", "- API:": "`go test ./...`"} {
-		line, ok := lineWithPrefix(section, prefix)
-		if !ok || !strings.Contains(line, command) {
-			t.Errorf("README.md section Tests: line %q does not contain %s", prefix, command)
+	for _, prefix := range []string{"- Web: `make check`", "- API: `go test ./...`"} {
+		if _, ok := lineWithPrefix(section, prefix); !ok {
+			t.Errorf("README.md section Tests: no line starts with %s", prefix)
 		}
 	}
 }

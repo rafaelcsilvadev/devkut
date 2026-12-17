@@ -12,7 +12,7 @@ Project rules on top: see the test fail first, tests live in `front-end/tests/`,
 
 **Spec**: `front-end/.specs/features/web-wrap-up/spec.md`
 **Design**: none (config files only; decisions are in the spec's Assumptions)
-**Status**: 🔄 In progress (T1–T16 done; T17 open, Verifier iteration 6 fixes)
+**Status**: 🔄 In progress (T1–T17 done, Verifier iteration 6 fixes applied)
 
 Branch `feat/web-wrap-up`, cut from updated `main`. Go commands run from `front-end/`; Docker commands run from the repo root.
 
@@ -465,14 +465,14 @@ T6 → T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14 → T15 → T16 
 
 **Done when**:
 
-- [ ] Red first: each mutant (H20 ``- Web: `make test` ... (`make check` is optional)``) passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
-- [ ] All tests pass on the real files.
-- [ ] Table tests cover any new helper.
-- [ ] Quick gate passes
+- [x] Red first: each mutant (H20 ``- Web: `make test` ... (`make check` is optional)``) passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
+- [x] All tests pass on the real files.
+- [x] Table tests cover any new helper.
+- [x] Quick gate passes
 
 **Tests**: unit (text)
 **Gate**: quick
 
-**Status**: ⏳ Pending. Fix 6 of the iteration 6 report, Cosmetic (`readme_test.go:36`). After T17, re-run the Verifier only if the user asks.
+**Status**: ✅ Done. H20 passed the old test on a scratch edit of `README.md` and fails the new one (`no line starts with - Web: `make check``); README restored. Quick gate passes. Fix 6 of the iteration 6 report, Cosmetic (`readme_test.go:36`). After T17, re-run the Verifier only if the user asks.
 
 **Commit**: `test(web-wrap-up): match the README tests line by prefix`
