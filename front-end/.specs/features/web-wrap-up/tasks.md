@@ -77,12 +77,17 @@ T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Checked what `tests/` already covers (config error text and the `cmd/web` exit path); the new test fills only the gap, or no code is added and the existing test is cited as evidence.
-- [ ] If a test is added: it fails first for the right reason (or is shown passing on existing behavior and recorded as a regression pin, not as new behavior).
-- [ ] Quick gate passes
+- [x] Checked what `tests/` already covers (config error text and the `cmd/web` exit path); the new test fills only the gap, or no code is added and the existing test is cited as evidence.
+- [x] If a test is added: it fails first for the right reason (or is shown passing on existing behavior and recorded as a regression pin, not as new behavior).
+- [x] Quick gate passes
 
 **Tests**: unit
 **Gate**: quick
+
+**Status**: ✅ Done, no code added. Evidence (OPS-15 already pinned):
+- `tests/cmd/main_test.go:96` `TestInvalidCookieSecureExitsOneAndNothingListens`: runs the binary with `COOKIE_SECURE=maybe`, asserts exit code `1` (`:105`), stderr contains `COOKIE_SECURE` (`:108`), nothing listens.
+- `tests/shared/config/config_test.go:100` `TestLoad_CookieSecureInvalid`: error names `COOKIE_SECURE` (`:107`).
+- Gate: `go test ./tests/cmd/... ./tests/shared/config/...` → 25 passed.
 
 **Commit**: `test(web-wrap-up): pin exit on invalid COOKIE_SECURE` (skipped if nothing is added; T1 is then closed in `tasks.md` with the evidence inside T2's commit)
 
@@ -98,13 +103,15 @@ T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Red first: `tests/ops` text test fails because the files do not exist.
-- [ ] Test asserts the `templ generate` line comes before the `go build` line, the build target `./src/cmd/web`, the nonroot base image, `EXPOSE 3000`, and the three `.dockerignore` entries.
-- [ ] Quick gate passes
-- [ ] Test count: at least 4 new tests pass
+- [x] Red first: `tests/ops` text test fails because the files do not exist.
+- [x] Test asserts the `templ generate` line comes before the `go build` line, the build target `./src/cmd/web`, the nonroot base image, `EXPOSE 3000`, and the three `.dockerignore` entries.
+- [x] Quick gate passes
+- [x] Test count: at least 4 new tests pass
 
 **Tests**: unit (text)
 **Gate**: quick
+
+**Status**: ✅ Done. 5 new tests in `tests/ops/dockerfile_test.go` (red first: files missing; green after). Gate: `go test ./tests/ops/... ./tests/shared/config/...` passed.
 
 **Commit**: `feat(web-wrap-up): add front-end Dockerfile and dockerignore`
 
