@@ -24,7 +24,7 @@ func TestDockerfile_TemplGenerateRunsBeforeBuild(t *testing.T) {
 
 func TestDockerfile_BuildsWebCommand(t *testing.T) {
 	df := readRepoFile(t, dockerfilePath)
-	if !strings.Contains(df, "./src/cmd/web") {
+	if !hasInstruction(df, "RUN", "./src/cmd/web") {
 		t.Error("Dockerfile does not build ./src/cmd/web")
 	}
 }
@@ -118,9 +118,49 @@ func TestDisallowedUserLines_AllowlistCatchesEverySpelling(t *testing.T) {
 	}
 }
 
+// hasInstruction reports whether some line of the text is the given
+// instruction carrying the given argument as one whole field.
+func hasInstruction(text, instruction, arg string) bool {
+	for _, line := range strings.Split(text, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 2 || !strings.EqualFold(fields[0], instruction) {
+			continue
+		}
+		for _, f := range fields[1:] {
+			if f == arg {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func TestHasInstruction_MatchesWholeFieldsOnly(t *testing.T) {
+	cases := []struct {
+		text, instruction, arg string
+		want                   bool
+	}{
+		{"EXPOSE 3000", "EXPOSE", "3000", true},
+		{"EXPOSE 3000/tcp", "EXPOSE", "3000", false},
+		{"EXPOSE 30000", "EXPOSE", "3000", false},
+		{"EXPOSE 13000", "EXPOSE", "3000", false},
+		{"EXPOSE 8080 3000", "EXPOSE", "3000", true},
+		{"expose 3000", "EXPOSE", "3000", true},
+		{"RUN echo EXPOSE 3000", "EXPOSE", "3000", false},
+		{"RUN go build ./src/cmd/web", "RUN", "./src/cmd/web", true},
+		{"RUN go build ./src/cmd/webx", "RUN", "./src/cmd/web", false},
+		{"RUN go build ./src/cmd/web/sub", "RUN", "./src/cmd/web", false},
+	}
+	for _, c := range cases {
+		if got := hasInstruction(c.text, c.instruction, c.arg); got != c.want {
+			t.Errorf("hasInstruction(%q, %q, %q) = %v, want %v", c.text, c.instruction, c.arg, got, c.want)
+		}
+	}
+}
+
 func TestDockerfile_RuntimeStageExposesPort3000(t *testing.T) {
 	stage := runtimeStage(readRepoFile(t, dockerfilePath))
-	if !strings.Contains(stage, "EXPOSE 3000") {
+	if !hasInstruction(stage, "EXPOSE", "3000") {
 		t.Error("runtime stage does not EXPOSE 3000")
 	}
 }
