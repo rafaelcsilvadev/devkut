@@ -12,7 +12,7 @@ Project rules on top: see the test fail first, tests live in `front-end/tests/`,
 
 **Spec**: `front-end/.specs/features/web-wrap-up/spec.md`
 **Design**: none (config files only; decisions are in the spec's Assumptions)
-**Status**: 🔄 In progress (T1–T14 done; T15–T17 open, Verifier iteration 6 fixes)
+**Status**: 🔄 In progress (T1–T15 done; T16–T17 open, Verifier iteration 6 fixes)
 
 Branch `feat/web-wrap-up`, cut from updated `main`. Go commands run from `front-end/`; Docker commands run from the repo root.
 
@@ -419,15 +419,15 @@ T6 → T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14 → T15 → T16 
 
 **Done when**:
 
-- [ ] Red first: each mutant (H15, H16, H17, H21: required content, URLs, variable rows and warning inside a multi-line HTML comment) passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
-- [ ] All tests pass on the real files.
-- [ ] Table tests cover any new helper.
-- [ ] Quick gate passes
+- [x] Red first: each mutant (H15, H16, H17, H21: required content, URLs, variable rows and warning inside a multi-line HTML comment) passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
+- [x] All tests pass on the real files.
+- [x] Table tests cover any new helper.
+- [x] Quick gate passes
 
 **Tests**: unit (text)
 **Gate**: quick
 
-**Status**: ⏳ Pending. Fix 4 of the iteration 6 report. T11 covered only the one-line comment (R8).
+**Status**: ✅ Done. H15, H16, H17 and H21 passed the old tests on a scratch copy of the README, then failed with the fix. New helper `stripHTMLComments` has a table test (`helpers_line_test.go:95`, 6 cases); `readReadme` feeds the four README tests. README restored. Quick gate green.
 
 **Commit**: `test(web-wrap-up): ignore multi-line HTML comments in README checks`
 

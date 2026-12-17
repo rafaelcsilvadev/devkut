@@ -6,7 +6,7 @@ import (
 )
 
 func TestReadme_DockerRunAndURLs(t *testing.T) {
-	section := markdownSection(t, readRepoFile(t, "README.md"), "Run with Docker")
+	section := markdownSection(t, readReadme(t), "Run with Docker")
 	for _, want := range []string{"docker compose up --build", "- Web: http://localhost:3000", "- API: http://localhost:8080"} {
 		if !hasLine(section, want) {
 			t.Errorf("README.md section Run with Docker has no line %q", want)
@@ -15,7 +15,7 @@ func TestReadme_DockerRunAndURLs(t *testing.T) {
 }
 
 func TestReadme_LocalRunAndWebVariables(t *testing.T) {
-	section := markdownSection(t, readRepoFile(t, "README.md"), "Run locally")
+	section := markdownSection(t, readReadme(t), "Run locally")
 	if !hasLine(section, "make run") {
 		t.Error("README.md section Run locally has no line `make run`")
 	}
@@ -30,7 +30,7 @@ func TestReadme_LocalRunAndWebVariables(t *testing.T) {
 }
 
 func TestReadme_TestCommandsForBothServices(t *testing.T) {
-	section := markdownSection(t, readRepoFile(t, "README.md"), "Tests")
+	section := markdownSection(t, readReadme(t), "Tests")
 	for prefix, command := range map[string]string{"- Web:": "`make check`", "- API:": "`go test ./...`"} {
 		line, ok := lineWithPrefix(section, prefix)
 		if !ok || !strings.Contains(line, command) {
@@ -40,7 +40,7 @@ func TestReadme_TestCommandsForBothServices(t *testing.T) {
 }
 
 func TestReadme_WarnsAboutTrustForwardedForAndPublishedPort(t *testing.T) {
-	readme := readRepoFile(t, "README.md")
+	readme := readReadme(t)
 	var warning string
 	for _, line := range strings.Split(readme, "\n") {
 		if strings.Contains(line, "TRUST_FORWARDED_FOR") && strings.Contains(line, "published") {

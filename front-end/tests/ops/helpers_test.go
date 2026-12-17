@@ -23,6 +23,32 @@ func readRepoFile(t *testing.T, rel string) string {
 	return string(data)
 }
 
+// readReadme returns the root README.md without its HTML comments, so hidden
+// text never counts as content.
+func readReadme(t *testing.T) string {
+	t.Helper()
+	return stripHTMLComments(readRepoFile(t, "README.md"))
+}
+
+// stripHTMLComments removes every "<!--" ... "-->" span, across lines. An
+// unclosed span removes the rest of the text.
+func stripHTMLComments(doc string) string {
+	var out strings.Builder
+	for {
+		start := strings.Index(doc, "<!--")
+		if start < 0 {
+			out.WriteString(doc)
+			return out.String()
+		}
+		out.WriteString(doc[:start])
+		end := strings.Index(doc[start+len("<!--"):], "-->")
+		if end < 0 {
+			return out.String()
+		}
+		doc = doc[start+len("<!--")+end+len("-->"):]
+	}
+}
+
 // markdownSection returns the body of the "## <heading>" section, up to the
 // next "## " heading. It fails the test when the heading is missing.
 func markdownSection(t *testing.T, doc, heading string) string {

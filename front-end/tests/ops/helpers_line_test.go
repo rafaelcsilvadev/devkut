@@ -91,3 +91,19 @@ func TestChildLines_ReturnsOnlyDirectChildrenOfKey(t *testing.T) {
 		}
 	}
 }
+
+func TestStripHTMLComments_RemovesEverySpanAcrossLines(t *testing.T) {
+	cases := []struct{ name, in, want string }{
+		{"no comment", "a\nb", "a\nb"},
+		{"one line", "a <!-- x --> b", "a  b"},
+		{"multi line", "a\n<!--\nx\ny\n-->\nb", "a\n\nb"},
+		{"two spans", "<!-- 1 -->a<!--\n2\n-->b", "ab"},
+		{"unclosed span drops the rest", "a\n<!-- x\nb", "a\n"},
+		{"dashes without opener stay", "a --> b", "a --> b"},
+	}
+	for _, c := range cases {
+		if got := stripHTMLComments(c.in); got != c.want {
+			t.Errorf("%s: stripHTMLComments(%q) = %q, want %q", c.name, c.in, got, c.want)
+		}
+	}
+}
