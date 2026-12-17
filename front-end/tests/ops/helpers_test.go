@@ -38,3 +38,14 @@ func markdownSection(t *testing.T, doc, heading string) string {
 	}
 	return body
 }
+
+// hasLine reports whether some line of the text equals want once surrounding
+// whitespace is trimmed. It never matches by prefix or substring.
+func hasLine(text, want string) bool {
+	for _, line := range strings.Split(text, "\n") {
+		if strings.TrimSpace(line) == want {
+			return true
+		}
+	}
+	return false
+}

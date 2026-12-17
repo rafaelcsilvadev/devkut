@@ -2,7 +2,6 @@ package ops_test
 
 import (
 	"regexp"
-	"strings"
 	"testing"
 )
 
@@ -29,7 +28,7 @@ func TestGoWork_GoVersionMatchesBothModules(t *testing.T) {
 func TestGoWork_UsesBothModules(t *testing.T) {
 	work := readRepoFile(t, "go.work")
 	for _, want := range []string{"use ./back-end", "use ./front-end"} {
-		if !strings.Contains(work, want) {
+		if !hasLine(work, want) {
 			t.Errorf("go.work does not contain %q", want)
 		}
 	}

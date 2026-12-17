@@ -32,7 +32,7 @@ func serviceBlock(t *testing.T, name string) string {
 
 func TestCompose_WebBuildsFrontEndAndPublishes3000(t *testing.T) {
 	web := serviceBlock(t, "web")
-	if !strings.Contains(web, "build: ./front-end") {
+	if !hasLine(web, "build: ./front-end") {
 		t.Error("web service does not set `build: ./front-end`")
 	}
 	if !strings.Contains(web, `"3000:3000"`) {
@@ -47,7 +47,7 @@ func TestCompose_WebEnvironment(t *testing.T) {
 		`PORT: "3000"`,
 		`COOKIE_SECURE: "false"`,
 	} {
-		if !strings.Contains(web, want) {
+		if !hasLine(web, want) {
 			t.Errorf("web service does not set %s", want)
 		}
 	}
@@ -55,7 +55,7 @@ func TestCompose_WebEnvironment(t *testing.T) {
 
 func TestCompose_WebDependsOnApiWithoutCondition(t *testing.T) {
 	web := serviceBlock(t, "web")
-	if !strings.Contains(web, "depends_on:") || !strings.Contains(web, "- api") {
+	if !hasLine(web, "depends_on:") || !hasLine(web, "- api") {
 		t.Error("web service does not declare `depends_on` for api")
 	}
 	if strings.Contains(web, "condition") {
@@ -65,7 +65,7 @@ func TestCompose_WebDependsOnApiWithoutCondition(t *testing.T) {
 
 func TestCompose_ApiTrustsForwardedFor(t *testing.T) {
 	api := serviceBlock(t, "api")
-	if !strings.Contains(api, `TRUST_FORWARDED_FOR: "true"`) {
+	if !hasLine(api, `TRUST_FORWARDED_FOR: "true"`) {
 		t.Error(`api service does not set TRUST_FORWARDED_FOR: "true"`)
 	}
 }
