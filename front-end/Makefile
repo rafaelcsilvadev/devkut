@@ -18,10 +18,15 @@ build: generate
 run: generate
 	go run ./src/cmd/web
 
-# Build gate: format, vet, build, tests and an untouched ui/ directory.
+# Build gate: format, vet, build, Go tests, script tests (when node exists) and an untouched ui/ directory.
 check: generate
 	@test -z "$$(gofmt -l .)" || { echo "gofmt: unformatted files:"; gofmt -l .; exit 1; }
 	go vet ./...
 	go build ./...
 	go test ./...
+	@if command -v node >/dev/null 2>&1; then \
+		node --test tests/static/*.test.js; \
+	else \
+		echo "node not found: skipping script tests (tests/static/*.test.js)"; \
+	fi
 	git diff --quiet HEAD -- ui

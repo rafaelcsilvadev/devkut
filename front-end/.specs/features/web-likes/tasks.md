@@ -371,10 +371,10 @@ T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] `make check` runs the Go checks and the script tests and exits 0 on the current tree.
-- [ ] With a failing script test (temporary local edit, reverted), `make check` exits non-zero.
-- [ ] Without `node` on the PATH the target prints the skip notice and still runs the Go checks.
-- [ ] Build gate passes: `make check`
+- [x] `make check` runs the Go checks and the script tests and exits 0 on the current tree.
+- [x] With a failing script test (temporary local edit, reverted), `make check` exits non-zero.
+- [x] Without `node` on the PATH the target prints the skip notice and still runs the Go checks.
+- [x] Build gate passes: `make check` (script step uses the glob `node --test tests/static/*.test.js`, because Node 24 fails on a bare directory argument)
 
 **Tests**: none (catalog and Makefile layer; build gate only)
 **Gate**: build
