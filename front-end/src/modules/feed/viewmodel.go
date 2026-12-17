@@ -5,20 +5,23 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"devkurt/front-end/src/modules/likes"
 )
 
 // PostVM is one post card ready to render. Exactly one of TimeKey and
 // TimeDate is set: TimeKey (with TimeN for the keys that hold a %d verb)
 // for recent posts, TimeDate once the post is older than 24 hours.
 type PostVM struct {
-	Initial   string
-	Username  string
-	Text      string
-	DateTime  string
-	TimeKey   string
-	TimeN     int
-	TimeDate  string
-	LikeCount int
+	ID       string
+	Like     likes.ButtonVM
+	Initial  string
+	Username string
+	Text     string
+	DateTime string
+	TimeKey  string
+	TimeN    int
+	TimeDate string
 }
 
 // ViewModel is the feed page ready to render. LoadMoreHref is empty when
@@ -53,14 +56,15 @@ func NewViewModel(page Page, now time.Time) ViewModel {
 func newPostVM(p Post, now time.Time) PostVM {
 	rel := RelativeTime(p.CreatedAt, now)
 	return PostVM{
-		Initial:   initialOf(p.Username),
-		Username:  p.Username,
-		Text:      p.Text,
-		DateTime:  p.CreatedAt.Format(time.RFC3339),
-		TimeKey:   rel.Key,
-		TimeN:     rel.N,
-		TimeDate:  rel.Date,
-		LikeCount: p.LikeCount,
+		ID:       p.ID,
+		Like:     likes.NewButtonVM(p.ID, p.LikedByMe, p.LikeCount),
+		Initial:  initialOf(p.Username),
+		Username: p.Username,
+		Text:     p.Text,
+		DateTime: p.CreatedAt.Format(time.RFC3339),
+		TimeKey:  rel.Key,
+		TimeN:    rel.N,
+		TimeDate: rel.Date,
 	}
 }
 

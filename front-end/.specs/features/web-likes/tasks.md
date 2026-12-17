@@ -185,13 +185,13 @@ T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Red first: the card, fragment and created-fragment tests fail on the missing form and anchor.
-- [ ] Every card on the feed page, in the load-more fragment and in the created fragment carries `id="post-<id>"` and the like form with the right `ActionPath` for its `liked_by_me`.
-- [ ] A post created through `CreatedFragment` renders count `0`, `aria-pressed="false"` and the `/like` action, with the id from the `201` body.
-- [ ] The read-only `span.like` and its F3 assertions are replaced by assertions on the new markup; no F3 or F4 assertion is weakened or deleted (count of feed tests does not drop).
-- [ ] A post text or username holding HTML is still escaped; the post id is not interpreted as HTML.
-- [ ] Quick gate passes
-- [ ] Test count: feed test count equal or higher than before, with at least 5 new tests (no silent deletions)
+- [x] Red first: the card, fragment and created-fragment tests fail on the missing form and anchor.
+- [x] Every card on the feed page, in the load-more fragment and in the created fragment carries `id="post-<id>"` and the like form with the right `ActionPath` for its `liked_by_me`.
+- [x] A post created through `CreatedFragment` renders count `0`, `aria-pressed="false"` and the `/like` action, with the id from the `201` body.
+- [x] The read-only `span.like` and its F3 assertions are replaced by assertions on the new markup; no F3 or F4 assertion is weakened or deleted (count of feed tests does not drop).
+- [x] A post text or username holding HTML is still escaped; the post id is not interpreted as HTML.
+- [x] Quick gate passes
+- [x] Test count: feed test count equal or higher than before, with at least 5 new tests (no silent deletions)
 
 **Tests**: unit (render and parse; ViewModel without HTTP)
 **Gate**: quick

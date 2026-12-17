@@ -49,8 +49,8 @@ func TestPage_TopbarHoldsOneLogoutForm(t *testing.T) {
 	if action, _ := testutil.Attr(forms[0], "action"); action != "/logout" {
 		t.Errorf("logout form action = %q, want /logout", action)
 	}
-	if n := len(testutil.FindAll(doc, testutil.Tag("form"))); n != 2 {
-		t.Errorf("page form count = %d, want 2 (the logout form and the composer)", n)
+	if n := len(testutil.FindAll(doc, testutil.Tag("form"))); n != 3 {
+		t.Errorf("page form count = %d, want 3 (the logout form, the composer and the like form of the one post)", n)
 	}
 }
 
@@ -267,6 +267,8 @@ func TestPage_TabOrderIsSkipLinkThenLogoutThenComposerThenLoadMore(t *testing.T)
 			got = append(got, "textarea")
 		case n.Data == "button" && attrIs(n, "id", "post-submit"):
 			got = append(got, "publish")
+		case n.Data == "button" && testutil.HasClass(n, "like"):
+			got = append(got, "like")
 		case n.Data == "button":
 			got = append(got, "logout")
 		case n.Data == "a" && attrIs(n, "href", moreHref):
@@ -277,9 +279,9 @@ func TestPage_TabOrderIsSkipLinkThenLogoutThenComposerThenLoadMore(t *testing.T)
 			got = append(got, "other:"+n.Data)
 		}
 	}
-	want := "skip,logo,logout,textarea,publish,more"
+	want := "skip,logo,logout,textarea,publish,like,like,more"
 	if strings.Join(got, ",") != want {
-		t.Errorf("focus order = %v, want %s (posts hold no tab stops)", got, want)
+		t.Errorf("focus order = %v, want %s (each post holds one like button tab stop)", got, want)
 	}
 }
 
@@ -318,5 +320,22 @@ func TestPage_EveryVisibleTextComesFromTheCatalog(t *testing.T) {
 			}
 			testutil.AssertSentinel(t, doc)
 		})
+	}
+}
+
+func TestPage_EveryCardHasItsAnchorAndLikeForm(t *testing.T) {
+	doc := renderPage(t, context.Background(), pageVM("ana", "bia"))
+
+	articles := testutil.FindAll(listOf(t, doc), testutil.Tag("article"))
+	if len(articles) != 2 {
+		t.Fatalf("article count = %d, want 2", len(articles))
+	}
+	for i, name := range []string{"ana", "bia"} {
+		if got, _ := testutil.Attr(articles[i], "id"); got != "post-id-"+name {
+			t.Errorf("card %d id = %q, want post-id-%s", i, got, name)
+		}
+		if testutil.Find(articles[i], testutil.Tag("form")) == nil {
+			t.Errorf("card %d has no like form", i)
+		}
 	}
 }
