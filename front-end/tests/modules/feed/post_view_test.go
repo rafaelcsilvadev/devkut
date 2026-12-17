@@ -8,18 +8,22 @@ import (
 	"golang.org/x/net/html"
 
 	"devkurt/front-end/src/modules/feed"
+	"devkurt/front-end/src/modules/likes"
 	"devkurt/front-end/tests/testutil"
 )
 
+const samplePostID = "7b0c1c52-0000-4000-8000-000000000001"
+
 func samplePost() feed.PostVM {
 	return feed.PostVM{
-		Initial:   "R",
-		Username:  "rafa",
-		Text:      "hello",
-		DateTime:  "2026-12-16T11:57:00Z",
-		TimeKey:   "feed.time.minutes",
-		TimeN:     3,
-		LikeCount: 7,
+		ID:       samplePostID,
+		Like:     likes.NewButtonVM(samplePostID, false, 7),
+		Initial:  "R",
+		Username: "rafa",
+		Text:     "hello",
+		DateTime: "2026-12-16T11:57:00Z",
+		TimeKey:  "feed.time.minutes",
+		TimeN:    3,
 	}
 }
 
@@ -114,38 +118,91 @@ func TestPost_TimeCarriesTheOriginalTimestampAndTheRelativeText(t *testing.T) {
 	}
 }
 
-func TestPost_LikeCountIsReadOnlyTextWithAHiddenCatalogLabel(t *testing.T) {
-	ctx := testutil.SentinelContext(context.Background())
-	doc := renderPost(t, ctx, samplePost())
+func TestPost_ArticleCarriesThePostAnchor(t *testing.T) {
+	doc := renderPost(t, context.Background(), samplePost())
 
-	like := testutil.Find(doc, testutil.Class("like"))
-	count := testutil.Find(like, testutil.Class("like__count"))
-	if got := testutil.TextContent(count); got != "7" {
-		t.Errorf("like count text = %q, want 7", got)
-	}
-	label := testutil.Find(like, testutil.Class("sr-only"))
-	if label == nil {
-		t.Fatal("no visually hidden like label")
-	}
-	if got := testutil.TextContent(label); got != testutil.Sentinel+"feed.likes_label"+testutil.Sentinel {
-		t.Errorf("like label = %q, want the feed.likes_label catalog text", got)
+	article := testutil.Find(doc, testutil.Tag("article"))
+	if got, _ := testutil.Attr(article, "id"); got != "post-"+samplePostID {
+		t.Errorf("article id = %q, want post-%s", got, samplePostID)
 	}
 }
 
-func TestPost_HasNoLikeControl(t *testing.T) {
+func TestPost_HoldsTheLikeFormWithTheCountAndAnEmptyAlert(t *testing.T) {
+	doc := renderPost(t, testutil.SentinelContext(context.Background()), samplePost())
+
+	article := testutil.Find(doc, testutil.Tag("article"))
+	form := testutil.Find(article, testutil.Tag("form"))
+	if form == nil {
+		t.Fatal("no like form inside the article")
+	}
+	if got, _ := testutil.Attr(form, "id"); got != "like-"+samplePostID {
+		t.Errorf("form id = %q, want like-%s", got, samplePostID)
+	}
+	if got, _ := testutil.Attr(form, "action"); got != "/posts/"+samplePostID+"/like" {
+		t.Errorf("form action = %q, want the like path", got)
+	}
+	btn := testutil.Find(form, testutil.Tag("button"))
+	if !testutil.HasClass(btn, "like") {
+		t.Error("button lost class like")
+	}
+	if got, _ := testutil.Attr(btn, "aria-pressed"); got != "false" {
+		t.Errorf("aria-pressed = %q, want false", got)
+	}
+	if got := testutil.TextContent(testutil.Find(btn, testutil.Class("like__count"))); got != "7" {
+		t.Errorf("like count text = %q, want 7", got)
+	}
+	alert := testutil.Find(form, func(n *html.Node) bool {
+		role, _ := testutil.Attr(n, "role")
+		return role == "alert"
+	})
+	if alert == nil || strings.TrimSpace(testutil.TextContent(alert)) != "" {
+		t.Errorf("alert slot = %v, want an empty role=alert element", alert)
+	}
+}
+
+func TestPost_LikedPostPostsToUnlikeAndIsPressed(t *testing.T) {
+	vm := samplePost()
+	vm.Like = likes.NewButtonVM(samplePostID, true, 8)
+	doc := renderPost(t, context.Background(), vm)
+
+	form := testutil.Find(doc, testutil.Tag("form"))
+	if got, _ := testutil.Attr(form, "action"); got != "/posts/"+samplePostID+"/unlike" {
+		t.Errorf("form action = %q, want the unlike path", got)
+	}
+	btn := testutil.Find(form, testutil.Tag("button"))
+	if got, _ := testutil.Attr(btn, "aria-pressed"); got != "true" {
+		t.Errorf("aria-pressed = %q, want true", got)
+	}
+	if got := testutil.TextContent(testutil.Find(btn, testutil.Class("like__count"))); got != "8" {
+		t.Errorf("like count text = %q, want 8", got)
+	}
+}
+
+func TestPost_NoReadOnlyLikeSpanRemains(t *testing.T) {
 	doc := renderPost(t, context.Background(), samplePost())
 
-	for _, tag := range []string{"button", "form", "input"} {
-		if n := len(testutil.FindAll(doc, testutil.Tag(tag))); n != 0 {
-			t.Errorf("<%s> count = %d, want 0", tag, n)
+	for _, n := range testutil.FindAll(doc, testutil.Class("like")) {
+		if n.Data == "span" {
+			t.Error("read-only span.like is still rendered")
 		}
 	}
-	pressed := testutil.Find(doc, func(n *html.Node) bool {
-		_, ok := testutil.Attr(n, "aria-pressed")
-		return ok
-	})
-	if pressed != nil {
-		t.Error("aria-pressed is present, want none")
+	if n := len(testutil.FindAll(doc, testutil.Class("like__count"))); n != 1 {
+		t.Errorf("like__count count = %d, want 1", n)
+	}
+}
+
+func TestPost_IDWithMarkupIsNotInterpretedAsHTML(t *testing.T) {
+	vm := samplePost()
+	vm.ID = `x"><script>alert(1)</script>`
+	vm.Like = likes.NewButtonVM(vm.ID, false, 1)
+	doc := renderPost(t, context.Background(), vm)
+
+	if n := len(testutil.FindAll(doc, testutil.Tag("script"))); n != 0 {
+		t.Errorf("script count = %d, want 0", n)
+	}
+	article := testutil.Find(doc, testutil.Tag("article"))
+	if got, _ := testutil.Attr(article, "id"); got != "post-"+vm.ID {
+		t.Errorf("article id = %q, want the id kept as text", got)
 	}
 }
 

@@ -9,17 +9,19 @@ import (
 	"golang.org/x/net/html"
 
 	"devkurt/front-end/src/modules/feed"
+	"devkurt/front-end/src/modules/likes"
 	"devkurt/front-end/tests/testutil"
 )
 
 func newlyPublished() feed.PostVM {
 	return feed.PostVM{
-		Initial:   "R",
-		Username:  "rafa",
-		Text:      "first post",
-		DateTime:  "2026-12-16T12:00:00Z",
-		TimeKey:   "feed.time.now",
-		LikeCount: 0,
+		ID:       "created-1",
+		Like:     likes.NewButtonVM("created-1", false, 0),
+		Initial:  "R",
+		Username: "rafa",
+		Text:     "first post",
+		DateTime: "2026-12-16T12:00:00Z",
+		TimeKey:  "feed.time.now",
 	}
 }
 
@@ -60,6 +62,19 @@ func TestCreatedFragment_FirstElementIsTheNewPostCard(t *testing.T) {
 	}
 	if got := testutil.TextContent(testutil.Find(article, testutil.Class("like__count"))); got != "0" {
 		t.Errorf("like count = %q, want 0", got)
+	}
+	if got, _ := testutil.Attr(article, "id"); got != "post-created-1" {
+		t.Errorf("article id = %q, want post-created-1", got)
+	}
+	form := testutil.Find(article, testutil.Tag("form"))
+	if form == nil {
+		t.Fatal("created card has no like form")
+	}
+	if got, _ := testutil.Attr(form, "action"); got != "/posts/created-1/like" {
+		t.Errorf("form action = %q, want /posts/created-1/like", got)
+	}
+	if got, _ := testutil.Attr(testutil.Find(form, testutil.Tag("button")), "aria-pressed"); got != "false" {
+		t.Errorf("aria-pressed = %q, want false", got)
 	}
 	for _, banned := range []string{"html", "head", "main", "title"} {
 		if testutil.Find(testutil.Find(doc, testutil.Tag("body")), testutil.Tag(banned)) != nil {

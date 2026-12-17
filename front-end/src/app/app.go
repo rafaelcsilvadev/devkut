@@ -11,6 +11,7 @@ import (
 
 	"devkurt/front-end/src/modules/auth"
 	"devkurt/front-end/src/modules/feed"
+	"devkurt/front-end/src/modules/likes"
 	"devkurt/front-end/src/modules/ops"
 	"devkurt/front-end/src/shared/apiclient"
 	"devkurt/front-end/src/shared/config"
@@ -82,6 +83,10 @@ func Run(ctx context.Context, cfg config.Config, opts ...Option) error {
 	}
 	feedHandler := feed.NewHandler(feed.NewModel(NewFeedClient(cfg)), sessions)
 	for pattern, h := range feedHandler.Routes() {
+		o.routes[pattern] = sessions.Protect(h)
+	}
+	likesHandler := likes.NewHandler(likes.NewModel(NewFeedClient(cfg)), sessions)
+	for pattern, h := range likesHandler.Routes() {
 		o.routes[pattern] = sessions.Protect(h)
 	}
 	for _, opt := range opts {

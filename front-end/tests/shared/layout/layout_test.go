@@ -290,14 +290,16 @@ func TestToastStaysEmptyAndHiddenWithoutAKey(t *testing.T) {
 func TestShellsLoadHtmxOnce(t *testing.T) {
 	for _, name := range shells {
 		t.Run(name, func(t *testing.T) {
-			scripts := testutil.FindAll(shell(t, name), testutil.Tag("script"))
-			if len(scripts) != 1 {
-				t.Fatalf("got %d <script> elements, want exactly 1", len(scripts))
+			var htmx []*html.Node
+			for _, s := range testutil.FindAll(shell(t, name), testutil.Tag("script")) {
+				if src, _ := testutil.Attr(s, "src"); src == "/static/htmx.min.js" {
+					htmx = append(htmx, s)
+				}
 			}
-			if src, _ := testutil.Attr(scripts[0], "src"); src != "/static/htmx.min.js" {
-				t.Errorf("script src = %q, want /static/htmx.min.js", src)
+			if len(htmx) != 1 {
+				t.Fatalf("got %d htmx <script> elements, want exactly 1", len(htmx))
 			}
-			if _, ok := testutil.Attr(scripts[0], "defer"); !ok {
+			if _, ok := testutil.Attr(htmx[0], "defer"); !ok {
 				t.Error("script has no defer attribute")
 			}
 		})
@@ -327,6 +329,30 @@ func TestShellsLoadScriptsOnlyFromOwnHost(t *testing.T) {
 				if !strings.HasPrefix(src, "/") || strings.HasPrefix(src, "//") {
 					t.Errorf("script src %q points to another host", src)
 				}
+			}
+		})
+	}
+}
+
+// LIKE-14: likes.js is the second script, deferred, same origin, after htmx.
+func TestShellsLoadLikesScriptDeferredAfterHtmx(t *testing.T) {
+	for _, name := range shells {
+		t.Run(name, func(t *testing.T) {
+			scripts := testutil.FindAll(shell(t, name), testutil.Tag("script"))
+			if len(scripts) != 2 {
+				t.Fatalf("got %d <script> elements, want exactly 2", len(scripts))
+			}
+			if src, _ := testutil.Attr(scripts[0], "src"); src != "/static/htmx.min.js" {
+				t.Errorf("first script src = %q, want /static/htmx.min.js", src)
+			}
+			if src, _ := testutil.Attr(scripts[1], "src"); src != "/static/likes.js" {
+				t.Errorf("second script src = %q, want /static/likes.js", src)
+			}
+			if _, ok := testutil.Attr(scripts[1], "defer"); !ok {
+				t.Error("likes.js script has no defer attribute")
+			}
+			if head := scripts[1].Parent; head == nil || head.Data != "head" {
+				t.Error("likes.js script is not inside <head>")
 			}
 		})
 	}

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"devkurt/front-end/src/modules/feed"
+	"devkurt/front-end/src/modules/likes"
 	"devkurt/front-end/tests/testutil"
 )
 
@@ -15,6 +16,8 @@ func fragmentPosts(names ...string) []feed.PostVM {
 	for _, name := range names {
 		vm := samplePost()
 		vm.Username = name
+		vm.ID = "id-" + name
+		vm.Like = likes.NewButtonVM(vm.ID, name == "bia", 2)
 		posts = append(posts, vm)
 	}
 	return posts
@@ -132,5 +135,30 @@ func TestPostCard_DoesNotTakeFocusByDefault(t *testing.T) {
 	}
 	if _, ok := testutil.Attr(article, "tabindex"); ok {
 		t.Error("full-page card has tabindex")
+	}
+}
+
+func TestFragment_EveryCardHasItsAnchorAndLikeForm(t *testing.T) {
+	doc := testutil.RenderDoc(t, context.Background(), feed.Fragment(feed.ViewModel{
+		Posts:        fragmentPosts("ana", "bia"),
+		LoadMoreHref: moreHref,
+	}))
+
+	articles := testutil.FindAll(doc, testutil.Tag("article"))
+	if len(articles) != 2 {
+		t.Fatalf("article count = %d, want 2", len(articles))
+	}
+	wantAction := map[string]string{"ana": "/posts/id-ana/like", "bia": "/posts/id-bia/unlike"}
+	for i, name := range []string{"ana", "bia"} {
+		if got, _ := testutil.Attr(articles[i], "id"); got != "post-id-"+name {
+			t.Errorf("card %d id = %q, want post-id-%s", i, got, name)
+		}
+		form := testutil.Find(articles[i], testutil.Tag("form"))
+		if form == nil {
+			t.Fatalf("card %d has no like form", i)
+		}
+		if got, _ := testutil.Attr(form, "action"); got != wantAction[name] {
+			t.Errorf("card %d action = %q, want %q", i, got, wantAction[name])
+		}
 	}
 }

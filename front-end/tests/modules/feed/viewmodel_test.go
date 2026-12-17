@@ -51,8 +51,8 @@ func TestViewModel_CopiesUsernameTextAndLikes(t *testing.T) {
 	if p.Text != text {
 		t.Errorf("Text = %q, want it unchanged %q", p.Text, text)
 	}
-	if p.LikeCount != 7 {
-		t.Errorf("LikeCount = %d, want 7", p.LikeCount)
+	if p.Like.Count != 7 {
+		t.Errorf("Like.Count = %d, want 7", p.Like.Count)
 	}
 }
 
@@ -161,5 +161,25 @@ func TestViewModel_ComposerMatchesEmptyComposerVM(t *testing.T) {
 	got := feed.NewViewModel(feed.Page{}, vmNow).Composer
 	if want := feed.NewComposerVM("", "", ""); got != want {
 		t.Errorf("Composer = %+v, want %+v", got, want)
+	}
+}
+
+func TestViewModel_FillsTheIDAndTheLikeButtonFromThePost(t *testing.T) {
+	cases := []struct {
+		liked      bool
+		wantAction string
+	}{
+		{false, "/posts/p1/like"},
+		{true, "/posts/p1/unlike"},
+	}
+	for _, tc := range cases {
+		page := feed.Page{Posts: []feed.Post{{ID: "p1", Username: "rafa", CreatedAt: vmNow, LikeCount: 4, LikedByMe: tc.liked}}}
+		p := feed.NewViewModel(page, vmNow).Posts[0]
+		if p.ID != "p1" {
+			t.Errorf("ID = %q, want p1", p.ID)
+		}
+		if p.Like.PostID != "p1" || p.Like.Liked != tc.liked || p.Like.Count != 4 || p.Like.ActionPath != tc.wantAction {
+			t.Errorf("liked=%v: Like = %+v, want post p1, count 4, action %s", tc.liked, p.Like, tc.wantAction)
+		}
 	}
 }
