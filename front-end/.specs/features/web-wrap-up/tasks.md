@@ -12,7 +12,7 @@ Project rules on top: see the test fail first, tests live in `front-end/tests/`,
 
 **Spec**: `front-end/.specs/features/web-wrap-up/spec.md`
 **Design**: none (config files only; decisions are in the spec's Assumptions)
-**Status**: ✅ Done (T1–T6)
+**Status**: ✅ Done (T1–T10)
 
 Branch `feat/web-wrap-up`, cut from updated `main`. Go commands run from `front-end/`; Docker commands run from the repo root.
 
@@ -67,7 +67,7 @@ T3 → T4 → T5 → T6 → T7
 ### Phase 3: Verifier fixes
 
 ```
-T6 → T7
+T6 → T7 → T8 → T9 → T10
 ```
 
 ---
@@ -244,3 +244,69 @@ T6 → T7
 **Status**: ✅ Done. 1 new test (`TestDockerfile_NoUserInstructionSwitchesToRoot`), `TestReadme_DockerRunAndURLs` now scoped to its section through `markdownSection`. Red shown against both mutants, then green on the real files.
 
 **Commit**: `test(web-wrap-up): catch root user and scope docker urls`
+
+---
+
+### T8: Allowlist the USER instruction (Verifier iteration 2)
+
+**What**: Replace the root denylist with an allowlist: every `USER` line names `nonroot` or `65532`, with an optional `:group`. Closes `USER root:root` and `USER 0:0`.
+**Where**: `front-end/tests/ops/dockerfile_test.go`
+**Depends on**: T7
+**Requirement**: OPS-02
+
+**Done when**:
+
+- [x] Red first: with the old logic, `USER root:root`, `USER 0:0`, `USER 0:65532`, `USER 1000` and `user ROOT` are not flagged.
+- [x] All spellings flagged after the allowlist; the real Dockerfile passes.
+- [x] Quick gate passes
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ✅ Done. `disallowedUserLines` plus `TestDisallowedUserLines_AllowlistCatchesEverySpelling`.
+
+**Commit**: `test(web-wrap-up): allow only nonroot USER in Dockerfile`
+
+---
+
+### T9: Assert runtime properties on the last Dockerfile stage (Verifier iteration 3)
+
+**What**: The runtime image and `EXPOSE 3000` are asserted on the last `FROM` stage only. Closes mutant N6 (a trailing `FROM alpine` stage).
+**Where**: `front-end/tests/ops/dockerfile_test.go`
+**Depends on**: T8
+**Requirement**: OPS-02
+
+**Done when**:
+
+- [x] Red first: with `runtimeStage` returning the whole file, the stage tests fail, including the trailing-`alpine` case.
+- [x] Green after `runtimeStage` starts at the last `FROM`.
+- [x] Quick gate passes
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ✅ Done. `runtimeStage`, `TestDockerfile_RuntimeStageIsNonRootImage`, `TestRuntimeStage_AnchorsOnLastFrom`.
+
+**Commit**: `test(web-wrap-up): assert runtime properties on the last Dockerfile stage`
+
+---
+
+### T10: Match values as whole fields and lines (Verifier iteration 4)
+
+**What**: Close mutant F6 (`EXPOSE 30000`) and the same prefix hole in the build path, compose lines and `go.work` directives.
+**Where**: `front-end/tests/ops/dockerfile_test.go`, `compose_test.go`, `gowork_test.go`, `helpers_test.go`, `helpers_line_test.go`
+**Depends on**: T9
+**Requirement**: OPS-02
+
+**Done when**:
+
+- [x] Red first: `EXPOSE 30000`, `EXPOSE 3000/tcp`, `./src/cmd/webx`, `- api2`, `http://api:80801` and `use ./back-end-x` were accepted by a substring match.
+- [x] Green after `hasInstruction` (whole field) and `hasLine` (whole trimmed line).
+- [x] Quick gate passes
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ✅ Done. `hasInstruction`, `hasLine` and two table tests; two commits.
+
+**Commit**: `test(web-wrap-up): match EXPOSE port and build path as whole fields` and `test(web-wrap-up): match compose and go.work values as whole lines`
