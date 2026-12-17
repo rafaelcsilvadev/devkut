@@ -12,7 +12,7 @@ Project rules on top: see the test fail first, tests live in `front-end/tests/`,
 
 **Spec**: `front-end/.specs/features/web-wrap-up/spec.md`
 **Design**: none (config files only; decisions are in the spec's Assumptions)
-**Status**: ✅ Done (T1–T10)
+**Status**: ✅ Done (T1–T11)
 
 Branch `feat/web-wrap-up`, cut from updated `main`. Go commands run from `front-end/`; Docker commands run from the repo root.
 
@@ -67,7 +67,7 @@ T3 → T4 → T5 → T6 → T7
 ### Phase 3: Verifier fixes
 
 ```
-T6 → T7 → T8 → T9 → T10
+T6 → T7 → T8 → T9 → T10 → T11
 ```
 
 ---
@@ -310,3 +310,25 @@ T6 → T7 → T8 → T9 → T10
 **Status**: ✅ Done. `hasInstruction`, `hasLine` and two table tests; two commits.
 
 **Commit**: `test(web-wrap-up): match EXPOSE port and build path as whole fields` and `test(web-wrap-up): match compose and go.work values as whole lines`
+
+---
+
+### T11: Scope README, Dockerfile order and compose port checks (Verifier iteration 5)
+
+**What**: Close the surviving mutants from iteration 5. README checks run inside their own section and match whole lines; templ generate and go build are ordered by `RUN` lines, skipping comments; the published web port must be the whole line `- "3000:3000"`.
+**Where**: `front-end/tests/ops/readme_test.go`, `front-end/tests/ops/dockerfile_test.go`, `front-end/tests/ops/compose_test.go`, `front-end/tests/ops/helpers_test.go`
+**Depends on**: T10
+**Requirement**: OPS-01, OPS-10
+
+**Done when**:
+
+- [x] Each mutant fails the matching test on the real files, then the files are restored: README `localhost:30000` and `localhost:80801` (R1, R2), `COOKIE_SECURE` row renamed (R5), `make check` swapped for `make test` (R6), `make run` inside an HTML comment (R8), commented `RUN go tool templ generate` (G4, G5), `# - "3000:3000"` next to `"3001:3000"` (C3).
+- [x] All tests pass on the real files.
+- [x] Quick gate passes
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ✅ Done. 8 mutants killed (R1, R2, R5, R6, R8, G4, G5, C3). Residual risk accepted: C12 (`environment:` renamed to `labels:`), because plain-text tests cannot see YAML structure.
+
+**Commit**: `test(web-wrap-up): scope README checks to their section and whole lines`, `test(web-wrap-up): order templ generate and build by RUN lines` and `test(web-wrap-up): match the published web port as a whole line`
