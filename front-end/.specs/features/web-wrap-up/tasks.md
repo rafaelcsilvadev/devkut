@@ -150,13 +150,15 @@ T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Red first: text test fails because the file does not exist.
-- [ ] Test asserts the `go` version equals the one in both `go.mod` files and both `use` lines.
-- [ ] `go build ./...` passes in `back-end/` and `front-end/` with `go.work` present.
-- [ ] Full gate passes
+- [x] Red first: text test fails because the file does not exist.
+- [x] Test asserts the `go` version equals the one in both `go.mod` files and both `use` lines.
+- [x] `go build ./...` passes in `back-end/` and `front-end/` with `go.work` present.
+- [x] Full gate passes
 
 **Tests**: unit (text) + build
 **Gate**: full
+
+**Status**: ✅ Done. 2 new tests in `tests/ops/gowork_test.go` (red first: `go.work` missing; green after). `go build ./...` ok in `back-end/` and `front-end/` with `go.work` active. Full gate: `make check` exit 0, `back-end` `go test ./...` all ok.
 
 **Commit**: `chore(web-wrap-up): add go.work for local development`
 
