@@ -247,15 +247,15 @@ T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Red first: the failure tests fail because the handler answers success or panics on errors.
-- [ ] API `401`: the `session` cookie is cleared; htmx gets `200` with `HX-Redirect: /login`, a plain request gets `303` to `/login`.
-- [ ] API `404`, `429`, `500` and a hanging API (timeout) with `HX-Request: true`: status `503`, empty body, `Cache-Control: no-store`, no `HX-Redirect`.
-- [ ] The same failures without htmx: the `503` page of FND-24, asserted on body and layout and not only the status (L-002), no API text in it.
-- [ ] The API error `message` never appears in any response body or header.
-- [ ] An id that is not a UUID (text, a UUID with a trailing character, empty path part is impossible in the mux so a 35-character id is used) answers the `404` page for `/like` and `/unlike`, and the fake API records zero calls.
-- [ ] No answer of this handler to an htmx request is a `3xx`, so `htmx:afterRequest` `successful` is true only for `204` and the login `200`.
-- [ ] Full gate passes
-- [ ] Test count: at least 8 new tests pass (no silent deletions)
+- [x] Red first: the failure tests fail because the handler answers success or panics on errors.
+- [x] API `401`: the `session` cookie is cleared; htmx gets `200` with `HX-Redirect: /login`, a plain request gets `303` to `/login`.
+- [x] API `404`, `429`, `500` and a hanging API (timeout) with `HX-Request: true`: status `503`, empty body, `Cache-Control: no-store`, no `HX-Redirect`.
+- [x] The same failures without htmx: the `503` page of FND-24, asserted on body and layout and not only the status (L-002), no API text in it.
+- [x] The API error `message` never appears in any response body or header.
+- [x] An id that is not a UUID (text, a UUID with a trailing character, empty path part is impossible in the mux so a 35-character id is used) answers the `404` page for `/like` and `/unlike`, and the fake API records zero calls.
+- [x] No answer of this handler to an htmx request is a `3xx`, so `htmx:afterRequest` `successful` is true only for `204` and the login `200`.
+- [x] Full gate passes
+- [x] Test count: at least 8 new tests pass (no silent deletions)
 
 **Tests**: integration
 **Gate**: full
