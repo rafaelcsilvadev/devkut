@@ -33,6 +33,10 @@ git add src/Debts/RegisterDebt.cs tests/Debts/RegisterDebtTests.cs
 git commit -m "feat(debts): register debt with amount validation"
 ```
 
+## Tasks: one at a time
+
+Never run all tasks of a plan in one go. Run only the task the user names, then stop and report. The user controls the pace and picks the next task. Never chain tasks, even when they look independent or small.
+
 ## Spec-driven development
 
 Feature work in this project follows the `tlc-spec-driven` skill, used as-is. The Development workflow and Commits rules complement it; when they overlap, the skill's Execute contract wins for task commits.
