@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 14,
+  "next_id": 26,
   "lessons": [
     {
       "id": "L-001",
@@ -211,17 +211,19 @@
       "text": "For an exact-match rule, include negative cases that share a prefix or suffix with the accepted value",
       "signal": "surviving_mutant",
       "scope": "handlers",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "web-auth"
+        "web-auth",
+        "web-wrap-up"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "mutant M30 src/modules/auth/handler_login.go:17 (AUTH-15) (handlers)"
+        "mutant M30 src/modules/auth/handler_login.go:17 (AUTH-15) (handlers)",
+        "validation.md F6 front-end/tests/ops/dockerfile_test.go:123 (OPS-02) (ops)"
       ],
       "created": "2026-12-16T00:16:47Z",
-      "last_seen": "2026-12-16T00:16:47Z"
+      "last_seen": "2026-12-17T21:38:04Z"
     },
     {
       "id": "L-013",
@@ -240,6 +242,222 @@
       ],
       "created": "2026-12-16T20:58:31Z",
       "last_seen": "2026-12-16T20:58:31Z"
+    },
+    {
+      "id": "L-014",
+      "key": "surviving_mutant::assert the property a config requirement names such as the effective runtime user not only one setting that usually implies it",
+      "text": "Assert the property a config requirement names, such as the effective runtime user, not only one setting that usually implies it",
+      "signal": "surviving_mutant",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M6 front-end/tests/ops/dockerfile_test.go:34 (OPS-02) (ops)"
+      ],
+      "created": "2026-12-17T21:12:47Z",
+      "last_seen": "2026-12-17T21:12:47Z"
+    },
+    {
+      "id": "L-015",
+      "key": "surviving_mutant::scope text assertions to the section or block the requirement names since the same value can appear elsewhere in the file",
+      "text": "Scope text assertions to the section or block the requirement names, since the same value can appear elsewhere in the file",
+      "signal": "surviving_mutant",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M18 front-end/tests/ops/readme_test.go:10 (OPS-10) (ops)"
+      ],
+      "created": "2026-12-17T21:12:47Z",
+      "last_seen": "2026-12-17T21:12:47Z"
+    },
+    {
+      "id": "L-016",
+      "key": "surviving_mutant::in a multi stage dockerfile assert runtime properties on the last from stage since earlier stages do not ship",
+      "text": "In a multi-stage Dockerfile, assert runtime properties on the last FROM stage, since earlier stages do not ship",
+      "signal": "surviving_mutant",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md N6 (front-end/tests/ops/dockerfile_test.go:34) (ops)"
+      ],
+      "created": "2026-12-17T21:26:54Z",
+      "last_seen": "2026-12-17T21:26:54Z"
+    },
+    {
+      "id": "L-017",
+      "key": "surviving_mutant::skip comment lines when a text test checks that a config instruction or value is present or ordered",
+      "text": "Skip comment lines when a text test checks that a config instruction or value is present or ordered",
+      "signal": "surviving_mutant",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md mutants G4, G5, C3, R8 (ops)"
+      ],
+      "created": "2026-12-17T21:46:46Z",
+      "last_seen": "2026-12-17T21:46:46Z"
+    },
+    {
+      "id": "L-018",
+      "key": "surviving_mutant::match a build step by its parsed command in the stage that ships not by text found anywhere in a run line",
+      "text": "Match a build step by its parsed command in the stage that ships, not by text found anywhere in a RUN line",
+      "signal": "surviving_mutant",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md iteration 6: H1-H5 (tests/ops/dockerfile_test.go:27,:47) (ops)"
+      ],
+      "created": "2026-12-17T22:01:47Z",
+      "last_seen": "2026-12-17T22:01:47Z"
+    },
+    {
+      "id": "L-019",
+      "key": "surviving_mutant::tie each config value to its parent key and indent level so a renamed key a block scalar or a trailing top level key does not match",
+      "text": "Tie each config value to its parent key and indent level, so a renamed key, a block scalar or a trailing top-level key does not match",
+      "signal": "surviving_mutant",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md iteration 6: C12, H7-H10 (tests/ops/compose_test.go:11) (ops)"
+      ],
+      "created": "2026-12-17T22:01:47Z",
+      "last_seen": "2026-12-17T22:01:47Z"
+    },
+    {
+      "id": "L-020",
+      "key": "surviving_mutant::for ignore files also assert that no later negation pattern re includes a listed path",
+      "text": "For ignore files, also assert that no later negation pattern re-includes a listed path",
+      "signal": "surviving_mutant",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md iteration 6: H13, H14 (tests/ops/dockerfile_test.go:193) (ops)"
+      ],
+      "created": "2026-12-17T22:01:47Z",
+      "last_seen": "2026-12-17T22:01:47Z"
+    },
+    {
+      "id": "L-021",
+      "key": "surviving_mutant::strip multi line comments not only single line ones before checking that documentation shows a value",
+      "text": "Strip multi-line comments, not only single-line ones, before checking that documentation shows a value",
+      "signal": "surviving_mutant",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md iteration 6: H15-H17, H21 (tests/ops/readme_test.go) (ops)"
+      ],
+      "created": "2026-12-17T22:01:47Z",
+      "last_seen": "2026-12-17T22:01:47Z"
+    },
+    {
+      "id": "L-022",
+      "key": "spec_precision_gap::assert a required warning by its exact qualifying clause not by keywords that an inverted sentence also contains",
+      "text": "Assert a required warning by its exact qualifying clause, not by keywords that an inverted sentence also contains",
+      "signal": "spec_precision_gap",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md iteration 6: OPS-09 H18, H19 (tests/ops/readme_test.go:46,:54) (ops)"
+      ],
+      "created": "2026-12-17T22:01:47Z",
+      "last_seen": "2026-12-17T22:01:47Z"
+    },
+    {
+      "id": "L-023",
+      "key": "surviving_mutant::anchor a documented command at the start of its labeled line instead of accepting it anywhere in the line",
+      "text": "Anchor a documented command at the start of its labeled line instead of accepting it anywhere in the line",
+      "signal": "surviving_mutant",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md iteration 6: H20 (tests/ops/readme_test.go:36) (ops)"
+      ],
+      "created": "2026-12-17T22:01:47Z",
+      "last_seen": "2026-12-17T22:01:47Z"
+    },
+    {
+      "id": "L-024",
+      "key": "surviving_mutant::assert that the output path of a build step equals the path a later instruction copies or runs not only that each instruction exists",
+      "text": "Assert that the output path of a build step equals the path a later instruction copies or runs, not only that each instruction exists",
+      "signal": "surviving_mutant",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "J2 front-end/Dockerfile:7 (OPS-01) (ops)"
+      ],
+      "created": "2026-12-17T22:23:30Z",
+      "last_seen": "2026-12-17T22:23:30Z"
+    },
+    {
+      "id": "L-025",
+      "key": "spec_precision_gap::when a spec names a command and its working directory assert both not only the command text",
+      "text": "When a spec names a command and its working directory, assert both, not only the command text",
+      "signal": "spec_precision_gap",
+      "scope": "ops",
+      "status": "candidate",
+      "features": [
+        "web-wrap-up"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "L1 README.md:18 (OPS-11) (ops)"
+      ],
+      "created": "2026-12-17T22:23:30Z",
+      "last_seen": "2026-12-17T22:23:30Z"
     }
   ]
 }
