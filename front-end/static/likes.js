@@ -35,6 +35,14 @@
     return elt;
   }
 
+  // htmx fixes the path when it processes the element, so a later change of
+  // hx-post is ignored. Send the request to the form's current action instead.
+  function onConfig(evt) {
+    var form = likeForm(evt);
+    if (!form) return;
+    evt.detail.path = form.getAttribute("action");
+  }
+
   function onBefore(evt) {
     var form = likeForm(evt);
     if (!form) return;
@@ -52,11 +60,12 @@
   }
 
   function init(doc) {
+    doc.addEventListener("htmx:configRequest", onConfig);
     doc.addEventListener("htmx:beforeRequest", onBefore);
     doc.addEventListener("htmx:afterRequest", onAfter);
   }
 
-  var api = { nextState: nextState, read: read, apply: apply, onBefore: onBefore, onAfter: onAfter, init: init };
+  var api = { nextState: nextState, read: read, apply: apply, onConfig: onConfig, onBefore: onBefore, onAfter: onAfter, init: init };
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;

@@ -158,18 +158,48 @@ test("events from elements without data-like are ignored", () => {
   });
 });
 
-test("init registers exactly the two htmx listeners on the given object", () => {
+test("init registers exactly the three htmx listeners on the given object", () => {
   const calls = [];
   const doc = { addEventListener: (name, fn) => calls.push([name, fn]) };
   likes.init(doc);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
   assert.deepEqual(
     calls.map((c) => c[0]).sort(),
-    ["htmx:afterRequest", "htmx:beforeRequest"],
+    ["htmx:afterRequest", "htmx:beforeRequest", "htmx:configRequest"],
   );
   const byName = Object.fromEntries(calls);
   assert.equal(byName["htmx:beforeRequest"], likes.onBefore);
   assert.equal(byName["htmx:afterRequest"], likes.onAfter);
+  assert.equal(byName["htmx:configRequest"], likes.onConfig);
+});
+
+// htmx fixes the request path when it processes the element, so a later change
+// of hx-post is ignored. The request must go to the form's current action.
+test("the request goes to the current action, not the path htmx captured", () => {
+  const f = makeForm({ liked: true, count: 3 }); // an earlier click flipped it: action is /unlike
+  const evt = {
+    target: f.form,
+    detail: { elt: f.form, verb: "post", path: `/posts/${ID}/like` },
+  };
+  likes.onConfig(evt);
+  assert.equal(evt.detail.path, `/posts/${ID}/unlike`);
+});
+
+test("a second click after an undo goes back to /like", () => {
+  const f = makeForm({ liked: false, count: 3 }); // an undo flipped it back: action is /like
+  const evt = {
+    target: f.form,
+    detail: { elt: f.form, verb: "post", path: `/posts/${ID}/unlike` },
+  };
+  likes.onConfig(evt);
+  assert.equal(evt.detail.path, `/posts/${ID}/like`);
+});
+
+test("configRequest from elements without data-like keeps its path", () => {
+  const other = el({ id: "x", action: "/elsewhere" });
+  const evt = { target: other, detail: { elt: other, verb: "post", path: "/keep" } };
+  likes.onConfig(evt);
+  assert.equal(evt.detail.path, "/keep");
 });
 
 test("the script has no fetch, no XMLHttpRequest and no Portuguese text", () => {
