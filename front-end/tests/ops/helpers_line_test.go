@@ -1,6 +1,9 @@
 package ops_test
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestHasLine_MatchesWholeLinesOnly(t *testing.T) {
 	cases := []struct {
@@ -20,6 +23,28 @@ func TestHasLine_MatchesWholeLinesOnly(t *testing.T) {
 	for _, c := range cases {
 		if got := hasLine(c.text, c.want); got != c.ok {
 			t.Errorf("hasLine(%q, %q) = %v, want %v", c.text, c.want, got, c.ok)
+		}
+	}
+}
+
+func TestRunCommands_StripsCommentAndSplitsOnAnd(t *testing.T) {
+	cases := []struct {
+		line string
+		want []string
+	}{
+		{"RUN go mod download", []string{"go mod download"}},
+		{"RUN a && b  &&  c", []string{"a", "b", "c"}},
+		{"RUN true # go tool templ generate", []string{"true"}},
+		{"RUN go build ./x && echo ok # ./y", []string{"go build ./x", "echo ok"}},
+		{"RUN # only a comment", nil},
+		{"run go build ./x", []string{"go build ./x"}},
+		{"COPY a b", nil},
+		{"# RUN go build ./x", nil},
+		{"", nil},
+	}
+	for _, c := range cases {
+		if got := runCommands(c.line); !slices.Equal(got, c.want) {
+			t.Errorf("runCommands(%q) = %q, want %q", c.line, got, c.want)
 		}
 	}
 }

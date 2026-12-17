@@ -59,3 +59,25 @@ func lineWithPrefix(text, prefix string) (string, bool) {
 	}
 	return "", false
 }
+
+// runCommands returns the commands of a RUN instruction: the shell comment
+// (" #" onward) is dropped and the rest is split on "&&". Other instructions
+// return nil.
+func runCommands(line string) []string {
+	line = strings.TrimSpace(line)
+	fields := strings.Fields(line)
+	if len(fields) == 0 || !strings.EqualFold(fields[0], "RUN") {
+		return nil
+	}
+	rest := " " + strings.TrimSpace(line[len(fields[0]):])
+	if i := strings.Index(rest, " #"); i >= 0 {
+		rest = rest[:i]
+	}
+	var out []string
+	for _, c := range strings.Split(rest, "&&") {
+		if c = strings.TrimSpace(c); c != "" {
+			out = append(out, c)
+		}
+	}
+	return out
+}

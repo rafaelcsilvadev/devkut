@@ -12,7 +12,7 @@ Project rules on top: see the test fail first, tests live in `front-end/tests/`,
 
 **Spec**: `front-end/.specs/features/web-wrap-up/spec.md`
 **Design**: none (config files only; decisions are in the spec's Assumptions)
-**Status**: ✅ Done (T1–T11)
+**Status**: 🔄 In progress (T1–T12 done; T13–T17 open, Verifier iteration 6 fixes)
 
 Branch `feat/web-wrap-up`, cut from updated `main`. Go commands run from `front-end/`; Docker commands run from the repo root.
 
@@ -67,7 +67,7 @@ T3 → T4 → T5 → T6 → T7
 ### Phase 3: Verifier fixes
 
 ```
-T6 → T7 → T8 → T9 → T10 → T11
+T6 → T7 → T8 → T9 → T10 → T11 → T12 → T13 → T14 → T15 → T16 → T17
 ```
 
 ---
@@ -332,3 +332,141 @@ T6 → T7 → T8 → T9 → T10 → T11
 **Status**: ✅ Done. 8 mutants killed (R1, R2, R5, R6, R8, G4, G5, C3). Residual risk accepted: C12 (`environment:` renamed to `labels:`), because plain-text tests cannot see YAML structure.
 
 **Commit**: `test(web-wrap-up): scope README checks to their section and whole lines`, `test(web-wrap-up): order templ generate and build by RUN lines` and `test(web-wrap-up): match the published web port as a whole line`
+
+---
+
+### T12: Find templ generate and go build by command, in the copied stage (Verifier iteration 6)
+
+**What**: Strip the shell comment (` #` onward) from each `RUN` command and split it on `&&`. Require a command starting with `go tool templ generate` and a later `go build` command whose last field is `./src/cmd/web`, both in the stage the runtime stage copies from (`COPY --from=build`).
+**Where**: `front-end/tests/ops/dockerfile_test.go`, `helpers_test.go`
+**Depends on**: T11
+**Requirement**: OPS-01
+
+**Done when**:
+
+- [x] Red first: each mutant (H1-H5: `RUN echo go tool templ generate`, `RUN true # go tool templ generate`, templ in an unused stage, `./src/cmd/api` build with `./src/cmd/web` after `&&` or `#`) passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
+- [x] All tests pass on the real files.
+- [x] Table tests cover any new helper.
+- [x] Quick gate passes
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ✅ Done. Fix 1 of the iteration 6 report. Red first: H1-H5 survived the old tests on a scratch copy; with the fix all five are killed (`dockerfile_test.go:116`, `:119`) and the real files pass. New helpers: `runCommands` (`helpers_test.go`, table test `TestRunCommands_StripsCommentAndSplitsOnAnd`), `copiedStageCommands`, `buildSteps` (table test `TestBuildSteps_FindsCommandsInTheCopiedStageOnly`, 11 cases). Gate: `go test ./tests/ops/... ./tests/shared/config/...` → 41 passed.
+
+**Commit**: `test(web-wrap-up): find templ generate and build by command in the copied stage`
+
+---
+
+### T13: Tie compose values to their parent key (Verifier iteration 6)
+
+**What**: End `serviceBlock` at any line with no indent. Add `childLines(block, key)` returning the lines exactly one indent level under `key:`, stopping at the next sibling. Assert `- "3000:3000"` under `ports`, the three variables under `environment` and `- api` under `depends_on`.
+**Where**: `front-end/tests/ops/compose_test.go`, `helpers_test.go`
+**Depends on**: T12
+**Requirement**: OPS-03, OPS-04, OPS-05
+
+**Done when**:
+
+- [ ] Red first: each mutant (C12 `environment:` renamed to `labels:`, H7 `depends_on: [postgres]` plus `profiles: [api]`, H8 top-level `x-notes:` after `web`, H9 `ports:` renamed to `labels:`, H10 value inside a block scalar) passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
+- [ ] All tests pass on the real files.
+- [ ] Table tests cover any new helper.
+- [ ] Quick gate passes
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ⏳ Pending. Fix 2 of the iteration 6 report. This also retires the C12 residual risk accepted in T11 (`compose_test.go:11`, `:18`).
+
+**Commit**: `test(web-wrap-up): tie compose values to their parent key`
+
+---
+
+### T14: Reject `.dockerignore` negations of listed paths (Verifier iteration 6)
+
+**What**: Fail when any line is `!` followed by one of the three required entries.
+**Where**: `front-end/tests/ops/dockerfile_test.go`
+**Depends on**: T13
+**Requirement**: OPS-07
+
+**Done when**:
+
+- [ ] Red first: each mutant (H13 later `!bin/`, H14 later `!*_templ.go`) passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
+- [ ] All tests pass on the real files.
+- [ ] Table tests cover any new helper.
+- [ ] Quick gate passes
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ⏳ Pending. Fix 3 of the iteration 6 report (`dockerfile_test.go:193`).
+
+**Commit**: `test(web-wrap-up): reject dockerignore negations of listed paths`
+
+---
+
+### T15: Strip multi-line HTML comments from the README (Verifier iteration 6)
+
+**What**: Strip every `<!--` ... `-->` span, across lines, once before the section and line checks.
+**Where**: `front-end/tests/ops/readme_test.go`, `helpers_test.go`
+**Depends on**: T14
+**Requirement**: OPS-09, OPS-10, OPS-11
+
+**Done when**:
+
+- [ ] Red first: each mutant (H15, H16, H17, H21: required content, URLs, variable rows and warning inside a multi-line HTML comment) passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
+- [ ] All tests pass on the real files.
+- [ ] Table tests cover any new helper.
+- [ ] Quick gate passes
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ⏳ Pending. Fix 4 of the iteration 6 report. T11 covered only the one-line comment (R8).
+
+**Commit**: `test(web-wrap-up): ignore multi-line HTML comments in README checks`
+
+---
+
+### T16: Pin the OPS-09 warning clauses (Verifier iteration 6)
+
+**What**: Assert the warning line holds the exact clauses `safe only when clients cannot reach the API directly` and `is published for local use only`.
+**Where**: `front-end/tests/ops/readme_test.go`
+**Depends on**: T15
+**Requirement**: OPS-09
+
+**Done when**:
+
+- [ ] Red first: each mutant (H18 inverted sentence ("safe even when clients reach the API directly"), H19 without "for local use only") passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
+- [ ] All tests pass on the real files.
+- [ ] Table tests cover any new helper.
+- [ ] Quick gate passes
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ⏳ Pending. Fix 5 of the iteration 6 report; closes the OPS-09 spec-precision gap (`readme_test.go:46`, `:54`).
+
+**Commit**: `test(web-wrap-up): pin the exact OPS-09 warning clauses`
+
+---
+
+### T17: Match the README Tests line by prefix (Verifier iteration 6)
+
+**What**: Require the Tests lines to start with ``- Web: `make check` `` and ``- API: `go test ./...` ``.
+**Where**: `front-end/tests/ops/readme_test.go`
+**Depends on**: T16
+**Requirement**: OPS-12
+
+**Done when**:
+
+- [ ] Red first: each mutant (H20 ``- Web: `make test` ... (`make check` is optional)``) passes the current tests on a scratch copy, then fails the matching test once the fix is in. Files are restored afterwards.
+- [ ] All tests pass on the real files.
+- [ ] Table tests cover any new helper.
+- [ ] Quick gate passes
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ⏳ Pending. Fix 6 of the iteration 6 report, Cosmetic (`readme_test.go:36`). After T17, re-run the Verifier only if the user asks.
+
+**Commit**: `test(web-wrap-up): match the README tests line by prefix`
