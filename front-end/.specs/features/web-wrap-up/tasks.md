@@ -173,14 +173,16 @@ T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Red first: text test fails on the current README.
-- [ ] Test asserts `docker compose up --build`, `http://localhost:3000`, `http://localhost:8080`, the three variable names, `make check`, the back-end test command, and a warning sentence naming `TRUST_FORWARDED_FOR` and the published `api` port.
-- [ ] The back-end run and test commands in the README were read from the back-end sources and are correct.
-- [ ] Quick gate passes
-- [ ] Test count: at least 4 new tests pass
+- [x] Red first: text test fails on the current README.
+- [x] Test asserts `docker compose up --build`, `http://localhost:3000`, `http://localhost:8080`, the three variable names, `make check`, the back-end test command, and a warning sentence naming `TRUST_FORWARDED_FOR` and the published `api` port.
+- [x] The back-end run and test commands in the README were read from the back-end sources and are correct.
+- [x] Quick gate passes
+- [x] Test count: at least 4 new tests pass
 
 **Tests**: unit (text)
 **Gate**: quick
+
+**Status**: ✅ Done. 4 new tests in `tests/ops/readme_test.go` (red first: README had none of the sections; green after). Back-end run command read from `back-end/src/cmd/api/main.go` and `back-end/src/shared/config` (`DATABASE_URL`, `JWT_SECRET`, `PORT`); web defaults read from `front-end/src/shared/config/config.go`. Gate: `go test ./tests/ops/... ./tests/shared/config/...` passed.
 
 **Commit**: `docs(web-wrap-up): document how to run, configure and test`
 
