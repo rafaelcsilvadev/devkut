@@ -1,0 +1,196 @@
+# Web Wrap-up Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implement these tasks with the `tlc-spec-driven` skill: **activate it by name and follow its Execute flow and Critical Rules.** Do not search for skill files by filesystem path.
+
+**If the skill cannot be activated, STOP and tell the user - do not proceed without it.**
+
+Project rules on top: see the test fail first, tests live in `front-end/tests/`, Conventional Commits, one commit per task, never push without an explicit request.
+
+---
+
+**Spec**: `front-end/.specs/features/web-wrap-up/spec.md`
+**Design**: none (config files only; decisions are in the spec's Assumptions)
+**Status**: Pending
+
+Branch `feat/web-wrap-up`, cut from updated `main`. Go commands run from `front-end/`; Docker commands run from the repo root.
+
+Notes every task shares:
+
+- Config files cannot be unit tested by behavior, so `front-end/tests/ops/` holds plain-text assertions on the files (Dockerfile, `.dockerignore`, `docker-compose.yml`, `go.work`, `README.md`), read from the repo root with a helper. No YAML dependency is added.
+- Each text test asserts an exact value from the spec (port, variable, path), never "file exists" alone.
+- The real build and run (`docker build`, `docker compose up`) happen once, in T6.
+- Docker may be unavailable in some environments; if so, T6 stops and reports instead of skipping.
+
+---
+
+## Test Coverage Matrix
+
+> Generated from codebase, project guidelines, and spec - confirm before Execute. Guidelines found: root `CLAUDE.md` (tests apart from production code, see red first); `front-end/tests/` tree as style sample; no coverage thresholds in `Makefile` or `.github/workflows/ci.yml` - strong defaults applied.
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+|------------|--------------------|----------------------|------------------|-------------|
+| `front-end/Dockerfile`, `.dockerignore` | unit (text assertions) | Every OPS AC about build steps, user, port, ignored paths | `tests/ops/*_test.go` | `go test ./tests/ops/...` |
+| root `docker-compose.yml` | unit (text assertions per service block) | `web` service fields, `depends_on` without condition, `TRUST_FORWARDED_FOR` on `api` | `tests/ops/*_test.go` | `go test ./tests/ops/...` |
+| `go.work` | unit (text assertions) + build | `use` lines; both modules still build | `tests/ops/*_test.go` | `go test ./tests/ops/...` |
+| root `README.md` | unit (text assertions) | Required sections and warning present | `tests/ops/*_test.go` | `go test ./tests/ops/...` |
+| `shared/config` (`COOKIE_SECURE`) | unit (existing) | Invalid value is an error naming the variable | `tests/shared/config/*_test.go` | `go test ./tests/shared/config/...` |
+| Running stack | manual end-to-end | `/healthz` answers `200` through compose | none | `docker compose up --build` |
+
+## Gate Check Commands
+
+> Generated from `front-end/Makefile` and `back-end` layout - confirm before Execute.
+
+| Gate Level | When to Use | Command |
+|------------|-------------|---------|
+| Quick | After tasks with text tests only | `go tool templ generate && go test ./tests/ops/... ./tests/shared/config/...` |
+| Full | After tasks that touch Go code or `go.work` | `make check` in `front-end/` plus `go build ./... && go test ./...` in `back-end/` |
+| Build | After phase completion | Full gate, then `docker compose config -q` from the repo root |
+
+---
+
+## Execution Plan
+
+### Phase 1: Container artifacts
+
+```
+T1 → T2 → T3
+```
+
+### Phase 2: Workspace, docs and proof
+
+```
+T3 → T4 → T5 → T6
+```
+
+---
+
+## Task Breakdown
+
+### T1: Pin the invalid `COOKIE_SECURE` exit
+
+**What**: Prove that a bad `COOKIE_SECURE` makes the web exit with status 1 and a message naming the variable. Add the test only for the part missing today.
+**Where**: `front-end/tests/shared/config/config_test.go`
+**Depends on**: None
+**Requirement**: OPS-15
+
+**Done when**:
+
+- [ ] Checked what `tests/` already covers (config error text and the `cmd/web` exit path); the new test fills only the gap, or no code is added and the existing test is cited as evidence.
+- [ ] If a test is added: it fails first for the right reason (or is shown passing on existing behavior and recorded as a regression pin, not as new behavior).
+- [ ] Quick gate passes
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `test(web-wrap-up): pin exit on invalid COOKIE_SECURE` (skipped if nothing is added; T1 is then closed in `tasks.md` with the evidence inside T2's commit)
+
+---
+
+### T2: Add `front-end/Dockerfile` and `.dockerignore`
+
+**What**: Multi-stage build: `golang` stage runs `go mod download`, `go tool templ generate`, then `go build` of `./src/cmd/web`; runtime is `distroless/static` nonroot, `EXPOSE 3000`. `.dockerignore` lists `bin/`, `.specs/`, `*_templ.go`.
+**Where**: `front-end/Dockerfile` (the `.dockerignore` rides in the same commit; one concern)
+**Depends on**: T1
+**Reuses**: `back-end/Dockerfile`
+**Requirement**: OPS-01, OPS-02, OPS-07
+
+**Done when**:
+
+- [ ] Red first: `tests/ops` text test fails because the files do not exist.
+- [ ] Test asserts the `templ generate` line comes before the `go build` line, the build target `./src/cmd/web`, the nonroot base image, `EXPOSE 3000`, and the three `.dockerignore` entries.
+- [ ] Quick gate passes
+- [ ] Test count: at least 4 new tests pass
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Commit**: `feat(web-wrap-up): add front-end Dockerfile and dockerignore`
+
+---
+
+### T3: Add the `web` service and `TRUST_FORWARDED_FOR` to the compose file
+
+**What**: New `web` service (`build: ./front-end`, `ports: 3000:3000`, env `API_URL=http://api:8080`, `PORT=3000`, `COOKIE_SECURE=false`, `depends_on: api` plain). Add `TRUST_FORWARDED_FOR: "true"` to `api`.
+**Where**: `docker-compose.yml`
+**Depends on**: T2
+**Requirement**: OPS-03, OPS-04, OPS-05, OPS-08
+
+**Done when**:
+
+- [ ] Red first: text test fails on the current compose file.
+- [ ] Test slices the file by service block and asserts each value in its own block; `depends_on` of `web` has no `condition` line.
+- [ ] `docker compose config -q` exits 0 (run, if Docker exists).
+- [ ] Quick gate passes
+- [ ] Test count: at least 4 new tests pass
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Commit**: `feat(web-wrap-up): run the web in compose and trust forwarded IP on the api`
+
+---
+
+### T4: Add `go.work`
+
+**What**: Root `go.work` with `go 1.27.4`, `use ./back-end`, `use ./front-end`.
+**Where**: `go.work`
+**Depends on**: T3
+**Requirement**: OPS-13, OPS-14
+
+**Done when**:
+
+- [ ] Red first: text test fails because the file does not exist.
+- [ ] Test asserts the `go` version equals the one in both `go.mod` files and both `use` lines.
+- [ ] `go build ./...` passes in `back-end/` and `front-end/` with `go.work` present.
+- [ ] Full gate passes
+
+**Tests**: unit (text) + build
+**Gate**: full
+
+**Commit**: `chore(web-wrap-up): add go.work for local development`
+
+---
+
+### T5: Update the root README
+
+**What**: Add sections "Run with Docker" (command and URLs), "Run locally" (`make run` for the web, back-end command from its docs, web env vars `PORT`, `API_URL`, `COOKIE_SECURE`), "Tests" (commands for both services) and the `TRUST_FORWARDED_FOR` warning about direct API exposure.
+**Where**: `README.md`
+**Depends on**: T4
+**Requirement**: OPS-09, OPS-10, OPS-11, OPS-12
+
+**Done when**:
+
+- [ ] Red first: text test fails on the current README.
+- [ ] Test asserts `docker compose up --build`, `http://localhost:3000`, `http://localhost:8080`, the three variable names, `make check`, the back-end test command, and a warning sentence naming `TRUST_FORWARDED_FOR` and the published `api` port.
+- [ ] The back-end run and test commands in the README were read from the back-end sources and are correct.
+- [ ] Quick gate passes
+- [ ] Test count: at least 4 new tests pass
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Commit**: `docs(web-wrap-up): document how to run, configure and test`
+
+---
+
+### T6: Prove the stack runs and close the feature docs
+
+**What**: Build and start the whole stack, call `/healthz`, walk register → login → feed with `curl`, then mark statuses.
+**Where**: `front-end/.specs/features/web-wrap-up/tasks.md` (the spec traceability rows ride in the same commit)
+**Depends on**: T5
+**Requirement**: OPS-06
+
+**Done when**:
+
+- [ ] `docker compose up --build -d` succeeds; `curl -i http://localhost:3000/healthz` answers `200`.
+- [ ] `curl` registers a user, logs in (`Set-Cookie: session=...; HttpOnly`) and loads `/` with `200` using that cookie.
+- [ ] Stack is stopped with `docker compose down` (only what this task started).
+- [ ] Build gate passes
+- [ ] Spec traceability rows and `tasks.md` statuses updated in the same commit.
+
+**Tests**: manual end-to-end (evidence pasted in the commit body or `validation.md`)
+**Gate**: build
+
+**Commit**: `docs(web-wrap-up): record compose run evidence and mark tasks done`
