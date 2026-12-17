@@ -97,12 +97,12 @@ T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Red first: the model test fails because the package does not exist.
-- [ ] The fake API receives method `PUT` for `Like` and `DELETE` for `Unlike`, path `/posts/<id>/like`, header `Authorization: Bearer <token>`, and no request body.
-- [ ] A `200` returns nil even when the body is empty or not JSON.
-- [ ] `401`, `404`, `429` and `500` come back as the `*apiclient.APIError` the client built, with the status intact; a hanging server ends with a timeout error.
-- [ ] Quick gate passes
-- [ ] Test count: at least 4 new tests pass (no silent deletions)
+- [x] Red first: the model test fails because the package does not exist.
+- [x] The fake API receives method `PUT` for `Like` and `DELETE` for `Unlike`, path `/posts/<id>/like`, header `Authorization: Bearer <token>`, and no request body.
+- [x] A `200` returns nil even when the body is empty or not JSON.
+- [x] `401`, `404`, `429` and `500` come back as the `*apiclient.APIError` the client built, with the status intact; a hanging server ends with a timeout error.
+- [x] Quick gate passes
+- [x] Test count: at least 4 new tests pass (no silent deletions)
 
 **Tests**: unit (Model against `httptest`)
 **Gate**: quick
