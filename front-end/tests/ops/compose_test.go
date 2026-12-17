@@ -35,7 +35,7 @@ func TestCompose_WebBuildsFrontEndAndPublishes3000(t *testing.T) {
 	if !hasLine(web, "build: ./front-end") {
 		t.Error("web service does not set `build: ./front-end`")
 	}
-	if !strings.Contains(web, `"3000:3000"`) {
+	if !hasLine(web, `- "3000:3000"`) {
 		t.Error("web service does not publish \"3000:3000\"")
 	}
 }
