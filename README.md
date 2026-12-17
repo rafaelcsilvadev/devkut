@@ -9,7 +9,7 @@ docker compose up --build
 - Web: http://localhost:3000
 - API: http://localhost:8080
 
-The stack starts Postgres, the API and the web. Stop it with `docker compose down`.
+The stack starts Postgres, the API and the web. Stop it with `docker compose down`. Data lives in the `pgdata` volume and survives `down`; use `docker compose down -v` to wipe it.
 
 **Warning.** The compose file sets `TRUST_FORWARDED_FOR=true` on the `api` service, so the per-IP login cap counts each visitor through the web. That is safe only when clients cannot reach the API directly. In the compose file the `api` port (`8080`) is published for local use only. Do not publish that port in a real deployment, or anyone can forge `X-Forwarded-For` and dodge the cap.
 
