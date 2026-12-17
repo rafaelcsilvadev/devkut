@@ -126,11 +126,11 @@ T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Red first: the ViewModel test fails because `ValidID` and `NewButtonVM` do not exist.
-- [ ] `ValidID` accepts a lower-case and an upper-case 8-4-4-4-12 hex id; rejects empty, 35 and 37 characters, a non-hex digit, missing dashes, a dash in the wrong place, a trailing newline and surrounding spaces (near-misses).
-- [ ] `NewButtonVM(id, false, n)` gives `ActionPath` `/posts/<id>/like` and `LabelKey` `like.add`; `NewButtonVM(id, true, n)` gives `/posts/<id>/unlike` and `like.remove`; `Count` and `Liked` are copied through.
-- [ ] Quick gate passes
-- [ ] Test count: at least 5 new tests pass (no silent deletions)
+- [x] Red first: the ViewModel test fails because `ValidID` and `NewButtonVM` do not exist.
+- [x] `ValidID` accepts a lower-case and an upper-case 8-4-4-4-12 hex id; rejects empty, 35 and 37 characters, a non-hex digit, missing dashes, a dash in the wrong place, a trailing newline and surrounding spaces (near-misses).
+- [x] `NewButtonVM(id, false, n)` gives `ActionPath` `/posts/<id>/like` and `LabelKey` `like.add`; `NewButtonVM(id, true, n)` gives `/posts/<id>/unlike` and `like.remove`; `Count` and `Liked` are copied through.
+- [x] Quick gate passes
+- [x] Test count: at least 5 new tests pass (no silent deletions)
 
 **Tests**: unit
 **Gate**: quick
