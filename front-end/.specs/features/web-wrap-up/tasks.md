@@ -12,7 +12,7 @@ Project rules on top: see the test fail first, tests live in `front-end/tests/`,
 
 **Spec**: `front-end/.specs/features/web-wrap-up/spec.md`
 **Design**: none (config files only; decisions are in the spec's Assumptions)
-**Status**: Pending
+**Status**: ✅ Done (T1–T6)
 
 Branch `feat/web-wrap-up`, cut from updated `main`. Go commands run from `front-end/`; Docker commands run from the repo root.
 
@@ -197,13 +197,21 @@ T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] `docker compose up --build -d` succeeds; `curl -i http://localhost:3000/healthz` answers `200`.
-- [ ] `curl` registers a user, logs in (`Set-Cookie: session=...; HttpOnly`) and loads `/` with `200` using that cookie.
-- [ ] Stack is stopped with `docker compose down` (only what this task started).
-- [ ] Build gate passes
-- [ ] Spec traceability rows and `tasks.md` statuses updated in the same commit.
+- [x] `docker compose up --build -d` succeeds; `curl -i http://localhost:3000/healthz` answers `200`.
+- [x] `curl` registers a user, logs in (`Set-Cookie: session=...; HttpOnly`) and loads `/` with `200` using that cookie.
+- [x] Stack is stopped with `docker compose down` (only what this task started).
+- [x] Build gate passes
+- [x] Spec traceability rows and `tasks.md` statuses updated in the same commit.
 
 **Tests**: manual end-to-end (evidence pasted in the commit body or `validation.md`)
 **Gate**: build
+
+**Status**: ✅ Done. Evidence (manual end-to-end, `docker compose up --build -d` from repo root):
+- `curl -i http://localhost:3000/healthz` → `HTTP/1.1 200 OK`, body `{"status":"ok"}`.
+- `POST /register` → `303`, `Location: /login?registered=1`.
+- `POST /login` → `303`, `Location: /`, `Set-Cookie: session=...; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax`.
+- `GET /` with that cookie → `HTTP/1.1 200 OK`.
+- `docker compose down` removed only this stack (postgres, api, web, network).
+- Build gate: `make check` (front-end) exit 0; `go build ./... && go test ./...` (back-end) ok; `docker compose config -q` exit 0.
 
 **Commit**: `docs(web-wrap-up): record compose run evidence and mark tasks done`
