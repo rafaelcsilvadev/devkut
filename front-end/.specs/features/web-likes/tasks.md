@@ -404,12 +404,12 @@ T10 → T11
 
 **Done when**:
 
-- [ ] Red first: the new tests fail before the change (`likes.onConfig is not a function`, `init` registers 2 listeners instead of 3).
-- [ ] `onConfig` sets `detail.path` to the form's current `action` for elements with `data-like`, in both directions (like then unlike, unlike then like).
-- [ ] Elements without `data-like` keep their path untouched.
-- [ ] `init` registers `htmx:configRequest`, `htmx:beforeRequest` and `htmx:afterRequest`.
-- [ ] Browser check on the running app: like, unlike and like again on one card post to `/like`, `/unlike`, `/like`; a reload shows the state the card showed.
-- [ ] Gate passes: `make check`
+- [x] Red first: the new tests fail before the change (`likes.onConfig is not a function`, `init` registers 2 listeners instead of 3).
+- [x] `onConfig` sets `detail.path` to the form's current `action` for elements with `data-like`, in both directions (like then unlike, unlike then like).
+- [x] Elements without `data-like` keep their path untouched.
+- [x] `init` registers `htmx:configRequest`, `htmx:beforeRequest` and `htmx:afterRequest`.
+- [x] Browser check on the running app: like, unlike and like again on one card post to `/like`, `/unlike`, `/like`; a reload shows the state the card showed.
+- [x] Gate passes: `make check`
 
 **Tests**: unit (script, node)
 **Gate**: quick (`node --test tests/static/*.test.js`), then build (`make check`)
