@@ -7,18 +7,38 @@ import (
 
 const dockerfilePath = "front-end/Dockerfile"
 
+// instructionLines returns the Dockerfile lines that are not blank or comments.
+func instructionLines(df string) []string {
+	var out []string
+	for _, line := range strings.Split(df, "\n") {
+		if t := strings.TrimSpace(line); t != "" && !strings.HasPrefix(t, "#") {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
 func TestDockerfile_TemplGenerateRunsBeforeBuild(t *testing.T) {
-	df := readRepoFile(t, dockerfilePath)
-	gen := strings.Index(df, "go tool templ generate")
-	build := strings.Index(df, "go build")
+	gen, build := -1, -1
+	for i, line := range instructionLines(readRepoFile(t, dockerfilePath)) {
+		if !strings.HasPrefix(line, "RUN ") {
+			continue
+		}
+		if gen < 0 && strings.Contains(line, "go tool templ generate") {
+			gen = i
+		}
+		if build < 0 && strings.Contains(line, "go build") {
+			build = i
+		}
+	}
 	if gen < 0 {
-		t.Fatal("Dockerfile does not run `go tool templ generate`")
+		t.Fatal("Dockerfile has no RUN line with `go tool templ generate`")
 	}
 	if build < 0 {
-		t.Fatal("Dockerfile does not run `go build`")
+		t.Fatal("Dockerfile has no RUN line with `go build`")
 	}
 	if gen > build {
-		t.Errorf("templ generate (offset %d) must come before go build (offset %d)", gen, build)
+		t.Errorf("templ generate (line %d) must come before go build (line %d)", gen, build)
 	}
 }
 
