@@ -50,7 +50,12 @@ func TestReadme_WarnsAboutTrustForwardedForAndPublishedPort(t *testing.T) {
 	if warning == "" {
 		t.Fatal("README.md has no line naming TRUST_FORWARDED_FOR and the published api port")
 	}
-	for _, want := range []string{"`api`", "directly"} {
+	for _, want := range []string{
+		"`api`",
+		"directly",
+		"safe only when clients cannot reach the API directly",
+		"is published for local use only",
+	} {
 		if !strings.Contains(warning, want) {
 			t.Errorf("warning line does not contain %q: %s", want, warning)
 		}
