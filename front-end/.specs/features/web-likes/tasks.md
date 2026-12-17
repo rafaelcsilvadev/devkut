@@ -215,15 +215,15 @@ T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Red first: the handler tests fail because `Handler` does not exist.
-- [ ] `/like` makes the fake API see `PUT /posts/<id>/like` with the Bearer token; `/unlike` makes it see `DELETE`.
-- [ ] With `HX-Request: true` the answer is `204` with an empty body; the header value `True`, `1` and an empty one count as plain requests and get the `303` (near-misses).
-- [ ] Without htmx the answer is `303` with `Location: /#post-<id>`.
-- [ ] Every answer carries `Cache-Control: no-store`.
-- [ ] A successful htmx answer sets no `HX-Redirect`, `HX-Retarget` or `HX-Reswap` header and has no body, so nothing is swapped.
-- [ ] The browser `X-Forwarded-For` is not forwarded; the TCP peer is (AD-009).
-- [ ] Full gate passes
-- [ ] Test count: at least 6 new tests pass (no silent deletions)
+- [x] Red first: the handler tests fail because `Handler` does not exist.
+- [x] `/like` makes the fake API see `PUT /posts/<id>/like` with the Bearer token; `/unlike` makes it see `DELETE`.
+- [x] With `HX-Request: true` the answer is `204` with an empty body; the header value `True`, `1` and an empty one count as plain requests and get the `303` (near-misses).
+- [x] Without htmx the answer is `303` with `Location: /#post-<id>`.
+- [x] Every answer carries `Cache-Control: no-store`.
+- [x] A successful htmx answer sets no `HX-Redirect`, `HX-Retarget` or `HX-Reswap` header and has no body, so nothing is swapped.
+- [x] The browser `X-Forwarded-For` is not forwarded; the TCP peer is (AD-009).
+- [x] Full gate passes
+- [x] Test count: at least 6 new tests pass (no silent deletions)
 
 **Tests**: integration (`httptest` and fake API)
 **Gate**: full
