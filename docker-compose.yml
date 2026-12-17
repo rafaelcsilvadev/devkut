@@ -5,6 +5,8 @@ services:
       POSTGRES_USER: devkurt
       POSTGRES_PASSWORD: devkurt
       POSTGRES_DB: devkurt
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U devkurt -d devkurt"]
       interval: 2s
@@ -38,3 +40,6 @@ services:
       COOKIE_SECURE: "false"
     ports:
       - "3000:3000"
+
+volumes:
+  pgdata:
