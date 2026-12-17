@@ -36,6 +36,15 @@ func TestDockerfile_RuntimeIsNonRoot(t *testing.T) {
 	}
 }
 
+func TestDockerfile_NoUserInstructionSwitchesToRoot(t *testing.T) {
+	for _, line := range strings.Split(readRepoFile(t, dockerfilePath), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 2 && strings.EqualFold(fields[0], "USER") && (fields[1] == "root" || fields[1] == "0") {
+			t.Errorf("Dockerfile switches to root: %q", line)
+		}
+	}
+}
+
 func TestDockerfile_ExposesPort3000(t *testing.T) {
 	df := readRepoFile(t, dockerfilePath)
 	if !strings.Contains(df, "EXPOSE 3000") {

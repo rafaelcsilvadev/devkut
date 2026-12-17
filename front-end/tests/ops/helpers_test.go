@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -20,4 +21,20 @@ func readRepoFile(t *testing.T, rel string) string {
 		t.Fatalf("read %s: %v", rel, err)
 	}
 	return string(data)
+}
+
+// markdownSection returns the body of the "## <heading>" section, up to the
+// next "## " heading. It fails the test when the heading is missing.
+func markdownSection(t *testing.T, doc, heading string) string {
+	t.Helper()
+	marker := "## " + heading + "\n"
+	start := strings.Index(doc, marker)
+	if start < 0 {
+		t.Fatalf("README.md has no %q section", "## "+heading)
+	}
+	body := doc[start+len(marker):]
+	if end := strings.Index(body, "\n## "); end >= 0 {
+		body = body[:end]
+	}
+	return body
 }

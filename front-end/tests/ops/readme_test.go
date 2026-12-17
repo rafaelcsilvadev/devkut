@@ -6,7 +6,7 @@ import (
 )
 
 func TestReadme_DockerRunAndURLs(t *testing.T) {
-	readme := readRepoFile(t, "README.md")
+	readme := markdownSection(t, readRepoFile(t, "README.md"), "Run with Docker")
 	for _, want := range []string{"docker compose up --build", "http://localhost:3000", "http://localhost:8080"} {
 		if !strings.Contains(readme, want) {
 			t.Errorf("README.md does not contain %q", want)

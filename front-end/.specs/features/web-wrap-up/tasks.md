@@ -61,7 +61,13 @@ T1 → T2 → T3
 ### Phase 2: Workspace, docs and proof
 
 ```
-T3 → T4 → T5 → T6
+T3 → T4 → T5 → T6 → T7
+```
+
+### Phase 3: Verifier fixes
+
+```
+T6 → T7
 ```
 
 ---
@@ -215,3 +221,26 @@ T3 → T4 → T5 → T6
 - Build gate: `make check` (front-end) exit 0; `go build ./... && go test ./...` (back-end) ok; `docker compose config -q` exit 0.
 
 **Commit**: `docs(web-wrap-up): record compose run evidence and mark tasks done`
+
+---
+
+### T7: Strengthen the OPS-02 and OPS-10 text tests
+
+**What**: Close the two surviving mutants from the Verifier run. The non-root test also rejects any `USER root` or `USER 0` instruction; the Docker URL assertions look only inside the README section `## Run with Docker`.
+**Where**: `front-end/tests/ops/dockerfile_test.go`, `front-end/tests/ops/readme_test.go`, `front-end/tests/ops/helpers_test.go`
+**Depends on**: T6
+**Requirement**: OPS-02, OPS-10
+
+**Done when**:
+
+- [x] Red first: with `USER root` inserted before `EXPOSE`, the new Dockerfile test fails; with `- API: http://localhost:8080` removed from `README.md`, the README test fails. Both files restored afterwards.
+- [x] Both tests pass on the real files.
+- [x] Quick gate passes
+- [x] Test count: at least 1 new test, none removed or weakened
+
+**Tests**: unit (text)
+**Gate**: quick
+
+**Status**: ✅ Done. 1 new test (`TestDockerfile_NoUserInstructionSwitchesToRoot`), `TestReadme_DockerRunAndURLs` now scoped to its section through `markdownSection`. Red shown against both mutants, then green on the real files.
+
+**Commit**: `test(web-wrap-up): catch root user and scope docker urls`
