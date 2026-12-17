@@ -36,11 +36,51 @@ func TestDockerfile_RuntimeIsNonRoot(t *testing.T) {
 	}
 }
 
-func TestDockerfile_NoUserInstructionSwitchesToRoot(t *testing.T) {
-	for _, line := range strings.Split(readRepoFile(t, dockerfilePath), "\n") {
+// disallowedUserLines returns every USER instruction that does not name
+// nonroot or 65532 (an optional :group is allowed).
+func disallowedUserLines(df string) []string {
+	var bad []string
+	for _, line := range strings.Split(df, "\n") {
 		fields := strings.Fields(line)
-		if len(fields) == 2 && strings.EqualFold(fields[0], "USER") && (fields[1] == "root" || fields[1] == "0") {
-			t.Errorf("Dockerfile switches to root: %q", line)
+		if len(fields) != 2 || !strings.EqualFold(fields[0], "USER") {
+			continue
+		}
+		user, _, _ := strings.Cut(fields[1], ":")
+		if user != "nonroot" && user != "65532" {
+			bad = append(bad, line)
+		}
+	}
+	return bad
+}
+
+func TestDockerfile_EveryUserInstructionIsNonRoot(t *testing.T) {
+	for _, line := range disallowedUserLines(readRepoFile(t, dockerfilePath)) {
+		t.Errorf("Dockerfile has a USER that is not nonroot/65532: %q", line)
+	}
+}
+
+func TestDisallowedUserLines_AllowlistCatchesEverySpelling(t *testing.T) {
+	cases := []struct {
+		line string
+		bad  bool
+	}{
+		{"USER root", true},
+		{"USER root:root", true},
+		{"USER 0", true},
+		{"USER 0:0", true},
+		{"USER 0:65532", true},
+		{"USER 1000", true},
+		{"user ROOT", true},
+		{"USER nonroot", false},
+		{"USER nonroot:nonroot", false},
+		{"USER 65532", false},
+		{"USER 65532:65532", false},
+		{"RUN echo USER root", false},
+	}
+	for _, c := range cases {
+		got := len(disallowedUserLines(c.line)) > 0
+		if got != c.bad {
+			t.Errorf("%q: flagged=%v, want %v", c.line, got, c.bad)
 		}
 	}
 }
