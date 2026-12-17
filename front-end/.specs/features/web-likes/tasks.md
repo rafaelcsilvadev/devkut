@@ -279,13 +279,13 @@ T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Red first: the wiring test fails with `404` on `POST /posts/<id>/like`.
-- [ ] A request without a session cookie, or with an empty one, to `/like` and `/unlike` answers `303` to `/login` (htmx: `200` with `HX-Redirect: /login`) and the fake API records zero calls.
-- [ ] A request with a session cookie reaches the API with the Bearer token and gets `204` with htmx.
-- [ ] End to end through the real router: `GET /` renders a card with the like form; `GET /?cursor=...` with `HX-Request: true` renders the form on every card of the fragment; `POST /posts` with htmx renders the new card with the form and count `0` (LIKE-11, LIKE-12).
-- [ ] `GET /posts/<id>/like` answers `405` or the `404` page, never reaching the API (method guard).
-- [ ] Full gate passes
-- [ ] Test count: at least 5 new tests pass (no silent deletions)
+- [x] Red first: the wiring test fails with `404` on `POST /posts/<id>/like`.
+- [x] A request without a session cookie, or with an empty one, to `/like` and `/unlike` answers `303` to `/login` (htmx: `200` with `HX-Redirect: /login`) and the fake API records zero calls.
+- [x] A request with a session cookie reaches the API with the Bearer token and gets `204` with htmx.
+- [x] End to end through the real router: `GET /` renders a card with the like form; `GET /?cursor=...` with `HX-Request: true` renders the form on every card of the fragment; `POST /posts` with htmx renders the new card with the form and count `0` (LIKE-11, LIKE-12).
+- [x] `GET /posts/<id>/like` answers `405` or the `404` page, never reaching the API (method guard).
+- [x] Full gate passes
+- [x] Test count: at least 5 new tests pass (no silent deletions)
 
 **Tests**: integration
 **Gate**: full
