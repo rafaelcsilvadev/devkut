@@ -2,6 +2,12 @@
 
 A small social feed for developers: sign up, publish short posts, read a paginated feed and like posts. It is a portfolio project, built to show a complete, tested and documented full-stack Go application, not just the code.
 
+## Demo
+
+[▶ Watch the demo (53 s)](docs/demo.mp4)
+
+<video src="docs/demo.mp4" controls muted width="100%"></video>
+
 ## What it does
 
 - **Accounts.** Register and log in with email and password. Passwords are hashed with bcrypt and sessions use a JWT access token (24 h, no refresh).
